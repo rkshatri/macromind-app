@@ -1,0 +1,113 @@
+import type { LogEntry, MealItem, PlannedMeal } from '../../shared/types';
+import { useLongPress } from '../hooks/misc';
+import { fmt0, formatTime, portionServing } from '../lib/format';
+import { Icon } from './Icon';
+import { MacroLine } from './MacroSummary';
+import { Menu } from './Menu';
+
+export interface MealActions {
+  eat: (meal: PlannedMeal) => void;
+  adjust: (meal: PlannedMeal) => void;
+  swap: (meal: PlannedMeal) => void;
+  skip: (meal: PlannedMeal) => void;
+  undo: (meal: PlannedMeal) => void;
+  dislike: (meal: PlannedMeal, item: MealItem, never: boolean) => void;
+}
+
+export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; past: boolean; busy: boolean; actions: MealActions }) {
+  const press = useLongPress(
+    () => actions.adjust(meal),
+    () => actions.eat(meal),
+  );
+
+  if (meal.status !== 'planned') {
+    const eaten = meal.status === 'eaten';
+    return (
+      <article className={`card meal is-${meal.status}`} aria-label={`${meal.label}, ${eaten ? 'eaten' : 'skipped'}`}>
+        <div className="meal-done">
+          <span className={`done-badge ${eaten ? 'is-eaten' : 'is-skipped'}`} aria-hidden="true">
+            <Icon name={eaten ? 'check' : 'skip'} size={16} />
+          </span>
+          <div className="meal-done-text">
+            <p className="meal-done-title">
+              {meal.label}
+              <span className="muted"> · {eaten ? `${fmt0(meal.totals.kcal)} kcal` : 'Skipped'}</span>
+            </p>
+            <p className="meal-done-items muted">{meal.items.map((i) => i.name).join(', ')}</p>
+          </div>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => actions.undo(meal)} disabled={busy}>
+            <Icon name="undo" size={16} /> Undo
+          </button>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className={`card meal ${past ? 'is-past' : ''}`} aria-label={`${meal.label} at ${formatTime(meal.time)}`} aria-busy={busy}>
+      <header className="meal-head">
+        <h3 className="meal-title">
+          {meal.label}
+          {meal.hasNewFood && <span className="badge badge-new">New</span>}
+        </h3>
+        <MacroLine m={meal.totals} compact />
+      </header>
+      <ul className="meal-items">
+        {meal.items.map((it) => (
+          <li key={it.foodId} className="meal-item">
+            <div className="mi-text">
+              <span className="mi-name">{it.name}</span>
+              <span className="mi-serving muted">{portionServing(it.portion, it.serving)}</span>
+            </div>
+            <span className="mi-kcal muted">{fmt0(it.kcal)}</span>
+            <Menu
+              label={`Options for ${it.name}`}
+              trigger={<Icon name="more" size={18} />}
+              items={[
+                { label: 'Not today', hint: 'Swap it out this time', onSelect: () => actions.dislike(meal, it, false) },
+                { label: 'Never suggest', hint: 'Stop planning this food', danger: true, onSelect: () => actions.dislike(meal, it, true) },
+              ]}
+            />
+          </li>
+        ))}
+      </ul>
+      {meal.why && <p className="meal-why">{meal.why}</p>}
+      <div className="meal-actions">
+        <button type="button" className="btn btn-primary btn-eat" disabled={busy} {...press} aria-describedby={`adj-${meal.id}`}>
+          <Icon name="check" size={18} /> Ate it
+        </button>
+        <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => actions.swap(meal)}>
+          <Icon name="swap" size={18} /> Swap
+        </button>
+        <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => actions.skip(meal)}>
+          Skip
+        </button>
+      </div>
+      <button type="button" id={`adj-${meal.id}`} className="link-btn meal-adjust" onClick={() => actions.adjust(meal)} disabled={busy}>
+        Ate a different amount? Adjust portions
+      </button>
+    </article>
+  );
+}
+
+export function LogCard({ entry, onRemove, busy }: { entry: LogEntry; onRemove: (e: LogEntry) => void; busy: boolean }) {
+  return (
+    <article className="card meal is-log" aria-label={`Logged ${entry.name}`}>
+      <div className="meal-done">
+        <span className="done-badge is-eaten" aria-hidden="true">
+          <Icon name="plus" size={16} />
+        </span>
+        <div className="meal-done-text">
+          <p className="meal-done-title">
+            {entry.name}
+            <span className="muted"> · {fmt0(entry.kcal)} kcal</span>
+          </p>
+          <p className="meal-done-items muted">{portionServing(entry.portion, entry.serving)} · quick log</p>
+        </div>
+        <button type="button" className="icon-btn" aria-label={`Remove ${entry.name}`} onClick={() => onRemove(entry)} disabled={busy}>
+          <Icon name="trash" size={18} />
+        </button>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,426 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import type { DayPlan, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal } from '../../shared/types';
+import { api } from '../api';
+import { Icon } from '../components/Icon';
+import { LogCard, MealCard, type MealActions } from '../components/MealCard';
+import { MacroLine, MacroSummary } from '../components/MacroSummary';
+import { Menu } from '../components/Menu';
+import { PageHeader } from '../components/PageHeader';
+import { QuickLog } from '../components/QuickLog';
+import { Sheet } from '../components/Sheet';
+import { CardSkeleton, Skel } from '../components/Skeleton';
+import { Stepper } from '../components/Stepper';
+import { useNow } from '../hooks/misc';
+import { useMe } from '../hooks/useMe';
+import { useToast } from '../hooks/useToast';
+import { useTitle } from '../hooks/useTitle';
+import {
+  addDays,
+  addMacros,
+  fmt0,
+  formatTime,
+  hmToMinutes,
+  isValidDate,
+  localDate,
+  longDate,
+  nowHM,
+  portionServing,
+  relativeDayLabel,
+  scaleMacros,
+} from '../lib/format';
+
+/** A planned meal counts as "past" this long after its time. */
+const PAST_GRACE_MIN = 60;
+
+const sub = (a: Macros, b: Macros): Macros => addMacros(a, scaleMacros(b, -1));
+
+/** Local, approximate state change so taps feel instant; the server's DayPlan replaces it moments later. */
+function withStatus(plan: DayPlan, id: string, status: MealStatus): DayPlan {
+  let { eaten, projected } = plan;
+  const meals = plan.meals.map((m) => {
+    if (m.id !== id || m.status === status) return m;
+    const t = m.totals;
+    if (m.status === 'eaten') eaten = sub(eaten, t);
+    if (m.status !== 'skipped') projected = sub(projected, t);
+    if (status === 'eaten') eaten = addMacros(eaten, t);
+    if (status !== 'skipped') projected = addMacros(projected, t);
+    return { ...m, status };
+  });
+  return { ...plan, meals, eaten, projected };
+}
+
+function withItems(plan: DayPlan, id: string, opt: MealOption): DayPlan {
+  let { projected } = plan;
+  const meals = plan.meals.map((m) => {
+    if (m.id !== id) return m;
+    projected = addMacros(sub(projected, m.totals), opt.totals);
+    return { ...m, items: opt.items, totals: opt.totals, why: opt.why };
+  });
+  return { ...plan, meals, projected };
+}
+
+function noticeKey(plan: DayPlan) {
+  return `mm_notice_${plan.date}_${plan.notice ?? ''}`.slice(0, 200);
+}
+
+type TimelineEntry = { kind: 'meal'; time: string; meal: PlannedMeal } | { kind: 'log'; time: string; log: LogEntry };
+
+export default function Today() {
+  const toast = useToast();
+  const { me } = useMe();
+  const now = useNow();
+  const today = localDate(now);
+  const nowStr = nowHM(now);
+  const [params, setParams] = useSearchParams();
+  const qd = params.get('date');
+  const date = isValidDate(qd) ? qd : today;
+  const isToday = date === today;
+
+  const [plan, setPlan] = useState<DayPlan | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [busy, setBusy] = useState<Set<string>>(new Set());
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const [adjust, setAdjust] = useState<{ meal: PlannedMeal; portions: Record<string, number> } | null>(null);
+  const [swap, setSwap] = useState<{ meal: PlannedMeal; options: MealOption[] | null; failed?: boolean } | null>(null);
+  const dateRef = useRef(date);
+  dateRef.current = date;
+  const planRef = useRef(plan);
+  planRef.current = plan;
+
+  useTitle(relativeDayLabel(date, today));
+
+  const load = useCallback(async (d: string) => {
+    setLoadError(null);
+    try {
+      const p = await api.plan(d, nowHM());
+      if (dateRef.current === d) setPlan(p);
+    } catch (e) {
+      if (dateRef.current === d) setLoadError(e);
+    }
+  }, []);
+
+  useEffect(() => {
+    setPlan(null);
+    void load(date);
+  }, [date, load]);
+
+  const goto = (d: string) => {
+    if (d === today) params.delete('date');
+    else params.set('date', d);
+    setParams(params, { replace: true });
+  };
+
+  const setBusyFor = (id: string, on: boolean) =>
+    setBusy((s) => {
+      const n = new Set(s);
+      if (on) n.add(id);
+      else n.delete(id);
+      return n;
+    });
+
+  /** Run an action that returns a fresh DayPlan, with optional optimistic update + rollback. */
+  async function act(key: string, call: () => Promise<DayPlan>, optimistic?: (p: DayPlan) => DayPlan): Promise<boolean> {
+    const before = planRef.current;
+    if (optimistic && before) setPlan(optimistic(before));
+    setBusyFor(key, true);
+    try {
+      const p = await call();
+      if (p.date === dateRef.current || !p.date) setPlan(p);
+      return true;
+    } catch (e) {
+      if (optimistic && before) setPlan(before);
+      toast.error(e);
+      return false;
+    } finally {
+      setBusyFor(key, false);
+    }
+  }
+
+  /** Time to stamp an eaten meal: its planned time, or now if eaten early today. */
+  const eatTime = (m: PlannedMeal) => (isToday && hmToMinutes(nowStr) < hmToMinutes(m.time) ? nowStr : m.time);
+
+  const actions: MealActions = {
+    eat: async (m) => {
+      const ok = await act(m.id, () => api.eat(m.id, { time: eatTime(m), now: isToday ? nowStr : undefined }), (p) => withStatus(p, m.id, 'eaten'));
+      if (ok) toast.success(`${m.label} logged`, { label: 'Undo', onClick: () => actions.undo(m) });
+    },
+    adjust: (m) => setAdjust({ meal: m, portions: Object.fromEntries(m.items.map((i) => [i.foodId, i.portion])) }),
+    swap: (m) => {
+      setSwap({ meal: m, options: null });
+      api
+        .alternatives(m.id)
+        .then((r) => setSwap((s) => (s && s.meal.id === m.id ? { ...s, options: r.options } : s)))
+        .catch((e) => {
+          toast.error(e);
+          setSwap((s) => (s && s.meal.id === m.id ? { ...s, options: [], failed: true } : s));
+        });
+    },
+    skip: async (m) => {
+      const ok = await act(m.id, () => api.skip(m.id, nowHM()), (p) => withStatus(p, m.id, 'skipped'));
+      if (ok) toast.show(`Skipped ${m.label.toLowerCase()}. The rest of today is rebalanced.`, { action: { label: 'Undo', onClick: () => actions.undo(m) } });
+    },
+    undo: (m) => void act(m.id, () => api.undo(m.id, isToday ? nowStr : undefined), (p) => withStatus(p, m.id, 'planned')),
+    dislike: async (m: PlannedMeal, it: MealItem, never: boolean) => {
+      const ok = await act(m.id, () => api.dislike(m.id, it.foodId, never, nowHM()));
+      if (ok) toast.show(never ? `${it.name} won’t be suggested again. Manage this in Foods.` : `Swapped out ${it.name} for today.`);
+    },
+  };
+
+  async function confirmAdjust() {
+    if (!adjust) return;
+    const { meal, portions } = adjust;
+    setAdjust(null);
+    const ok = await act(meal.id, () => api.eat(meal.id, { portions, time: eatTime(meal), now: isToday ? nowStr : undefined }), (p) => withStatus(p, meal.id, 'eaten'));
+    if (ok) toast.success(`${meal.label} logged`, { label: 'Undo', onClick: () => actions.undo(meal) });
+  }
+
+  async function pickOption(opt: MealOption) {
+    if (!swap) return;
+    const m = swap.meal;
+    setSwap(null);
+    const ok = await act(
+      m.id,
+      () => api.swap(m.id, opt.items.map((i) => ({ foodId: i.foodId, portion: i.portion })), nowHM()),
+      (p) => withItems(p, m.id, opt),
+    );
+    if (ok) toast.show(`${m.label} swapped`);
+  }
+
+  async function regenerate() {
+    const ok = await act('regen', () => api.regenerate(date, nowHM()));
+    if (ok) toast.success('Fresh plan ready');
+  }
+
+  async function quickLog(items: { foodId: string; portion: number }[], time: string) {
+    const ok = await act('log', () => api.log({ date, time, items, now: nowHM() }));
+    if (ok) toast.success(items.length === 1 ? 'Logged' : `Logged ${items.length} foods`);
+    return ok;
+  }
+
+  const removeLog = (l: LogEntry) => void act(l.id, () => api.deleteLog(l.id, nowHM()));
+
+  const timeline = useMemo<TimelineEntry[]>(() => {
+    if (!plan) return [];
+    const entries: TimelineEntry[] = [
+      ...plan.meals.map((meal) => ({ kind: 'meal' as const, time: meal.time, meal })),
+      ...plan.logs.filter((l) => l.source !== 'plan').map((log) => ({ kind: 'log' as const, time: log.time, log })),
+    ];
+    return entries.sort((a, b) => hmToMinutes(a.time) - hmToMinutes(b.time) || (a.kind === 'meal' ? -1 : 1));
+  }, [plan]);
+
+  const isPast = (m: PlannedMeal) => date < today || (isToday && hmToMinutes(m.time) + PAST_GRACE_MIN < hmToMinutes(nowStr));
+  const nextId = plan?.meals.find((m) => m.status === 'planned' && !isPast(m))?.id;
+  const showNotice = plan?.notice && dismissed !== noticeKey(plan) && !sessionStorage.getItem(noticeKey(plan));
+  const plannedLeft = plan?.meals.filter((m) => m.status === 'planned').length ?? 0;
+
+  const header = (
+    <PageHeader
+      title=""
+      actions={
+        <Menu
+          label="Day options"
+          trigger={<Icon name="more" />}
+          items={[
+            { label: 'Regenerate day', hint: 'New plan for meals not yet eaten', onSelect: regenerate },
+            ...(isToday ? [] : [{ label: 'Jump to today', onSelect: () => goto(today) }]),
+          ]}
+        />
+      }
+    >
+      <div className="day-nav">
+        <button type="button" className="icon-btn" aria-label="Previous day" onClick={() => goto(addDays(date, -1))}>
+          <Icon name="chevronLeft" />
+        </button>
+        <div className="day-nav-title">
+          <h1 className="page-title">{relativeDayLabel(date, today)}</h1>
+          {relativeDayLabel(date, today) !== longDate(date) && <p className="page-sub">{longDate(date)}</p>}
+        </div>
+        <button type="button" className="icon-btn" aria-label="Next day" onClick={() => goto(addDays(date, 1))}>
+          <Icon name="chevronRight" />
+        </button>
+      </div>
+    </PageHeader>
+  );
+
+  if (loadError && !plan) {
+    return (
+      <div className="page">
+        {header}
+        <div className="card stack empty-state">
+          <h2 className="h3">Couldn’t load your plan</h2>
+          <p className="muted">Check your connection and try again.</p>
+          <button type="button" className="btn btn-primary" onClick={() => load(date)}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!plan) {
+    return (
+      <div className="page" aria-busy="true">
+        {header}
+        <div className="card summary" aria-hidden="true">
+          <Skel w={112} h={112} r={56} />
+          <div className="summary-bars">
+            <Skel h={30} />
+            <Skel h={30} />
+            <Skel h={30} />
+          </div>
+        </div>
+        <CardSkeleton lines={3} />
+        <CardSkeleton lines={2} />
+        <CardSkeleton lines={3} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="page page-today">
+      {header}
+
+      {showNotice && (
+        <div className="notice" role="status">
+          <Icon name="info" />
+          <p>{plan.notice}</p>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Dismiss"
+            onClick={() => {
+              sessionStorage.setItem(noticeKey(plan), '1');
+              setDismissed(noticeKey(plan));
+            }}
+          >
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+      )}
+
+      <MacroSummary targets={plan.targets} eaten={plan.eaten} projected={plan.projected} />
+
+      {timeline.length === 0 ? (
+        <div className="card stack empty-state">
+          <h2 className="h3">Nothing planned for this day</h2>
+          <p className="muted">
+            {me && me.myFoodCount < 8 ? (
+              <>
+                You keep {me.myFoodCount} foods. <Link to="/foods">Add a few more</Link> so we have enough to plan with.
+              </>
+            ) : (
+              'Build a plan from the foods you keep.'
+            )}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={regenerate} disabled={busy.has('regen')}>
+            <Icon name="refresh" size={18} /> {busy.has('regen') ? 'Planning…' : 'Plan this day'}
+          </button>
+        </div>
+      ) : (
+        <ol className={`timeline ${busy.has('regen') ? 'is-busy' : ''}`} aria-label="Meals">
+          {timeline.map((e) =>
+            e.kind === 'meal' ? (
+              <li key={e.meal.id} className={`tl-item tl-${e.meal.status} ${e.meal.id === nextId ? 'is-next' : ''}`}>
+                <span className="tl-time">{formatTime(e.time)}</span>
+                <span className="tl-dot" aria-hidden="true" />
+                <MealCard meal={e.meal} past={isPast(e.meal)} busy={busy.has(e.meal.id)} actions={actions} />
+              </li>
+            ) : (
+              <li key={e.log.id} className="tl-item tl-eaten">
+                <span className="tl-time">{formatTime(e.time)}</span>
+                <span className="tl-dot" aria-hidden="true" />
+                <LogCard entry={e.log} onRemove={removeLog} busy={busy.has(e.log.id)} />
+              </li>
+            ),
+          )}
+        </ol>
+      )}
+
+      {timeline.length > 0 && plannedLeft === 0 && (
+        <p className="day-done muted small">
+          <Icon name="check" size={16} /> That’s the day. Eaten {fmt0(plan.eaten.kcal)} of {fmt0(plan.targets.kcal)} kcal, {fmt0(plan.eaten.protein)} g protein.
+        </p>
+      )}
+
+      <div className="quicklog-dock">
+        <QuickLog isToday={isToday} onLog={quickLog} />
+      </div>
+
+      <Sheet
+        open={!!adjust}
+        onClose={() => setAdjust(null)}
+        title={adjust ? `How much ${adjust.meal.label.toLowerCase()}?` : ''}
+        footer={
+          adjust && (
+            <button type="button" className="btn btn-primary grow" onClick={confirmAdjust}>
+              <Icon name="check" size={18} /> Log{' '}
+              {fmt0(adjust.meal.items.reduce((s, i) => s + (i.portion ? (i.kcal / i.portion) * (adjust.portions[i.foodId] ?? i.portion) : 0), 0))} kcal
+            </button>
+          )
+        }
+      >
+        {adjust && (
+          <ul className="adjust-list">
+            {adjust.meal.items.map((i) => {
+              const p = adjust.portions[i.foodId] ?? i.portion;
+              const perServing = i.portion ? i.kcal / i.portion : 0;
+              return (
+                <li key={i.foodId} className="adjust-item">
+                  <div>
+                    <strong>{i.name}</strong>
+                    <span className="muted small block">
+                      {p === 0 ? 'Didn’t eat' : `${portionServing(p, i.serving)} · ${fmt0(perServing * p)} kcal`}
+                    </span>
+                  </div>
+                  <Stepper
+                    label={`portion of ${i.name}`}
+                    value={p}
+                    min={0}
+                    max={10}
+                    step={0.25}
+                    onChange={(v) => setAdjust((a) => a && { ...a, portions: { ...a.portions, [i.foodId]: v } })}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Sheet>
+
+      <Sheet open={!!swap} onClose={() => setSwap(null)} title={swap ? `Swap ${swap.meal.label.toLowerCase()}` : ''}>
+        {swap && swap.options === null && (
+          <div className="stack" aria-busy="true" aria-label="Finding options">
+            <CardSkeleton lines={2} />
+            <CardSkeleton lines={2} />
+            <CardSkeleton lines={2} />
+          </div>
+        )}
+        {swap && swap.options && swap.options.length === 0 && (
+          <p className="empty-inline">
+            {swap.failed ? 'Couldn’t load options. Try again in a moment.' : 'No other options fit right now. Add more foods you keep for more variety.'}
+          </p>
+        )}
+        {swap && swap.options && swap.options.length > 0 && (
+          <ul className="options">
+            {swap.options.map((o, k) => (
+              <li key={k}>
+                <button type="button" className="option" onClick={() => pickOption(o)}>
+                  <span className="option-items">
+                    {o.items.map((i) => (
+                      <span key={i.foodId} className="option-item">
+                        {i.name} <span className="muted">{portionServing(i.portion, i.serving)}</span>
+                      </span>
+                    ))}
+                  </span>
+                  <MacroLine m={o.totals} compact />
+                  {o.why && <span className="meal-why">{o.why}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Sheet>
+    </div>
+  );
+}

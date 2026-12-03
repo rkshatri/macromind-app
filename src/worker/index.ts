@@ -219,7 +219,8 @@ app.post('/meals/:id/eat', async (c) => {
   logStmts.push(c.env.DB.prepare("UPDATE plan_meals SET status = 'eaten', updated_at = datetime('now') WHERE id = ?").bind(meal.id));
   await c.env.DB.batch(logStmts);
   await recordSignals(c.env, c.var.userId, signals);
-  if (input.now) await recordTiming(c.env, c.var.userId, meal.kind, toMin(input.time ?? input.now));
+  // Learn when they actually eat: the tap time (people tap right after eating).
+  if (input.now) await recordTiming(c.env, c.var.userId, meal.kind, toMin(input.now));
   const notice = changed ? await replan(c.env, c.var.userId, meal.date, { now: input.now }) : null;
   return c.json(await hydrate(c.env, c.var.userId, meal.date, undefined, input.now, notice));
 });

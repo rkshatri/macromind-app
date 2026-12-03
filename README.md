@@ -31,6 +31,8 @@ npm test                       # unit tests: nutrition, schedule, planner, learn
 npx tsx scripts/smoke.ts       # end-to-end API walkthrough against a running dev server
 npm run validate:foods         # food catalog sanity checks
 npx tsx scripts/debug-plan.ts vegan   # print a plan + candidate options for a synthetic user
+node scripts/ui-check.mjs             # screenshots of every screen (light/dark) + console errors
+node scripts/ui-flow.cjs              # real taps: onboarding, ate, swap, quick log, feedback
 ```
 
 ## Deploy

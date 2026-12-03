@@ -1,0 +1,146 @@
+// Typed client for the MacroMind Worker API. Every call is same-origin JSON with the session cookie.
+import type {
+  ApiError as ApiErrorBody,
+  DayPlan,
+  FeedbackInput,
+  Food,
+  FoodStatus,
+  Me,
+  MealOption,
+  MyFood,
+  ParsedItem,
+  Profile,
+  ProfileInput,
+  Progress,
+  Schedule,
+} from '../shared/types';
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  detail?: string;
+  constructor(status: number, code: string, detail?: string) {
+    super(detail || code);
+    this.status = status;
+    this.code = code;
+    this.detail = detail;
+  }
+}
+
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
+async function raw(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch('/api' + path, {
+      method,
+      credentials: 'include',
+      headers: body !== undefined ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw e;
+    throw new ApiError(0, 'network', 'Network request failed');
+  }
+  if (!res.ok) {
+    let data: Partial<ApiErrorBody> = {};
+    try {
+      data = (await res.json()) as Partial<ApiErrorBody>;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new ApiError(res.status, data.error || `http_${res.status}`, data.detail);
+  }
+  return res;
+}
+
+async function req<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const res = await raw(method, path, body, signal);
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+const enc = encodeURIComponent;
+
+export function isAbort(e: unknown): boolean {
+  return (e as Error)?.name === 'AbortError';
+}
+
+/** Turn any thrown value into a short, human sentence for a toast. */
+export function friendlyError(e: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  if (e instanceof ApiError) {
+    if (e.status === 0) return "Can't reach MacroMind right now. Check your connection and try again.";
+    if (e.status === 401 || e.status === 403) return 'Your session has expired. Reload the page to continue.';
+    if (e.status === 429) return "You're going a little fast. Wait a moment and try again.";
+    if (e.status >= 500) return 'Something went wrong on our side. Please try again.';
+    if (e.detail) return e.detail;
+    if (e.status === 404) return "We couldn't find that.";
+    if (e.code && !e.code.startsWith('http_')) {
+      const s = e.code.replace(/[_-]+/g, ' ');
+      return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+    }
+  }
+  return fallback;
+}
+
+// POST /session must only run once per page load (React StrictMode double-invokes effects; two
+// concurrent cookie-less calls would create two anonymous users).
+let sessionPromise: Promise<Me> | null = null;
+
+export const api = {
+  session(force = false): Promise<Me> {
+    if (!sessionPromise || force) {
+      sessionPromise = req<Me>('POST', '/session');
+      sessionPromise.catch(() => {
+        sessionPromise = null;
+      });
+    }
+    return sessionPromise;
+  },
+  me: () => req<Me>('GET', '/me'),
+
+  putProfile: (p: ProfileInput) => req<Profile>('PUT', '/profile', p),
+  putSchedule: (s: Schedule) => req<Schedule>('PUT', '/schedule', s),
+
+  starterFoods: () => req<{ foods: Food[] }>('GET', '/foods/starter'),
+  searchFoods: (q: string, signal?: AbortSignal) => req<{ foods: Food[] }>('GET', `/foods/search?q=${enc(q)}`, undefined, signal),
+  barcode: (code: string) => req<{ food: Food | null }>('GET', `/foods/barcode/${enc(code)}`),
+  createFood: (f: Partial<Food>) => req<{ food: Food }>('POST', '/foods', f),
+
+  myFoods: () => req<{ foods: MyFood[] }>('GET', '/my-foods'),
+  setFoodStatus: (foodId: string, status: FoodStatus | null) => req<{ ok: true }>('PUT', `/my-foods/${enc(foodId)}`, { status }),
+  keepFoods: (keep: string[]) => req<{ ok: true }>('PUT', '/my-foods', { keep }),
+
+  plan: (date: string, now: string) => req<DayPlan>('GET', `/plan?date=${enc(date)}&now=${enc(now)}`),
+  regenerate: (date: string, now: string) => req<DayPlan>('POST', '/plan/regenerate', { date, now }),
+  eat: (mealId: string, body: { portions?: Record<string, number>; time?: string; now?: string } = {}) =>
+    req<DayPlan>('POST', `/meals/${enc(mealId)}/eat`, body),
+  skip: (mealId: string, now?: string) => req<DayPlan>('POST', `/meals/${enc(mealId)}/skip`, { now }),
+  undo: (mealId: string, now?: string) => req<DayPlan>('POST', `/meals/${enc(mealId)}/undo`, { now }),
+  alternatives: (mealId: string) => req<{ options: MealOption[] }>('GET', `/meals/${enc(mealId)}/alternatives`),
+  swap: (mealId: string, items: { foodId: string; portion: number }[], now?: string) =>
+    req<DayPlan>('POST', `/meals/${enc(mealId)}/swap`, { items, now }),
+  dislike: (mealId: string, foodId: string, never: boolean, now?: string) =>
+    req<DayPlan>('POST', `/meals/${enc(mealId)}/dislike`, { foodId, never, now }),
+
+  parseLog: (text: string) => req<{ items: ParsedItem[] }>('POST', '/log/parse', { text }),
+  log: (body: { date: string; time: string; items: { foodId: string; portion: number }[]; now?: string }) =>
+    req<DayPlan>('POST', '/log', body),
+  deleteLog: (id: string, now: string) => req<DayPlan>('DELETE', `/log/${enc(id)}?now=${enc(now)}`),
+
+  progress: (days: number, today: string) => req<Progress>('GET', `/progress?days=${days}&today=${enc(today)}`),
+  putWeight: (date: string, kg: number) => req<{ ok: true }>('PUT', '/weight', { date, kg }),
+
+  feedback: (f: FeedbackInput) => req<{ ok: true }>('POST', '/feedback', f),
+
+  recovery: () => req<{ code: string }>('POST', '/account/recovery', {}),
+  restore: (code: string) => req<Me>('POST', '/account/restore', { code }),
+  logout: () => req<{ ok: true }>('POST', '/account/logout', {}),
+  async exportData(): Promise<Blob> {
+    const res = await raw('GET', '/account/export');
+    return res.blob();
+  },
+  deleteAccount: () => req<{ ok: true }>('DELETE', '/account'),
+};
