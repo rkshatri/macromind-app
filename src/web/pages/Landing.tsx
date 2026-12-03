@@ -51,9 +51,9 @@ export function Landing() {
             </div>
           </div>
 
-          <div className="hero-preview gingham" aria-label="Example of a planned day" role="img">
+          <div className="hero-preview" aria-label="Example of a planned day" role="img">
             <span className="hero-note" aria-hidden="true">
-              your whole day, already on the stove
+              your whole day, already plated
             </span>
             <div className="preview-frame" aria-hidden="true" inert>
               <div className="preview-head">
@@ -171,7 +171,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="cta-band gingham">
+        <section className="cta-band">
           <h2 className="h2">Your protein, planned. Your day, logged in one tap.</h2>
           <Link to="/start" className="btn btn-primary btn-lg">
             Plan my day, free

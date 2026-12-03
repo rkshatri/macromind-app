@@ -67,7 +67,7 @@ function greeting(d: Date) {
   const h = d.getHours();
   if (h < 5) return 'Late-night kitchen.';
   if (h < 11) return 'Morning! Here’s what’s cooking.';
-  if (h < 14) return 'Lunch is on the stove.';
+  if (h < 14) return 'Lunch is nearly ready.';
   if (h < 17) return 'Afternoon. Kettle’s on.';
   if (h < 21) return 'Dinner’s nearly ready.';
   return 'Kitchen’s closing up.';

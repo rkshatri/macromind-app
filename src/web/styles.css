@@ -1,67 +1,63 @@
-/* MacroMind: "Cozy Home Kitchen". Butter, sage, terracotta; paper, wood and a dish towel. */
+/* MacroMind: sage on cream. One color (sage); everything else is paper and ink. */
 
 :root {
   color-scheme: light;
-  /* Kitchen palette */
-  --butter: #f4d98b;
-  --butter-deep: #e9c25a;
-  --butter-soft: #fbefc6;
-  --sage: #a3b48e;
-  --sage-deep: #4f6b45;
-  --sage-soft: #e3ead8;
-  --terracotta: #c0603a;
-  --terracotta-deep: #a84d2f;
-  --terracotta-soft: #f6dccf;
-  --enamel: #4a6fa0;
-  --wood: #b98a5e;
-  --wood-dark: #8a5f3b;
-  --wood-light: #d9b48a;
-  --ink: #3a2c24;
+  /* Sage scale: the only hue in the app. */
+  --sage-50: #eef2ea;
+  --sage-100: #dfe7d8;
+  --sage-200: #c6d4bb;
+  --sage-300: #a9c09b;
+  --sage-400: #8aa77b;
+  --sage-500: #6f8c61;
+  --sage-600: #5b7a4f;
+  --sage-700: #4a6440;
+  --sage-800: #3d5435;
+  --sage-900: #2c3d27;
 
-  --bg: #fbf5e6;
-  --surface: #fffcf3;
-  --surface-2: #f6eedb;
-  --surface-3: #ede2c8;
-  --border: #e8dcc2;
-  --border-strong: #d5c4a2;
-  --text: #3a2c24;
-  --text-2: #6b5747;
-  --text-3: #806a59;
+  --bg: #f7f3ea;
+  --surface: #fdfbf6;
+  --surface-2: #f2ede2;
+  --surface-3: #e9e2d3;
+  --border: #e6dfcf;
+  --border-strong: #d4cab5;
+  --text: #2d2c26;
+  --text-2: #5d594e;
+  --text-3: #736e61;
+  --ink: var(--text);
 
-  /* Accent: sage for selection/links; terracotta for the main action. */
-  --accent: #6f8a5f;
-  --accent-strong: #4f6b45;
-  --accent-hover: #3f5737;
-  --accent-soft: #e3ead8;
-  --accent-soft-2: #cfdcc0;
+  --accent: var(--sage-500);
+  --accent-strong: var(--sage-700);
+  --accent-hover: var(--sage-800);
+  --accent-soft: var(--sage-50);
+  --accent-soft-2: var(--sage-100);
   --on-accent: #ffffff;
-  --accent-proj: #c3d1b2;
-  --action: #b0502c;
-  --action-hover: #96421f;
+  --accent-proj: var(--sage-200);
+  --action: var(--sage-700);
+  --action-hover: var(--sage-800);
   --on-action: #ffffff;
 
-  /* Macro colors: terracotta (protein, the sear), wheat (carbs), enamel blue (fat, the oil pot).
-     Distinct under common color-vision deficiencies; always paired with text labels. */
-  --protein: #c0603a;
-  --carbs: #d9a53a;
-  --fat: #4a6fa0;
-  --protein-track: #f6dccf;
-  --carbs-track: #f8ebc8;
-  --fat-track: #dde6f1;
+  /* Macros are shades of sage (dark → light), always labelled. */
+  --protein: var(--sage-800);
+  --carbs: var(--sage-500);
+  --fat: var(--sage-300);
+  --protein-track: var(--sage-100);
+  --carbs-track: var(--sage-50);
+  --fat-track: var(--sage-50);
 
-  --danger: #b3261e;
-  --danger-soft: #f9e0dc;
-  --warn: #8a5300;
-  --warn-soft: #fbefc6;
+  /* Functional only: errors and destructive actions. */
+  --danger: #a3352b;
+  --danger-soft: #f6e3df;
+  --warn: #5d594e;
+  --warn-soft: #f2ede2;
 
   --radius: 18px;
   --radius-sm: 13px;
   --radius-xs: 9px;
-  --shadow: 0 1px 0 rgb(58 44 36 / 0.06), 0 2px 6px rgb(58 44 36 / 0.06);
-  --shadow-lg: 0 18px 40px rgb(58 44 36 / 0.18), 0 3px 8px rgb(58 44 36 / 0.08);
+  --shadow: 0 1px 0 rgb(45 44 38 / 0.04), 0 2px 8px rgb(45 44 38 / 0.05);
+  --shadow-lg: 0 18px 40px rgb(45 44 38 / 0.16), 0 3px 8px rgb(45 44 38 / 0.06);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
 
-  --tabbar-h: 66px;
+  --tabbar-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --col: 580px;
   --font: 'Nunito Variable', 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -71,71 +67,51 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Textures (inline SVG, no requests). */
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .17 0 0 0 0 .14 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --gingham-a: rgb(192 96 58 / 0.22);
-  --gingham-b: rgb(192 96 58 / 0.22);
-  --gingham-base: #fffaf0;
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .17 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --plate: #fffefb;
+  --plate-well: #f5f1e7;
 }
 
 @media (prefers-color-scheme: dark) {
-  /* Kitchen after dark: walnut, lamplight, a cast-iron stove. */
   :root {
     color-scheme: dark;
-    --butter: #e9c25a;
-    --butter-deep: #f0cf73;
-    --butter-soft: #3a3120;
-    --sage: #9fbf8c;
-    --sage-deep: #b5d2a2;
-    --sage-soft: #26301f;
-    --terracotta: #ef8f6a;
-    --terracotta-deep: #f4a383;
-    --terracotta-soft: #3d2519;
-    --enamel: #84a8d6;
-    --wood: #6f4d33;
-    --wood-dark: #4a3221;
-    --wood-light: #8a6646;
-    --ink: #f3e9d6;
+    --sage-50: #222a20;
+    --sage-100: #2a3427;
+    --sage-200: #3a4935;
+    --sage-300: #50654a;
+    --sage-400: #6d8a64;
+    --sage-500: #8aa77d;
+    --sage-600: #a0bb92;
+    --sage-700: #a9c49a;
+    --sage-800: #c3d8b6;
+    --sage-900: #dbe8d1;
 
-    --bg: #1d1612;
-    --surface: #2a211b;
-    --surface-2: #33291f;
-    --surface-3: #3e3226;
-    --border: #3e3226;
-    --border-strong: #54442f;
-    --text: #f3e9d6;
-    --text-2: #c9b8a2;
-    --text-3: #a8967f;
+    --bg: #171a16;
+    --surface: #20241f;
+    --surface-2: #272c25;
+    --surface-3: #30362d;
+    --border: #30362d;
+    --border-strong: #414a3d;
+    --text: #ecebe3;
+    --text-2: #c4c1b5;
+    --text-3: #a5a295;
 
-    --accent: #9fbf8c;
-    --accent-strong: #b5d2a2;
-    --accent-hover: #cbe2bb;
-    --accent-soft: #26301f;
-    --accent-soft-2: #33412a;
-    --on-accent: #1d1612;
-    --accent-proj: #3f5233;
-    --action: #e9a37f;
-    --action-hover: #f2b898;
-    --on-action: #2a2019;
+    --on-accent: #171a16;
+    --on-action: #171a16;
+    --protein: #c3d8b6;
+    --carbs: #8aa77d;
+    --fat: #50654a;
 
-    --protein: #ef8f6a;
-    --carbs: #e9c25a;
-    --fat: #84a8d6;
-    --protein-track: #3d2519;
-    --carbs-track: #3a3120;
-    --fat-track: #1f2a3a;
+    --danger: #ef9a8f;
+    --danger-soft: #3a201c;
+    --warn: #c4c1b5;
+    --warn-soft: #272c25;
 
-    --danger: #f28b82;
-    --danger-soft: #3b1d1a;
-    --warn: #f0cf73;
-    --warn-soft: #3a3120;
-
-    --shadow: 0 1px 0 rgb(0 0 0 / 0.35), 0 2px 8px rgb(0 0 0 / 0.25);
+    --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
     --shadow-lg: 0 18px 44px rgb(0 0 0 / 0.55);
-    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    --gingham-a: rgb(239 143 106 / 0.16);
-    --gingham-b: rgb(239 143 106 / 0.16);
-    --gingham-base: #2a211b;
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .95 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --plate: #262b24;
+    --plate-well: #1e221c;
   }
 }
 

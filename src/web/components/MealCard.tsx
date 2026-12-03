@@ -150,7 +150,7 @@ export function LogCard({ entry, onRemove, busy }: { entry: LogEntry; onRemove: 
   );
 }
 
-/** Tape color per kind of meal (breakfast butter, lunch sage, dinner terracotta, snacks enamel). */
+/** Kind of meal, as a CSS hook. */
 function slotKind(label: string): string {
   const l = label.toLowerCase();
   if (l.includes('breakfast')) return 'breakfast';

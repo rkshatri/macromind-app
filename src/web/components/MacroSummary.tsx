@@ -3,106 +3,13 @@ import { useHideNumbers } from '../hooks/useMe';
 import { fmt0 } from '../lib/format';
 
 const MACROS = [
-  { key: 'protein', label: 'Protein', cls: 'protein' },
-  { key: 'carbs', label: 'Carbs', cls: 'carbs' },
-  { key: 'fat', label: 'Fat', cls: 'fat' },
+  { key: 'protein', label: 'Protein', kcalPerG: 4 },
+  { key: 'carbs', label: 'Carbs', kcalPerG: 4 },
+  { key: 'fat', label: 'Fat', kcalPerG: 9 },
 ] as const;
 
-function pct(v: number, t: number) {
-  return t > 0 ? Math.max(0, Math.min(1, v / t)) : 0;
-}
-
-const FLAMES = 28;
-const flame = 'M0,-9 C2.6,-5.6 3.6,-3.2 3.6,-1.4 A3.6,3.6 0 0 1 -3.6,-1.4 C-3.6,-3.2 -2.6,-5.6 0,-9Z';
-
-/**
- * One gas burner. The ring of flames is the progress meter: lit flames = eaten, outlined = still on
- * today's menu (planned), tiny pilot dots = room left. Boiling over (> target) turns the steam on.
- */
-function Burner({
-  eaten, projected, target, macro, size, label, center, sub, note, ariaLabel,
-}: {
-  eaten: number; projected: number; target: number; macro: 'kcal' | 'protein' | 'carbs' | 'fat';
-  size: number; label: string; center: string; sub: string; note?: string; ariaLabel: string;
-}) {
-  const lit = Math.round(pct(eaten, target) * FLAMES);
-  const planned = Math.round(pct(projected, target) * FLAMES);
-  const over = target > 0 && eaten > target * 1.05;
-  const R = 41;
-  return (
-    <figure className={`burner burner-${macro} ${over ? 'is-over' : ''} ${lit > 0 ? 'is-lit' : ''}`} role="img" aria-label={ariaLabel} style={{ width: size }}>
-      <svg viewBox="-60 -60 120 120" width={size} height={size} aria-hidden="true">
-        <circle r="56" className="b-pan" />
-        <circle r="56" className="b-pan-rim" />
-        <g className="b-grate">
-          {[0, 60, 120, 180, 240, 300].map((a) => (
-            <rect key={a} x="-2" y="-52" width="4" height="22" rx="2" transform={`rotate(${a + 30})`} />
-          ))}
-        </g>
-        {Array.from({ length: FLAMES }, (_, i) => {
-          const state = i < lit ? 'lit' : i < planned ? 'planned' : 'pilot';
-          const a = (360 / FLAMES) * i;
-          return (
-            <g key={i} transform={`rotate(${a}) translate(0 ${-R})`}>
-              {state === 'pilot' ? (
-                <circle r="1.3" className="b-pilot" />
-              ) : (
-                <path d={flame} className={`b-flame is-${state}`} style={{ animationDelay: `${(i * 137) % 900}ms` }} />
-              )}
-            </g>
-          );
-        })}
-        <circle r="31" className="b-ring" />
-        <circle r="25" className="b-cap" />
-      </svg>
-      <div className="b-center" aria-hidden="true">
-        <span className="b-num">{center}</span>
-        {sub && <span className="b-sub">{sub}</span>}
-      </div>
-      {over && (
-        <span className="b-steam" aria-hidden="true">
-          <i /> <i /> <i />
-        </span>
-      )}
-      <figcaption className="b-label" aria-hidden="true">
-        {label}
-        {note && <small>{note}</small>}
-      </figcaption>
-    </figure>
-  );
-}
-
-/** Stove knob: the pointer turns with how much of today's plan is cooked (eaten). */
-function Knob({ frac }: { frac: number }) {
-  return (
-    <span className="knob" aria-hidden="true">
-      <span className="knob-pointer" style={{ transform: `rotate(${-135 + 270 * Math.max(0, Math.min(1, frac))}deg)` }} />
-    </span>
-  );
-}
-
-/** Number-free summary for eating-disorder-safe mode: how the day is going, never how much. */
-function QualitativeSummary({ targets, eaten, projected, mealsDone, mealsTotal }: SummaryProps) {
-  const ratio = targets.kcal > 0 ? projected.kcal / targets.kcal : 1;
-  const onTrack = ratio >= 0.85 && ratio <= 1.15;
-  const progress = targets.kcal > 0 ? Math.max(0, Math.min(1, eaten.kcal / targets.kcal)) : 0;
-  return (
-    <section className="stove stove-q" aria-label="How today is going">
-      <div className="row between">
-        <strong>{onTrack ? 'On track' : 'Your plan will adjust as you go'}</strong>
-        {mealsTotal != null && mealsTotal > 0 && (
-          <span className="muted small">
-            {mealsDone ?? 0} of {mealsTotal} meals
-          </span>
-        )}
-      </div>
-      <div className="q-track" role="img" aria-label={onTrack ? 'Today is on track' : 'Today’s plan will adjust'}>
-        <span className="q-fill" style={{ width: `${progress * 100}%` }} />
-      </div>
-      <p className="muted small">Eat regular meals and listen to your hunger. MacroMind takes care of the rest.</p>
-    </section>
-  );
-}
+const clamp01 = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0);
+const frac = (v: number, t: number) => (t > 0 ? clamp01(v / t) : 0);
 
 interface SummaryProps {
   targets: Targets;
@@ -112,85 +19,142 @@ interface SummaryProps {
   mealsTotal?: number;
 }
 
-export function MacroSummary(props: SummaryProps) {
-  const hide = useHideNumbers();
-  if (hide) return <QualitativeSummary {...props} />;
-  const { targets, eaten, projected, mealsDone, mealsTotal } = props;
-  const left = targets.kcal - eaten.kcal;
-  const planGap = projected.kcal - targets.kcal;
+/** Polar point (0° = 12 o'clock, clockwise). */
+function pt(r: number, deg: number) {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+}
+function wedge(r: number, a0: number, a1: number) {
+  if (r <= 0.5) return '';
+  return `M0 0L${pt(r, a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(r, a1)}Z`;
+}
+function arc(r: number, a0: number, a1: number) {
+  if (a1 - a0 <= 0.2) return '';
+  if (a1 - a0 >= 359.9) a1 = a0 + 359.9;
+  return `M${pt(r, a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(r, a1)}`;
+}
+
+/**
+ * The plate. Like the dietitian's "plate method": each macro gets a section of the plate sized by its share
+ * of today's calories. Sections fill from the middle out as you eat (area grows with what you've eaten);
+ * the paler fill is what's still planned. The rim is calories.
+ */
+export function Plate({ targets, eaten, projected, size = 176 }: { targets: Targets; eaten: Macros; projected: Macros; size?: number }) {
+  const shares = MACROS.map((m) => Math.max(1, targets[m.key] * m.kcalPerG));
+  const total = shares.reduce((a, b) => a + b, 0);
+  const GAP = 3;
+  const WELL = 62;
+  let a = 0;
+  const sections = MACROS.map((m, i) => {
+    const span = (360 * shares[i]) / total;
+    const a0 = a + GAP / 2;
+    const a1 = a + span - GAP / 2;
+    a += span;
+    return {
+      key: m.key,
+      a0,
+      a1,
+      eaten: WELL * Math.sqrt(frac(eaten[m.key], targets[m.key])),
+      planned: WELL * Math.sqrt(frac(projected[m.key], targets[m.key])),
+    };
+  });
+  const rimEaten = 360 * frac(eaten.kcal, targets.kcal);
+  const rimPlanned = 360 * frac(projected.kcal, targets.kcal);
   return (
-    <section className="stove" aria-label="Today's totals">
-      <div className="stove-back">
-        <span className="stove-badge">MacroMind</span>
+    <svg className="plate" viewBox="-128 -100 256 200" width={size * 1.28} height={size} aria-hidden="true">
+      {/* place setting: fork and knife */}
+      <g className="cutlery">
+        <path d="M-120 -54v26a6 6 0 0 0 12 0v-26M-114 -54v26M-114 -22v80" />
+        <path d="M114 58v-112c-8 6-10 24-10 44 0 8 3 12 10 12" />
+      </g>
+      <circle r="94" className="plate-rim" />
+      <circle r="94" className="plate-edge" />
+      <circle r="83" className="rim-track" />
+      <path d={arc(83, 0, rimPlanned)} className="rim-planned" />
+      <path d={arc(83, 0, rimEaten)} className="rim-eaten" />
+      <circle r="72" className="plate-well" />
+      {sections.map((s) => (
+        <g key={s.key} className={`sec sec-${s.key}`}>
+          <path d={wedge(WELL, s.a0, s.a1)} className="sec-empty" />
+          <path d={wedge(s.planned, s.a0, s.a1)} className="sec-planned" />
+          <path d={wedge(s.eaten, s.a0, s.a1)} className="sec-eaten" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function PlateNote({ targets, projected }: { targets: Targets; projected: Macros }) {
+  const gap = projected.kcal - targets.kcal;
+  if (Math.abs(gap) <= targets.kcal * 0.05) return <p className="plate-note">the plan lands right on target</p>;
+  if (gap < 0) return <p className="plate-note">plan is {fmt0(-gap)} under: room for a little extra</p>;
+  return <p className="plate-note">plan runs {fmt0(gap)} over</p>;
+}
+
+/** Number-free plate for eating-disorder-safe mode: balance, never amounts. */
+function QualitativeSummary({ targets, eaten, projected, mealsDone, mealsTotal }: SummaryProps) {
+  const ratio = targets.kcal > 0 ? projected.kcal / targets.kcal : 1;
+  const onTrack = ratio >= 0.85 && ratio <= 1.15;
+  return (
+    <section className="card plate-card" aria-label="How today is going">
+      <div className="plate-head">
+        <p className="plate-big">{onTrack ? 'On track' : 'Adjusting'}</p>
         {mealsTotal != null && mealsTotal > 0 && (
-          <span className="stove-clock">
-            {mealsDone ?? 0}/{mealsTotal} <small>meals</small>
-          </span>
+          <p className="plate-small">
+            {mealsDone ?? 0} of {mealsTotal} meals
+          </p>
         )}
       </div>
-      <div className="stove-top">
-        <div className="stove-main">
-          <Burner
-            macro="kcal"
-            size={156}
-            eaten={eaten.kcal}
-            projected={projected.kcal}
-            target={targets.kcal}
-            label="calories"
-            center={fmt0(Math.abs(left))}
-            sub={left < 0 ? 'kcal over' : 'kcal left'}
-            ariaLabel={`Calories: ${fmt0(eaten.kcal)} of ${fmt0(targets.kcal)} eaten, ${fmt0(projected.kcal)} with the rest of today's plan.`}
-          />
-          <div className="stove-readout">
-            <p className="readout-big">
-              <strong>{fmt0(eaten.kcal)}</strong> <span>of {fmt0(targets.kcal)}</span>
-            </p>
-            <p className="readout-hand">
-              {Math.abs(planGap) <= targets.kcal * 0.05
-                ? 'the plan lands right on target'
-                : planGap < 0
-                  ? `plan is ${fmt0(-planGap)} under, room for a treat`
-                  : `plan runs ${fmt0(planGap)} over`}
-            </p>
-            <p className="stove-key" aria-hidden="true">
-              <span className="k-lit" /> eaten <span className="k-planned" /> planned
-            </p>
-          </div>
-        </div>
-        <div className="stove-row">
-          {MACROS.map((m) => {
-            const t = targets[m.key];
-            const e = eaten[m.key];
-            const p = projected[m.key];
-            return (
-              <div className="stove-cell" key={m.key}>
-                <Burner
-                  macro={m.key}
-                  size={96}
-                  eaten={e}
-                  projected={p}
-                  target={t}
-                  label={m.label.toLowerCase()}
-                  center={fmt0(e)}
-                  sub=""
-                  note={`of ${fmt0(t)} g`}
-                  ariaLabel={`${m.label}: ${fmt0(e)} of ${fmt0(t)} grams eaten, ${fmt0(p)} grams with the rest of the plan.`}
-                />
-              </div>
-            );
-          })}
-        </div>
+      <div className="plate-wrap" role="img" aria-label={onTrack ? 'Today is on track' : 'Today’s plan will adjust'}>
+        <Plate targets={targets} eaten={eaten} projected={projected} size={190} />
       </div>
-      <div className="stove-front" aria-hidden="true">
-        {(['kcal', 'protein', 'carbs', 'fat'] as const).map((k) => (
-          <Knob key={k} frac={targets[k] > 0 ? eaten[k] / targets[k] : 0} />
-        ))}
-      </div>
+      <p className="plate-note">a balanced plate, all day</p>
     </section>
   );
 }
 
-/** Inline "520 kcal · P 42 · C 55 · F 14" with colored macro dots (text stays in text color). */
+export function MacroSummary(props: SummaryProps) {
+  const hide = useHideNumbers();
+  if (hide) return <QualitativeSummary {...props} />;
+  const { targets, eaten, projected } = props;
+  const left = targets.kcal - eaten.kcal;
+  return (
+    <section className="card plate-card" aria-label="Today's totals">
+      <div className="plate-head">
+        <p className="plate-big">
+          {fmt0(Math.abs(left))}
+          <span>{left < 0 ? ' kcal over' : ' kcal left'}</span>
+        </p>
+        <p className="plate-small">
+          {fmt0(eaten.kcal)} of {fmt0(targets.kcal)} eaten
+        </p>
+      </div>
+      <div
+        className="plate-wrap"
+        role="img"
+        aria-label={`Calories: ${fmt0(eaten.kcal)} of ${fmt0(targets.kcal)} eaten, ${fmt0(projected.kcal)} with the rest of today's plan.`}
+      >
+        <Plate targets={targets} eaten={eaten} projected={projected} size={190} />
+      </div>
+      <ul className="plate-legend">
+        {MACROS.map((m) => (
+          <li key={m.key} aria-label={`${m.label}: ${fmt0(eaten[m.key])} of ${fmt0(targets[m.key])} grams eaten, ${fmt0(projected[m.key])} grams with the rest of the plan.`}>
+            <span className="pl-name">
+              <span className={`swatch swatch-${m.key}`} aria-hidden="true" />
+              {m.label}
+            </span>
+            <span className="pl-val" aria-hidden="true">
+              <strong>{fmt0(eaten[m.key])}</strong> / {fmt0(targets[m.key])} g
+            </span>
+          </li>
+        ))}
+      </ul>
+      <PlateNote targets={targets} projected={projected} />
+    </section>
+  );
+}
+
+/** Inline "520 kcal · P 42 · C 55 · F 14" with macro swatches (text stays in text color). */
 export function MacroLine({ m, compact }: { m: Macros; compact?: boolean }) {
   const hide = useHideNumbers();
   if (hide) return null;

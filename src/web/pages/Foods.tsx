@@ -26,6 +26,7 @@ export default function Foods() {
   const [q, setQ] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('search');
+  const [shelf, setShelf] = useState<string>('all');
   const [editRecipe, setEditRecipe] = useState<Food | null>(null);
 
   async function load() {
@@ -143,11 +144,27 @@ export default function Foods() {
 
           {kept.length > 0 && groups.length === 0 && <p className="empty-inline">Nothing matches “{q}”.</p>}
 
-          {!q && groups.length > 1 && <PantryShelves groups={groups} />}
+          {!q && groups.length > 1 && (
+            <div className="index-tabs" role="tablist" aria-label="Pantry sections">
+              {[['all', 'All'] as const, ...groups.map(([cat]) => [cat, CATEGORY_LABEL[cat].split(/[,&]/)[0].trim()] as const)].map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={shelf === k}
+                  className={`index-tab ${shelf === k ? 'is-on' : ''}`}
+                  onClick={() => setShelf(k)}
+                >
+                  {label}
+                  {k !== 'all' && <span className="index-n">{groups.find(([c]) => c === k)?.[1].length}</span>}
+                </button>
+              ))}
+            </div>
+          )}
 
-          {groups.map(([cat, list]) => (
-            <section key={cat} id={`shelf-${cat}`} className={`card card-list shelf shelf-${cat}`} aria-labelledby={`cat-${cat}`}>
-              <h2 id={`cat-${cat}`} className="group-title jar-label">
+          {groups.filter(([cat]) => q || shelf === 'all' || cat === shelf).map(([cat, list]) => (
+            <section key={cat} id={`shelf-${cat}`} className="card card-list index-card" aria-labelledby={`cat-${cat}`}>
+              <h2 id={`cat-${cat}`} className="group-title section-label">
                 {CATEGORY_LABEL[cat]} <span className="muted">{list.length}</span>
               </h2>
               <ul className="food-list">
@@ -189,7 +206,7 @@ export default function Foods() {
 
           {banned.length > 0 && (
             <section className="card card-list" aria-labelledby="banned-title">
-              <h2 id="banned-title" className="group-title jar-label">
+              <h2 id="banned-title" className="group-title section-label">
                 Not in this kitchen <span className="muted">{banned.length}</span>
               </h2>
               <p className="muted small">These never appear in your plans.</p>
@@ -254,28 +271,3 @@ export default function Foods() {
 }
 
 
-/** A glance at the pantry: one jar per shelf, filled by how many foods it holds. Tap to jump. */
-function PantryShelves({ groups }: { groups: [string, unknown[]][] }) {
-  const max = Math.max(...groups.map(([, l]) => l.length), 1);
-  const rows: [string, unknown[]][][] = [];
-  const perRow = Math.ceil(groups.length / Math.ceil(groups.length / 5));
-  for (let i = 0; i < groups.length; i += perRow) rows.push(groups.slice(i, i + perRow));
-  return (
-    <nav className="pantry" aria-label="Pantry shelves">
-      {rows.map((row, r) => (
-        <div className="pantry-shelf" key={r} style={{ ['--n' as string]: perRow }}>
-          {row.map(([cat, list]) => (
-            <a key={cat} href={`#shelf-${cat}`} className={`jar jar-${cat}`} style={{ ['--fill' as string]: `${25 + (70 * list.length) / max}%` }}>
-              <span className="jar-lid" aria-hidden="true" />
-              <span className="jar-body" aria-hidden="true">
-                <span className="jar-contents" />
-                <span className="jar-count">{list.length}</span>
-              </span>
-              <span className="jar-name">{CATEGORY_LABEL[cat as keyof typeof CATEGORY_LABEL].split(/[,&]/)[0].trim()}</span>
-            </a>
-          ))}
-        </div>
-      ))}
-    </nav>
-  );
-}

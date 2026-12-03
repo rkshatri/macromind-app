@@ -23,7 +23,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 const Admin = lazy(() => import('./pages/Admin'));
 
 const NAV: { to: string; label: string; icon: IconName }[] = [
-  { to: '/today', label: 'Today', icon: 'stove' },
+  { to: '/today', label: 'Today', icon: 'plate' },
   { to: '/foods', label: 'Pantry', icon: 'jar' },
   { to: '/progress', label: 'Progress', icon: 'fridge' },
   { to: '/settings', label: 'Settings', icon: 'drawer' },

@@ -1,14 +1,11 @@
-/** A little Dutch oven on the boil. */
+/** A plate, split into its sections: the app's idea in one mark. */
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="logo-mark">
-      <rect width="64" height="64" rx="18" fill="var(--butter)" />
-      <path d="M24 17c0-3 3-3 3-6M32 17c0-3 3-3 3-6M40 17c0-3 3-3 3-6" fill="none" stroke="var(--sage-deep)" strokeWidth="3" strokeLinecap="round" />
-      <rect x="27" y="20" width="10" height="4" rx="2" fill="#7a3a22" />
-      <path d="M13 27h38a2 2 0 012 2v0a2 2 0 01-2 2H13a2 2 0 01-2-2v0a2 2 0 012-2z" fill="#7a3a22" />
-      <path d="M15 31h34v11a9 9 0 01-9 9H24a9 9 0 01-9-9z" fill="#c0603a" />
-      <path d="M9 34h6M49 34h6" stroke="#7a3a22" strokeWidth="4" strokeLinecap="round" />
-      <path d="M21 38h22" stroke="#fffcf3" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0.1 5.4" />
+      <circle cx="32" cy="32" r="30" fill="var(--sage-700)" />
+      <circle cx="32" cy="32" r="22" fill="var(--surface)" />
+      <path d="M32 32V14a18 18 0 0 1 15.6 27Z" fill="var(--sage-700)" />
+      <path d="M32 32l15.6 9A18 18 0 0 1 19 44.5Z" fill="var(--sage-400)" />
     </svg>
   );
 }
@@ -17,9 +14,7 @@ export function Logo() {
   return (
     <span className="logo">
       <LogoMark />
-      <span className="logo-word">
-        Macro<em>Mind</em>
-      </span>
+      <span className="logo-word">MacroMind</span>
     </span>
   );
 }
