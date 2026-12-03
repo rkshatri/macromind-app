@@ -1,4 +1,4 @@
-import type { Activity, ProfileInput, Targets } from '../shared/types';
+import type { Activity, Goal, HealthScreen, ProfileInput, Safety, Targets } from '../shared/types';
 
 export const ACTIVITY_FACTOR: Record<Activity, number> = {
   sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9,
@@ -12,7 +12,7 @@ export function age(birthYear: number, now = new Date()): number {
 /** Mifflin-St Jeor resting energy expenditure. */
 export function bmr(p: Pick<ProfileInput, 'sex' | 'birthYear' | 'heightCm' | 'weightKg'>, now = new Date()): number {
   const base = 10 * p.weightKg + 6.25 * p.heightCm - 5 * age(p.birthYear, now);
-  return base + (p.sex === 'male' ? 5 : -161);
+  return base + (p.sex === 'male' ? 5 : p.sex === 'female' ? -161 : -78);
 }
 
 export function formulaTdee(p: ProfileInput, now = new Date()): number {
@@ -23,16 +23,18 @@ export function formulaTdee(p: ProfileInput, now = new Date()): number {
  * Calorie + macro targets from an energy expenditure estimate.
  * Protein is anchored to a reference weight (capped at BMI 25) so it stays sane for larger bodies.
  */
-export function computeTargets(p: ProfileInput, tdee: number, now = new Date()): Targets {
+export function computeTargets(input: ProfileInput, tdee: number, now = new Date()): Targets {
+  const { effectiveGoal, rate, proteinGPerKg } = safetyRules(input, now);
+  const p = { ...input, goal: effectiveGoal, rate };
   const weeklyKg = p.goal === 'maintain' ? 0 : p.rate * p.weightKg;
   let delta = (weeklyKg * KCAL_PER_KG) / 7;
   if (p.goal === 'lose') delta = -Math.min(delta, tdee * 0.25);
   if (p.goal === 'gain') delta = Math.min(delta, tdee * 0.15);
-  const floor = Math.max(p.sex === 'male' ? 1500 : 1200, Math.round(bmr(p, now) * 0.95));
+  const floor = Math.max(p.sex === 'male' ? 1500 : p.sex === 'female' ? 1200 : 1350, Math.round(bmr(p, now) * 0.95));
   const kcal = Math.round(Math.max(floor, tdee + delta) / 10) * 10;
 
   const refWeight = Math.min(p.weightKg, 25 * (p.heightCm / 100) ** 2);
-  const gPerKg = p.goal === 'maintain' ? 1.6 : p.goal === 'lose' ? 2.0 : 1.8;
+  const gPerKg = proteinGPerKg ?? (p.goal === 'maintain' ? 1.6 : p.goal === 'lose' ? 2.0 : 1.8);
   const protein = Math.round(Math.min(250, refWeight * gPerKg));
   const fat = Math.round(Math.max(0.6 * p.weightKg, (kcal * 0.28) / 9));
   const carbs = Math.round(Math.max(50, (kcal - protein * 4 - fat * 9) / 4));
@@ -91,5 +93,73 @@ export function adaptiveTdee(days: DayIntake[], weights: WeighIn[], formula: num
     tdee,
     trendKgPerWeek: trend,
     note: `Measured from ${logged.length} logged days and ${sorted.length} weigh-ins (${pct}% confidence). Your targets adjust automatically.`,
+  };
+}
+
+export const NO_HEALTH: HealthScreen = { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false };
+
+export function bmi(p: Pick<ProfileInput, 'heightCm' | 'weightKg'>): number {
+  return p.weightKg / (p.heightCm / 100) ** 2;
+}
+
+export interface SafetyResult extends Safety {
+  effectiveGoal: Goal;
+  rate: number;
+  /** Override protein g/kg (reference weight), e.g. for kidney disease. */
+  proteinGPerKg: number | null;
+}
+
+/**
+ * Guardrails applied before any target is computed. MacroMind is a wellness tool, not a clinician:
+ * when a situation needs individual medical judgment we fall back to the most conservative plan
+ * (maintenance, moderate protein) and say so plainly.
+ */
+export function safetyRules(p: ProfileInput, now = new Date()): SafetyResult {
+  const h = { ...NO_HEALTH, ...(p.health ?? {}) };
+  const notes: string[] = [];
+  let goal: Goal = p.goal;
+  let rate = p.goal === 'maintain' ? 0 : p.rate;
+  let proteinGPerKg: number | null = null;
+  let seeClinician = false;
+  const b = bmi(p);
+
+  if (age(p.birthYear, now) < 18) {
+    goal = 'maintain'; rate = 0;
+    notes.push('MacroMind is for adults. Targets are set to maintenance.');
+  }
+  if (h.eatingDisorder) {
+    if (goal !== 'maintain') notes.push("We've set your goal to maintain. Weight-change goals are best set with a professional who knows your history.");
+    goal = 'maintain'; rate = 0; seeClinician = true;
+  }
+  if (h.pregnant) {
+    if (goal === 'lose') notes.push("We don't plan calorie deficits during pregnancy or breastfeeding. Your needs change by trimester, so ask your care team.");
+    if (goal === 'lose') { goal = 'maintain'; rate = 0; }
+    seeClinician = true;
+  }
+  if (h.kidney) {
+    proteinGPerKg = 0.8;
+    notes.push('Protein is kept moderate (0.8 g/kg) because of kidney disease. Your nephrologist or dietitian may set a different target.');
+    seeClinician = true;
+  }
+  if (h.diabetes) {
+    if (goal === 'lose' && rate > 0.005) { rate = 0.005; notes.push('Weight loss is capped at 0.5%/week because glucose-lowering medication can need adjusting as you lose weight.'); }
+    seeClinician = true;
+  }
+  if (goal === 'lose' && b < 18.5) {
+    goal = 'maintain'; rate = 0;
+    notes.push(`Your BMI is ${b.toFixed(1)}, which is already below the healthy range, so we won't plan weight loss.`);
+    seeClinician = true;
+  } else if (goal === 'lose' && b < 20 && rate > 0.0025) {
+    rate = 0.0025;
+    notes.push('You are close to the lower end of the healthy range, so weight loss is capped at 0.25%/week.');
+  }
+  if (goal === 'gain' && b >= 30) {
+    notes.push('Heads up: a weight-gain goal at your current BMI is unusual. If you want to build muscle, maintenance with high protein is often better.');
+  }
+  return {
+    effectiveGoal: goal, rate, proteinGPerKg, notes,
+    goalOverridden: goal !== p.goal,
+    hideNumbers: p.hideNumbers ?? h.eatingDisorder,
+    seeClinician,
   };
 }

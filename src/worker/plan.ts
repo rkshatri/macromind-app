@@ -9,6 +9,7 @@ import { randomId } from './auth';
 import { CATALOG, dietOk, getFoods, userCustomFoods } from './foods';
 import { getProfile, getSchedule, loadPrefs, myFoodStatuses, type PrefState } from './userdata';
 import { refreshAdaptive } from './progress';
+import { foodAllowed, validatePlan, type Constraints } from '../core/validate';
 
 interface PlanRow { id: string; user_id: string; date: string; targets: string; excluded: string; seed: number }
 interface MealRow { id: string; plan_id: string; idx: number; kind: SlotKind; time: string; label: string; status: MealStatus; items: string; why: string; meta: string | null }
@@ -18,6 +19,7 @@ type SlotMeta = Pick<Slot, 'mealType' | 'share' | 'proteinBias' | 'isMeal' | 'on
 interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string }
 
 interface Ctx {
+  constraints: Constraints;
   profile: Profile;
   pool: PlanFood[];
   prefs: PrefState;
@@ -39,12 +41,40 @@ async function buildCtx(env: Env, userId: string, excluded: string[] = []): Prom
   for (const f of extra.values()) byId.set(f.id, f);
   // Foods you explicitly keep are always eligible even if tagged outside your diet filter.
   for (const id of kept) { const c = CATALOG.find((x) => x.id === id); if (c) byId.set(id, c); }
+  const constraints: Constraints = {
+    allergies: profile.allergies ?? [],
+    diet: profile.diet,
+    banned: new Set([...statuses].filter(([, s]) => s === 'ban').map(([id]) => id)),
+    trusted: new Set([...kept, ...custom.map((f) => f.id)]),
+  };
   const pool: PlanFood[] = [];
   for (const f of byId.values()) {
-    if (statuses.get(f.id) === 'ban' || ex.has(f.id)) continue;
+    if (ex.has(f.id) || foodAllowed(f, constraints)) continue; // hard safety filter (allergens, bans, diet)
     pool.push({ ...f, kept: kept.has(f.id) });
   }
-  return { profile, pool, prefs, statuses };
+  return { profile, pool, prefs, statuses, constraints };
+}
+
+/**
+ * Validate before saving. Hard violations (should be impossible given the filtered pool, but this is
+ * defense in depth for anything health-related) strip the offending items; all violations are logged.
+ */
+async function checkPlan(env: Env, userId: string, ctx: Ctx, planned: PlannedSlot[], full: boolean): Promise<PlannedSlot[]> {
+  const foods = new Map(ctx.pool.map((f) => [f.id, f as Food]));
+  const missing = planned.flatMap((p) => p.items.map((i) => i.foodId)).filter((id) => !foods.has(id));
+  if (missing.length) for (const [id, f] of await getFoods(env, missing)) foods.set(id, f);
+  const violations = validatePlan(planned, foods, ctx.profile.targets, ctx.constraints, { checkTotals: full });
+  if (!violations.length) return planned;
+  const hard = violations.filter((v) => v.severity === 'hard');
+  await env.DB.prepare('INSERT INTO events (user_id, type, payload) VALUES (?,?,?)')
+    .bind(userId, hard.length ? 'plan_violation' : 'plan_soft_miss', JSON.stringify(violations.slice(0, 20))).run();
+  if (!hard.length) return planned;
+  return planned.map((p, i) => {
+    const bad = new Set(hard.filter((v) => v.meal === i && v.foodId).map((v) => v.foodId!));
+    if (!bad.size) return p;
+    const items = p.items.filter((it) => !bad.has(it.foodId));
+    return { ...p, items, totals: roundM(sumM(items.map((it) => itemMacros(foods.get(it.foodId)!, it.portion)))) };
+  });
 }
 
 function scorer(ctx: Ctx, seed: string) {
@@ -91,11 +121,12 @@ export async function generatePlan(env: Env, userId: string, date: string): Prom
     slots, foods: ctx.pool, targets: ctx.profile.targets,
     score: scorer(ctx, `${userId}|${date}|0`), portionMult: ctx.prefs.portionMult, recent, liked: ctx.prefs.liked,
   });
+  const checked = await checkPlan(env, userId, ctx, planned, true);
   const planId = 'p_' + randomId(10);
   const stmts = [
     env.DB.prepare('INSERT OR IGNORE INTO plans (id, user_id, date, targets, algo_version) VALUES (?,?,?,?,?)')
       .bind(planId, userId, date, JSON.stringify(ctx.profile.targets), ALGO_VERSION),
-    ...planned.map((p, i) =>
+    ...checked.map((p, i) =>
       env.DB.prepare('INSERT INTO plan_meals (id, plan_id, user_id, idx, kind, time, label, items, why, meta) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM plans WHERE id = ?)')
         .bind('m_' + randomId(10), planId, userId, i, p.slot.kind, p.slot.time, p.slot.label, JSON.stringify(p.items), p.why, metaOf(p.slot, p), planId),
     ),
@@ -151,7 +182,8 @@ export async function hydrate(env: Env, userId: string, date: string, rows?: Awa
   const eaten = roundM(sumM(logs));
   const projected = roundM(meals.filter((m) => m.status === 'planned').reduce((a, m) => addM(a, m.totals), eaten));
   if (!notice && now && meals.some((m) => m.status === 'planned' && m.items.length === 0)) notice = 'Some meals are empty. Add a few more foods you like in My Foods.';
-  return { date, targets, meals, logs, eaten, projected, notice: notice ?? null };
+  const pendingConfirm = now ? meals.filter((m) => m.status === 'planned' && m.items.length && toMin(m.time) < toMin(now) - 15).length : 0;
+  return { date, targets, meals, logs, eaten, projected, notice: notice ?? null, pendingConfirm };
 }
 
 interface ReplanOpts {
@@ -204,7 +236,8 @@ export async function replan(env: Env, userId: string, date: string, opts: Repla
     portionMult: ctx.prefs.portionMult, liked: ctx.prefs.liked,
     current: opts.sticky === false ? undefined : future.map((f) => JSON.parse(f.row.items) as ItemRef[]),
   });
-  await env.DB.batch(planned.map((p, i) =>
+  const checked = await checkPlan(env, userId, ctx, planned, false);
+  await env.DB.batch(checked.map((p, i) =>
     env.DB.prepare("UPDATE plan_meals SET items = ?, why = ?, meta = ?, updated_at = datetime('now') WHERE id = ?")
       .bind(JSON.stringify(p.items), p.why, metaOf(future[i].slot, p), future[i].row.id),
   ));

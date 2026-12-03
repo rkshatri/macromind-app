@@ -1,4 +1,4 @@
-import type { DietTag, Food } from '../shared/types';
+import type { Allergen, DietTag, Food } from '../shared/types';
 import catalogJson from '../../data/foods.json';
 import { bestMatches } from '../core/parser';
 import type { Env } from './env';
@@ -68,6 +68,7 @@ export async function searchFoods(env: Env, userId: string, q: string, limit = 2
 const OFF_UA = 'MacroMind/0.1 (meal planning app)';
 
 interface OffProduct {
+  allergens_tags?: string[]; traces_tags?: string[]; ingredients_text?: string;
   code?: string; product_name?: string; brands?: string; serving_size?: string; serving_quantity?: number | string;
   nutriments?: Record<string, number | string>;
 }
@@ -96,10 +97,22 @@ export function offToFood(p: OffProduct): Food | null {
     role: 'snack', prep: 0, diet: [],
     portion: { min: 0.5, max: 3, step: 0.5 },
     source: 'openfoodfacts', barcode: p.code ?? null,
+    allergens: offAllergens(p),
   };
 }
 
-const OFF_FIELDS = 'code,product_name,brands,serving_size,serving_quantity,nutriments';
+const OFF_ALLERGEN: Record<string, Allergen> = {
+  'en:peanuts': 'peanut', 'en:nuts': 'tree_nut', 'en:milk': 'dairy', 'en:eggs': 'egg', 'en:soybeans': 'soy',
+  'en:gluten': 'wheat', 'en:fish': 'fish', 'en:crustaceans': 'shellfish', 'en:molluscs': 'shellfish', 'en:sesame-seeds': 'sesame',
+};
+/** Known allergens incl. "may contain" traces. Unknown (no ingredient data) → null, which is unsafe for allergic users. */
+function offAllergens(p: OffProduct): Allergen[] | null {
+  const tags = [...(p.allergens_tags ?? []), ...(p.traces_tags ?? [])];
+  if (!tags.length && !p.ingredients_text) return null;
+  return [...new Set(tags.map((t) => OFF_ALLERGEN[t]).filter((a): a is Allergen => !!a))];
+}
+
+const OFF_FIELDS = 'code,product_name,brands,serving_size,serving_quantity,nutriments,allergens_tags,traces_tags,ingredients_text';
 
 async function offFetch(url: string): Promise<unknown> {
   const res = await fetch(url, { headers: { 'User-Agent': OFF_UA }, signal: AbortSignal.timeout(3000) });

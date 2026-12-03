@@ -32,6 +32,8 @@ const CAP = { globalFood: 200, globalSlot: 200, userFood: 25, userSlot: 25 };
 export const REWARD = {
   ate: 1.0,
   ate_adjusted: 0.8,
+  confirmed: 0.5,    // bulk "ate the rest as planned" at day's end: weaker, since it's a default
+
   quick_logged: 0.7, // ate it on their own, outside the plan: strong evidence of liking
   swap_in: 1.0,      // chose this from alternatives
   swap_out: -0.4,    // swapped away (may be context, not dislike)

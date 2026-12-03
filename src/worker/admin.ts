@@ -9,6 +9,12 @@ export async function adminMetrics(env: Env) {
   const q = <T>(sql: string, ...args: unknown[]) => env.DB.prepare(sql).bind(...args).all<T>().then((r) => r.results);
   const one = <T>(sql: string, ...args: unknown[]) => env.DB.prepare(sql).bind(...args).first<T>();
 
+  const validity = await one<{ plans: number; soft: number; hard: number }>(
+    `SELECT (SELECT COUNT(*) FROM plans WHERE created_at >= datetime('now','-7 day')) plans,
+            (SELECT COUNT(*) FROM events WHERE type = 'plan_soft_miss' AND ts >= datetime('now','-7 day')) soft,
+            (SELECT COUNT(*) FROM events WHERE type = 'plan_violation' AND ts >= datetime('now','-7 day')) hard`,
+  );
+  const confirmAll = await one<{ n: number }>("SELECT COUNT(*) n FROM events WHERE type = 'confirm_all' AND ts >= datetime('now','-7 day')");
   const [users, onboarded, dau, wau, mau, events7, meals7, swappedOut, eatenTop, feedback, retention, signups] = await Promise.all([
     one<{ n: number }>('SELECT COUNT(*) n FROM users'),
     one<{ n: number }>('SELECT COUNT(*) n FROM profiles'),
@@ -40,6 +46,11 @@ export async function adminMetrics(env: Env) {
       acceptance: meals7 && meals7.total ? +(meals7.eaten / meals7.total).toFixed(3) : null,
       skipRate: meals7 && meals7.total ? +(meals7.skipped / meals7.total).toFixed(3) : null,
       meals: meals7?.total ?? 0,
+      plans: validity?.plans ?? 0,
+      softMisses: validity?.soft ?? 0,
+      // Should always be 0: a hard violation means an allergen/diet/ban filter failed upstream.
+      hardViolations: validity?.hard ?? 0,
+      oneTapConfirms: confirmAll?.n ?? 0,
     },
     events7d: events7,
     mostRejectedFoods: swappedOut.map((r) => ({ food: name(r.food_id), n: r.n })),

@@ -3,7 +3,7 @@
  *   npx tsx scripts/smoke.ts [baseUrl]
  * Walks a new user through onboarding, plan, eat/skip/swap/dislike, quick log, progress, recovery, delete.
  */
-import type { DayPlan, Me, Profile } from '../src/shared/types';
+import { CONSENT_VERSION, type DayPlan, type Me, type Profile } from '../src/shared/types';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:8787';
 let cookie = '';
@@ -32,7 +32,17 @@ async function main() {
   const me0 = await api<Me>('POST', '/session');
   check(me0.user.id && !me0.onboarded, 'anonymous session created');
 
+  let blocked = false;
+  try { await api('PUT', '/profile', {}); } catch (e) { blocked = String(e).includes('403'); }
+  check(blocked, 'profile blocked until consent');
+  const meC = await api<Me>('POST', '/consent', { version: CONSENT_VERSION });
+  check(meC.consent?.version === CONSENT_VERSION, 'consent recorded');
+  let minor = false;
+  try { await api('PUT', '/profile', { sex: 'female', birthYear: new Date().getFullYear() - 16, heightCm: 160, weightKg: 50, activity: 'light', goal: 'lose', rate: 0.005, diet: [], units: 'metric', mealsPerDay: 3 }); } catch (e) { minor = String(e).includes('18'); }
+  check(minor, 'under-18 rejected');
+
   const profile = await api<Profile>('PUT', '/profile', {
+    allergies: ['peanut', 'tree_nut', 'sesame'], health: { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false },
     sex: 'female', birthYear: 1994, heightCm: 168, weightKg: 70, activity: 'moderate', goal: 'lose', rate: 0.005,
     diet: ['vegetarian'], units: 'metric', mealsPerDay: 4,
   });
@@ -55,6 +65,9 @@ async function main() {
   check(plan.projected.protein >= plan.targets.protein * 0.85, `projected protein ${plan.projected.protein} vs ${plan.targets.protein}`);
   for (const m of plan.meals) console.log(`    ${m.time} ${m.label}: ${m.items.map((i) => `${i.portion}× ${i.name}`).join(' + ')} — ${m.totals.kcal} kcal / ${m.totals.protein}P · ${m.why}`);
 
+  const starterAll = await api<{ foods: { id: string; allergens?: string[] | null }[] }>('GET', '/foods/starter');
+  const allergic = new Set(starterAll.foods.filter((f) => !f.allergens || f.allergens.some((a) => ['peanut', 'tree_nut', 'sesame'].includes(a))).map((f) => f.id));
+  check(!plan.meals.some((m) => m.items.some((i) => allergic.has(i.foodId))), 'no allergen foods in plan');
   const again = await api<DayPlan>('GET', `/plan?date=${today}&now=08:00`);
   check(JSON.stringify(again.meals) === JSON.stringify(plan.meals), 'plan is stable across reloads');
 
@@ -87,6 +100,11 @@ async function main() {
   }
   const regen = await api<DayPlan>('POST', '/plan/regenerate', { date: today, now: '15:10' });
   check(regen.meals.filter((m) => m.status === 'eaten').length === 1, 'regenerate keeps eaten meals');
+
+  const late = await api<DayPlan>('GET', `/plan?date=${today}&now=23:30`);
+  check(late.pendingConfirm >= 1, `${late.pendingConfirm} meals pending confirmation at 23:30`);
+  const confirmed = await api<DayPlan>('POST', '/plan/confirm', { date: today, now: '23:30' });
+  check(confirmed.pendingConfirm === 0 && confirmed.meals.every((m) => m.status !== 'planned'), 'one tap confirmed the rest of the day');
 
   const search = await api<{ foods: { name: string }[] }>('GET', '/foods/search?q=chick');
   check(search.foods.length > 0, `search "chick": ${search.foods.slice(0, 3).map((f) => f.name).join(', ')}`);

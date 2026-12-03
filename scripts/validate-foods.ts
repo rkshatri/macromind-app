@@ -6,17 +6,20 @@
  * portion ranges (min <= 1 <= max, step in {0.25, 0.5, 1}), and that kcal agrees with the macros:
  *   expected = 4*protein + 4*carbs + 9*fat - 2*fiber   (fiber ~2 kcal/g, not 4)
  *   |kcal - expected| <= max(12% of kcal, 15 kcal)
+ * Allergens: valid, no duplicates, and consistent with diet tags (vegan: no dairy/egg/fish/shellfish;
+ * vegetarian: no fish/shellfish; dairy_free: no dairy; gluten_free: no wheat).
  * Alcoholic drinks are exempt from the energy check (alcohol supplies ~7 kcal/g).
  */
 import foodsJson from '../data/foods.json';
-import type { DietTag, Food, FoodCategory, FoodRole, MealType } from '../src/shared/types';
+import { ALLERGENS } from '../src/shared/types';
+import type { Allergen, DietTag, Food, FoodCategory, FoodRole, MealType } from '../src/shared/types';
 
 type CatalogFood = Omit<Food, 'source'>;
 // Declared locally so the project's tsconfig (no @types/node) still typechecks this script.
 declare const process: { exit(code: number): never };
 
 const KEYS = ['id', 'name', 'brand', 'category', 'serving', 'grams', 'kcal', 'protein', 'carbs', 'fat', 'fiber',
-  'mealTypes', 'role', 'prep', 'diet', 'portion', 'starter'];
+  'mealTypes', 'role', 'prep', 'diet', 'allergens', 'portion', 'starter'];
 const CATEGORIES: FoodCategory[] = ['protein', 'grain', 'dairy', 'fruit', 'vegetable', 'snack', 'meal', 'drink', 'fat', 'legume', 'other'];
 const ROLES: FoodRole[] = ['main', 'side', 'snack'];
 const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -69,6 +72,23 @@ for (const [i, f] of foods.entries()) {
     if (has('vegan') && !(has('vegetarian') && has('dairy_free'))) err(id, 'vegan must imply vegetarian + dairy_free');
     if (has('vegetarian') && !has('pescatarian')) err(id, 'vegetarian must imply pescatarian');
   }
+  if (!Array.isArray(f.allergens)) err(id, 'allergens must be an array (use [] for none)');
+  else {
+    for (const a of f.allergens) if (!ALLERGENS.includes(a)) err(id, `bad allergen ${a}`);
+    if (new Set(f.allergens).size !== f.allergens.length) err(id, 'duplicate allergens');
+    const conflicts: [DietTag, Allergen[]][] = [
+      ['vegan', ['dairy', 'egg', 'fish', 'shellfish']],
+      ['vegetarian', ['fish', 'shellfish']],
+      ['dairy_free', ['dairy']],
+      ['gluten_free', ['wheat']],
+    ];
+    if (Array.isArray(f.diet)) {
+      for (const [tag, banned] of conflicts) {
+        const hit = banned.filter((a) => f.allergens!.includes(a));
+        if (f.diet.includes(tag) && hit.length) err(id, `tagged ${tag} but contains ${hit.join(', ')}`);
+      }
+    }
+  }
   const p = f.portion;
   if (!p || typeof p !== 'object') err(id, 'portion required');
   else {
@@ -103,6 +123,7 @@ console.log(`foods: ${foods.length}, starters: ${starters.length}`);
 console.log('category:', count(foods.map((f) => f.category)));
 console.log('role:', count(foods.map((f) => f.role)));
 console.log('diet:', count(foods.flatMap((f) => f.diet)));
+console.log('allergens:', count(foods.flatMap((f) => f.allergens ?? [])), `(none: ${foods.filter((f) => !f.allergens?.length).length})`);
 console.log('starter diet:', count(starters.flatMap((f) => f.diet)));
 
 if (errors.length) {

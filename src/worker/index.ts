@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { Food, Me, Schedule } from '../shared/types';
+import { ALLERGENS, CONSENT_VERSION, type Food, type Me, type ProfileInput, type Schedule } from '../shared/types';
 import { isDate, isHHMM, toMin, snap } from '../core/util';
 import { itemMacros, type ItemRef } from '../core/planner';
 import type { Signal } from '../core/learner';
@@ -51,7 +51,7 @@ app.get('/health', (c) => c.json({ ok: true }));
 // ---------- session / me ----------
 async function me(c: Parameters<typeof requireUser>[0], userId: string): Promise<Me> {
   const [user, profile, schedule, foods] = await Promise.all([
-    c.env.DB.prepare('SELECT id, created_at, email, recovery_hash FROM users WHERE id = ?').bind(userId).first<{ id: string; created_at: string; email: string | null; recovery_hash: string | null }>(),
+    c.env.DB.prepare('SELECT id, created_at, email, recovery_hash, consent_version, consent_at FROM users WHERE id = ?').bind(userId).first<{ id: string; created_at: string; email: string | null; recovery_hash: string | null; consent_version: string | null; consent_at: string | null }>(),
     getProfile(c.env, userId), getSchedule(c.env, userId), myFoodStatuses(c.env, userId),
   ]);
   const myFoodCount = [...foods.values()].filter((s) => s === 'keep').length;
@@ -59,6 +59,7 @@ async function me(c: Parameters<typeof requireUser>[0], userId: string): Promise
     user: { id: userId, createdAt: user?.created_at ?? '', hasRecovery: !!user?.recovery_hash, email: user?.email ?? null },
     profile, schedule, myFoodCount,
     onboarded: !!profile && !!schedule && myFoodCount > 0,
+    consent: user?.consent_version && user.consent_at ? { version: user.consent_version, at: user.consent_at } : null,
   };
 }
 
@@ -83,8 +84,8 @@ app.get('/me', async (c) => c.json(await me(c, c.var.userId)));
 // ---------- profile / schedule ----------
 const macros = z.object({ kcal: z.number().min(800).max(8000), protein: z.number().min(0).max(500), carbs: z.number().min(0).max(1200), fat: z.number().min(0).max(400) });
 const profileSchema = z.object({
-  sex: z.enum(['male', 'female']),
-  birthYear: z.number().int().min(1920).refine((y) => y <= new Date().getUTCFullYear() - 13, 'must be 13 or older'),
+  sex: z.enum(['male', 'female', 'unspecified']),
+  birthYear: z.number().int().min(1920).refine((y) => y <= new Date().getUTCFullYear() - 18, 'MacroMind is for adults 18 and over'),
   heightCm: z.number().min(120).max(250),
   weightKg: z.number().min(30).max(350),
   activity: z.enum(['sedentary', 'light', 'moderate', 'active', 'very_active']),
@@ -94,10 +95,23 @@ const profileSchema = z.object({
   units: z.enum(['metric', 'imperial']),
   mealsPerDay: z.union([z.literal(3), z.literal(4), z.literal(5)]),
   manualTargets: macros.nullable().optional(),
+  allergies: z.array(z.enum(ALLERGENS as [string, ...string[]])).max(9).default([]),
+  health: z.object({ pregnant: z.boolean(), kidney: z.boolean(), diabetes: z.boolean(), eatingDisorder: z.boolean() })
+    .default({ pregnant: false, kidney: false, diabetes: false, eatingDisorder: false }),
+  hideNumbers: z.boolean().nullable().optional(),
+});
+
+app.post('/consent', async (c) => {
+  const { version } = await body(c, z.object({ version: z.literal(CONSENT_VERSION) }));
+  await c.env.DB.prepare("UPDATE users SET consent_version = ?, consent_at = datetime('now') WHERE id = ?").bind(version, c.var.userId).run();
+  await recordEvent(c.env, c.var.userId, 'consent', { version });
+  return c.json(await me(c, c.var.userId));
 });
 
 app.put('/profile', async (c) => {
-  const input = await body(c, profileSchema);
+  const consent = await c.env.DB.prepare('SELECT consent_version FROM users WHERE id = ?').bind(c.var.userId).first<{ consent_version: string | null }>();
+  if (!consent?.consent_version) throw new HttpError(403, 'Please accept the Terms and health-data consent first');
+  const input = (await body(c, profileSchema)) as ProfileInput;
   const profile = await saveProfile(c.env, c.var.userId, input);
   await recordEvent(c.env, c.var.userId, 'profile_saved', { goal: input.goal, manual: !!input.manualTargets });
   return c.json(profile);
@@ -190,6 +204,33 @@ app.post('/plan/regenerate', async (c) => {
   const notice = await replan(c.env, c.var.userId, d, { now, sticky: false, seedSuffix: String(rows.plan.seed + 1) });
   await recordEvent(c.env, c.var.userId, 'regenerate', { date: d });
   return c.json(await hydrate(c.env, c.var.userId, d, undefined, now, notice));
+});
+
+// One tap at the end of the day: everything still planned in the past was eaten as planned.
+app.post('/plan/confirm', async (c) => {
+  const input = await body(c, z.object({ date, now: optNow }));
+  const userId = c.var.userId;
+  const rows = await loadRows(c.env, userId, input.date);
+  const cutoff = input.now ? toMin(input.now) : 24 * 60;
+  const pending = rows.meals.filter((m) => m.status === 'planned' && toMin(m.time) < cutoff);
+  const foods = await getFoods(c.env, pending.flatMap((m) => (JSON.parse(m.items) as ItemRef[]).map((i) => i.foodId)));
+  const stmts: D1PreparedStatement[] = [];
+  const signals: SignalInput[] = [];
+  for (const m of pending) {
+    for (const it of JSON.parse(m.items) as ItemRef[]) {
+      const f = foods.get(it.foodId);
+      if (!f) continue;
+      const mac = itemMacros(f, it.portion);
+      stmts.push(c.env.DB.prepare('INSERT INTO logs (id, user_id, date, time, food_id, portion, kcal, protein, carbs, fat, name, serving, source, meal_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind('l_' + randomId(10), userId, input.date, m.time, f.id, it.portion, mac.kcal, mac.protein, mac.carbs, mac.fat, f.name, f.serving, 'plan', m.id));
+      signals.push({ foodId: f.id, slot: m.kind, signal: 'confirmed' });
+    }
+    stmts.push(c.env.DB.prepare("UPDATE plan_meals SET status = 'eaten', updated_at = datetime('now') WHERE id = ?").bind(m.id));
+  }
+  if (stmts.length) await c.env.DB.batch(stmts);
+  await recordSignals(c.env, userId, signals);
+  await recordEvent(c.env, userId, 'confirm_all', { date: input.date, meals: pending.length });
+  return c.json(await hydrate(c.env, userId, input.date, undefined, input.now));
 });
 
 function nowOr(now: string | undefined, fallback: string) { return now && isHHMM(now) ? now : fallback; }

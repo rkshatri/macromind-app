@@ -1,5 +1,5 @@
 import type { Food, MyFood, Profile, ProfileInput, Schedule, SlotKind } from '../shared/types';
-import { computeTargets, formulaTdee } from '../core/nutrition';
+import { computeTargets, formulaTdee, NO_HEALTH, safetyRules } from '../core/nutrition';
 import { learn, learnPortion, learnTiming, priorBeliefs, REWARD, type Belief, type FoodSlotBeliefs, type Signal } from '../core/learner';
 import type { Env } from './env';
 import { getFoods, userCustomFoods } from './foods';
@@ -12,8 +12,11 @@ export async function getProfile(env: Env, userId: string): Promise<Profile | nu
   return toProfile(JSON.parse(row.data) as StoredProfile);
 }
 
-export function toProfile(p: StoredProfile): Profile {
+export function toProfile(stored: StoredProfile): Profile {
+  // Profiles saved before a field existed get safe defaults.
+  const p: StoredProfile = { ...stored, allergies: stored.allergies ?? [], health: { ...NO_HEALTH, ...(stored.health ?? {}) } };
   const formula = formulaTdee(p);
+  const s = safetyRules(p);
   const tdee = p.adaptiveTdee ?? formula;
   const manual = p.manualTargets ?? null;
   return {
@@ -23,6 +26,8 @@ export function toProfile(p: StoredProfile): Profile {
     targetsMode: manual ? 'manual' : 'auto',
     formulaTdee: formula,
     adaptiveTdee: p.adaptiveTdee ?? null,
+    effectiveGoal: s.effectiveGoal,
+    safety: { notes: s.notes, goalOverridden: s.goalOverridden, hideNumbers: s.hideNumbers, seeClinician: s.seeClinician },
   };
 }
 

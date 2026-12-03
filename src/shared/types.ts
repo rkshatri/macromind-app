@@ -8,6 +8,9 @@ export type FoodCategory =
   | 'protein' | 'grain' | 'dairy' | 'fruit' | 'vegetable'
   | 'snack' | 'meal' | 'drink' | 'fat' | 'legume' | 'other';
 export type FoodSource = 'catalog' | 'user' | 'openfoodfacts' | 'ai';
+/** The 9 major allergens (US FALCPA + sesame). */
+export type Allergen = 'peanut' | 'tree_nut' | 'dairy' | 'egg' | 'soy' | 'wheat' | 'fish' | 'shellfish' | 'sesame';
+export const ALLERGENS: Allergen[] = ['peanut', 'tree_nut', 'dairy', 'egg', 'soy', 'wheat', 'fish', 'shellfish', 'sesame'];
 
 /** Macros for one serving (portion = 1). */
 export interface Macros {
@@ -37,13 +40,16 @@ export interface Food extends Macros {
   /** Shown in onboarding starter grid. */
   starter?: boolean;
   barcode?: string | null;
+  /** Allergens present (incl. typical cross-contact). null/undefined = UNKNOWN, treated as unsafe for allergic users. */
+  allergens?: Allergen[] | null;
 }
 
 export type FoodStatus = 'keep' | 'ban';
 export interface MyFood extends Food { status: FoodStatus }
 
 // ---------- Profile & targets ----------
-export type Sex = 'male' | 'female';
+/** 'unspecified' uses the average of the male/female formulas. */
+export type Sex = 'male' | 'female' | 'unspecified';
 export type Activity = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 export type Goal = 'lose' | 'maintain' | 'gain';
 
@@ -63,6 +69,30 @@ export interface ProfileInput {
   mealsPerDay: 3 | 4 | 5;
   /** If set, overrides computed targets. */
   manualTargets?: Targets | null;
+  /** Hard exclusions. Foods containing these, or with unknown allergens, are never auto-suggested. */
+  allergies: Allergen[];
+  health: HealthScreen;
+  /** User preference to hide calorie/macro numbers. Defaults on when health.eatingDisorder. */
+  hideNumbers?: boolean | null;
+}
+
+/** Onboarding safety screen. Any "true" changes what MacroMind will do (see Profile.safety). */
+export interface HealthScreen {
+  pregnant: boolean;        // pregnant or breastfeeding → no calorie deficit
+  kidney: boolean;          // chronic kidney disease → protein capped, see a clinician
+  diabetes: boolean;        // diabetes on insulin/sulfonylureas → no aggressive deficit, disclaimer
+  eatingDisorder: boolean;  // current/past eating disorder → no deficit, numbers hidden by default
+}
+
+export interface Safety {
+  /** User-facing explanations of any adjustment made for safety. */
+  notes: string[];
+  /** Goal was changed from what the user asked (e.g. lose → maintain). */
+  goalOverridden: boolean;
+  /** Hide calorie numbers in the UI (eating-disorder-safe mode). User can toggle in settings. */
+  hideNumbers: boolean;
+  /** Suggest the user talk to a clinician. */
+  seeClinician: boolean;
 }
 
 export interface Profile extends ProfileInput {
@@ -72,6 +102,9 @@ export interface Profile extends ProfileInput {
   formulaTdee: number;
   /** Data-driven estimate from logs + weigh-ins, if enough data. */
   adaptiveTdee?: number | null;
+  /** Goal actually applied after safety rules. */
+  effectiveGoal: Goal;
+  safety: Safety;
 }
 
 // ---------- Schedule ----------
@@ -142,6 +175,8 @@ export interface DayPlan {
   /** eaten + still-planned meals. */
   projected: Macros;
   notice?: string | null;
+  /** Planned meals whose time has passed and that weren't tapped. UI offers one-tap "Ate the rest as planned". */
+  pendingConfirm: number;
 }
 
 export interface MealOption {
@@ -183,7 +218,12 @@ export interface Me {
   schedule: Schedule | null;
   myFoodCount: number;
   onboarded: boolean;
+  /** Accepted terms + health-data consent (null = not yet; required before saving a profile). */
+  consent: { version: string; at: string } | null;
 }
+
+/** Bump when Terms/Privacy materially change; users re-consent. */
+export const CONSENT_VERSION = '2026-12-03';
 
 export interface ApiError { error: string; detail?: string }
 
@@ -199,7 +239,8 @@ export interface FeedbackInput {
  *
  * POST   /session                       -> Me            (creates anonymous user if no valid cookie)
  * GET    /me                            -> Me
- * PUT    /profile        ProfileInput   -> Profile
+ * POST   /consent        {version}      -> Me            (terms + health-data consent; required before /profile)
+ * PUT    /profile        ProfileInput   -> Profile       (400 if age < 18)
  * PUT    /schedule       Schedule       -> Schedule
  * GET    /foods/starter                 -> { foods: Food[] }               (onboarding grid)
  * GET    /foods/search?q=               -> { foods: Food[] }
@@ -210,6 +251,7 @@ export interface FeedbackInput {
  * PUT    /my-foods       {keep: string[]} -> { ok: true }                  (bulk, onboarding)
  * GET    /plan?date=YYYY-MM-DD&now=HH:MM -> DayPlan                        (generates if missing)
  * POST   /plan/regenerate {date, now}   -> DayPlan
+ * POST   /plan/confirm   {date, now}    -> DayPlan                        (mark every past, untapped meal as eaten)
  * POST   /meals/:id/eat  {portions?: Record<foodId, number>, time?} -> DayPlan
  * POST   /meals/:id/skip {now?}         -> DayPlan
  * POST   /meals/:id/undo                -> DayPlan                          (back to planned)

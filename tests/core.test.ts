@@ -13,6 +13,7 @@ const CATALOG = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ ...f, sour
 const profile: ProfileInput = {
   sex: 'male', birthYear: 1996, heightCm: 180, weightKg: 82, activity: 'moderate', goal: 'lose', rate: 0.005,
   diet: [], units: 'metric', mealsPerDay: 4,
+  allergies: [], health: { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false },
 };
 
 describe('nutrition', () => {
