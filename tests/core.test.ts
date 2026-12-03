@@ -1,0 +1,178 @@
+import { describe, expect, it } from 'vitest';
+import type { Food, ProfileInput } from '../src/shared/types';
+import catalogJson from '../data/foods.json';
+import { adaptiveTdee, computeTargets, formulaTdee } from '../src/core/nutrition';
+import { buildSlots } from '../src/core/schedule';
+import { planDay, type PlanFood } from '../src/core/planner';
+import { learn, priorBeliefs, REWARD, sample, expected, type FoodSlotBeliefs } from '../src/core/learner';
+import { parseQuantity, ruleParse, toPortion } from '../src/core/parser';
+import { addDays, rngFrom, sumM } from '../src/core/util';
+
+const CATALOG = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ ...f, source: 'catalog' as const }));
+
+const profile: ProfileInput = {
+  sex: 'male', birthYear: 1996, heightCm: 180, weightKg: 82, activity: 'moderate', goal: 'lose', rate: 0.005,
+  diet: [], units: 'metric', mealsPerDay: 4,
+};
+
+describe('nutrition', () => {
+  it('computes sane targets', () => {
+    const tdee = formulaTdee(profile, new Date('2026-12-01'));
+    expect(tdee).toBeGreaterThan(2500);
+    expect(tdee).toBeLessThan(3000);
+    const t = computeTargets(profile, tdee, new Date('2026-12-01'));
+    expect(t.kcal).toBeLessThan(tdee);
+    expect(t.protein).toBeGreaterThanOrEqual(150);
+    const macroKcal = t.protein * 4 + t.carbs * 4 + t.fat * 9;
+    expect(Math.abs(macroKcal - t.kcal) / t.kcal).toBeLessThan(0.05);
+  });
+
+  it('never goes below a safe floor', () => {
+    const tiny: ProfileInput = { ...profile, sex: 'female', heightCm: 150, weightKg: 45, activity: 'sedentary', rate: 0.01 };
+    expect(computeTargets(tiny, formulaTdee(tiny)).kcal).toBeGreaterThanOrEqual(1200);
+  });
+
+  it('learns real expenditure from intake + weight trend', () => {
+    // User eats 2200/day and loses 0.5 kg/week → true TDEE ≈ 2200 + 550 = 2750.
+    const start = '2026-11-01';
+    const days = Array.from({ length: 28 }, (_, i) => ({ date: addDays(start, i), kcal: 2200, logged: true }));
+    const weights = Array.from({ length: 10 }, (_, i) => ({ date: addDays(start, i * 3), kg: 85 - (0.5 / 7) * i * 3 }));
+    const r = adaptiveTdee(days, weights, 2500);
+    expect(r.tdee).not.toBeNull();
+    expect(r.tdee!).toBeGreaterThan(2650);
+    expect(r.tdee!).toBeLessThan(2800);
+    expect(r.trendKgPerWeek).toBeCloseTo(-0.5, 1);
+  });
+
+  it('asks for more data before adapting', () => {
+    const r = adaptiveTdee([{ date: '2026-11-01', kcal: 2000, logged: true }], [], 2500);
+    expect(r.tdee).toBeNull();
+    expect(r.note).toMatch(/more fully-logged days/);
+  });
+});
+
+describe('schedule → slots', () => {
+  it('places meals around work and a workout', () => {
+    const slots = buildSlots(
+      { wake: '06:30', sleep: '22:30', blocks: [{ start: '09:00', end: '17:00', kind: 'work' }, { start: '17:30', end: '18:30', kind: 'workout' }] },
+      4,
+    );
+    const kinds = slots.map((s) => s.kind);
+    expect(kinds[0]).toBe('breakfast');
+    expect(slots.some((s) => s.label.includes('post-workout') || s.kind === 'post_workout')).toBe(true);
+    // No meal inside the workout.
+    for (const s of slots) expect(s.minutes < 17 * 60 || s.minutes > 18.5 * 60).toBe(true);
+    expect(slots.reduce((a, s) => a + s.share, 0)).toBeCloseTo(1, 5);
+    // Times strictly increasing and spaced.
+    for (let i = 1; i < slots.length; i++) expect(slots[i].minutes - slots[i - 1].minutes).toBeGreaterThanOrEqual(60);
+  });
+
+  it('handles night shifts (sleep after midnight)', () => {
+    const slots = buildSlots({ wake: '14:00', sleep: '06:00', blocks: [] }, 3);
+    expect(slots).toHaveLength(3);
+    expect(slots[0].time).toBe('14:45');
+  });
+});
+
+function pool(diet: string[] = [], keptIds?: string[]): PlanFood[] {
+  const foods = CATALOG.filter((f) => diet.every((d) => (f.diet as string[]).includes(d)));
+  const kept = new Set(keptIds ?? foods.filter((f) => f.starter).map((f) => f.id));
+  return foods.map((f) => ({ ...f, kept: kept.has(f.id) }));
+}
+
+describe('planner', () => {
+  const targets = computeTargets(profile, formulaTdee(profile));
+  const slots = buildSlots({ wake: '07:00', sleep: '23:00', blocks: [{ start: '09:00', end: '17:00', kind: 'work' }] }, 4);
+
+  for (const diet of [[], ['vegetarian'], ['vegan']]) {
+    it(`hits targets for diet=${diet.join(',') || 'any'}`, () => {
+      const rng = rngFrom('t' + diet.join());
+      const memo = new Map<string, number>();
+      const plan = planDay({
+        slots, foods: pool(diet), targets,
+        score: (id, s) => { const k = id + s.kind; if (!memo.has(k)) memo.set(k, sample(priorBeliefs(), rng)); return memo.get(k)!; },
+      });
+      const tot = sumM(plan.map((p) => p.totals));
+      expect(plan).toHaveLength(slots.length);
+      for (const p of plan) expect(p.items.length).toBeGreaterThan(0);
+      expect(Math.abs(tot.kcal - targets.kcal) / targets.kcal).toBeLessThan(0.08);
+      expect(tot.protein).toBeGreaterThan(targets.protein * (diet.includes('vegan') ? 0.8 : 0.9));
+      // Mostly foods the user keeps.
+      const newFoods = plan.flatMap((p) => p.items).filter((i) => !pool(diet).find((f) => f.id === i.foodId)!.kept);
+      expect(newFoods.length).toBeLessThanOrEqual(2);
+    });
+  }
+
+  it('only uses breakfast-appropriate foods at breakfast', () => {
+    const plan = planDay({ slots, foods: pool(), targets, score: () => 0 });
+    const byId = new Map(CATALOG.map((f) => [f.id, f]));
+    for (const it of plan[0].items) expect(byId.get(it.foodId)!.mealTypes).toContain('breakfast');
+  });
+});
+
+describe('learner', () => {
+  it('moves beliefs toward rewards and shares across users', () => {
+    let b = priorBeliefs();
+    for (let i = 0; i < 5; i++) b = learn(b, REWARD.ate);
+    expect(expected(b)).toBeGreaterThan(0.6);
+    expect(b.globalFood.mean).toBeGreaterThan(0);
+  });
+
+  /**
+   * Simulated user: loves foods A, hates foods B. Every day we plan, the user eats what they love,
+   * swaps away what they hate. Liked foods should come to dominate the plan.
+   */
+  it('learns a simulated user\'s taste within ~2 weeks', () => {
+    const foods = pool();
+    const kept = foods.filter((f) => f.kept);
+    const mains = kept.filter((f) => f.role === 'main');
+    const loves = new Set(mains.filter((_, i) => i % 3 === 0).map((f) => f.id));
+    const hates = new Set(mains.filter((_, i) => i % 3 === 1).map((f) => f.id));
+    const beliefs = new Map<string, FoodSlotBeliefs>();
+    const get = (id: string, slot: string) => beliefs.get(id + slot) ?? priorBeliefs();
+    const targets = computeTargets(profile, formulaTdee(profile));
+    const slots = buildSlots({ wake: '07:00', sleep: '23:00', blocks: [] }, 3);
+
+    const lovedShare: number[] = [];
+    for (let day = 0; day < 21; day++) {
+      const rng = rngFrom('day' + day);
+      const memo = new Map<string, number>();
+      const plan = planDay({
+        slots, foods, targets,
+        score: (id, s) => { const k = id + s.kind; if (!memo.has(k)) memo.set(k, sample(get(id, s.kind), rng)); return memo.get(k)!; },
+      });
+      const planMains = plan.map((p) => p.items[0].foodId);
+      lovedShare.push(planMains.filter((id) => loves.has(id)).length / planMains.length);
+      for (const p of plan) for (const it of p.items) {
+        const r = loves.has(it.foodId) ? REWARD.ate : hates.has(it.foodId) ? REWARD.dislike : REWARD.ate * 0.3;
+        beliefs.set(it.foodId + p.slot.kind, learn(get(it.foodId, p.slot.kind), r));
+      }
+    }
+    const early = lovedShare.slice(0, 3).reduce((a, b) => a + b, 0) / 3;
+    const late = lovedShare.slice(-7).reduce((a, b) => a + b, 0) / 7;
+    expect(late).toBeGreaterThan(early);
+    expect(late).toBeGreaterThanOrEqual(0.6);
+  });
+});
+
+describe('parser', () => {
+  it('extracts quantities', () => {
+    expect(parseQuantity('2 eggs')).toMatchObject({ qty: 2, rest: 'eggs' });
+    expect(parseQuantity('150g chicken breast')).toMatchObject({ grams: 150, rest: 'chicken breast' });
+    expect(parseQuantity('half a bagel').qty).toBe(0.5);
+    expect(parseQuantity('1 1/2 cups rice').qty).toBe(1.5);
+  });
+
+  it('matches catalog foods from free text', () => {
+    const res = ruleParse('2 eggs, a banana and greek yogurt', CATALOG);
+    expect(res).toHaveLength(3);
+    expect(res[0].matches[0].food.name.toLowerCase()).toContain('egg');
+    expect(res[1].matches[0].food.name.toLowerCase()).toContain('banana');
+    expect(res[2].matches[0].food.name.toLowerCase()).toContain('yogurt');
+  });
+
+  it('converts grams to portions', () => {
+    const chicken = CATALOG.find((f) => f.grams && f.name.toLowerCase().includes('chicken breast'))!;
+    expect(toPortion(chicken, { qty: null, grams: chicken.grams! * 2 })).toBeCloseTo(2, 1);
+  });
+});

@@ -1,0 +1,121 @@
+/**
+ * End-to-end API smoke test against a running Worker (default http://127.0.0.1:8787).
+ *   npx tsx scripts/smoke.ts [baseUrl]
+ * Walks a new user through onboarding, plan, eat/skip/swap/dislike, quick log, progress, recovery, delete.
+ */
+import type { DayPlan, Me, Profile } from '../src/shared/types';
+
+const BASE = process.argv[2] ?? 'http://127.0.0.1:8787';
+let cookie = '';
+let failures = 0;
+
+async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(BASE + '/api' + path, {
+    method,
+    headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const set = res.headers.get('set-cookie');
+  if (set) cookie = set.split(';')[0];
+  const json = await res.json();
+  if (!res.ok) throw new Error(`${method} ${path} → ${res.status} ${JSON.stringify(json)}`);
+  return json as T;
+}
+function check(cond: unknown, msg: string) {
+  console.log(`${cond ? '✓' : '✗'} ${msg}`);
+  if (!cond) failures++;
+}
+const today = new Date().toISOString().slice(0, 10);
+const pct = (a: number, b: number) => Math.round((100 * a) / b);
+
+async function main() {
+  const me0 = await api<Me>('POST', '/session');
+  check(me0.user.id && !me0.onboarded, 'anonymous session created');
+
+  const profile = await api<Profile>('PUT', '/profile', {
+    sex: 'female', birthYear: 1994, heightCm: 168, weightKg: 70, activity: 'moderate', goal: 'lose', rate: 0.005,
+    diet: ['vegetarian'], units: 'metric', mealsPerDay: 4,
+  });
+  check(profile.targets.kcal > 1300 && profile.targets.protein > 90, `targets: ${JSON.stringify(profile.targets)}`);
+
+  await api('PUT', '/schedule', {
+    default: { wake: '07:00', sleep: '23:00', blocks: [{ start: '09:00', end: '17:00', kind: 'work' }, { start: '18:00', end: '19:00', kind: 'workout', intensity: 'moderate' }] },
+    weekdays: {},
+  });
+  const starter = await api<{ foods: { id: string; diet: string[] }[] }>('GET', '/foods/starter');
+  const veg = starter.foods.filter((f) => f.diet.includes('vegetarian')).map((f) => f.id);
+  await api('PUT', '/my-foods', { keep: veg.slice(0, 20) });
+  const me1 = await api<Me>('GET', '/me');
+  check(me1.onboarded, `onboarded with ${me1.myFoodCount} foods`);
+
+  const t0 = Date.now();
+  let plan = await api<DayPlan>('GET', `/plan?date=${today}&now=08:00`);
+  check(plan.meals.length >= 4, `plan generated in ${Date.now() - t0} ms: ${plan.meals.map((m) => `${m.time} ${m.label}`).join(' | ')}`);
+  check(Math.abs(plan.projected.kcal - plan.targets.kcal) / plan.targets.kcal < 0.1, `projected kcal ${plan.projected.kcal} vs ${plan.targets.kcal} (${pct(plan.projected.kcal, plan.targets.kcal)}%)`);
+  check(plan.projected.protein >= plan.targets.protein * 0.85, `projected protein ${plan.projected.protein} vs ${plan.targets.protein}`);
+  for (const m of plan.meals) console.log(`    ${m.time} ${m.label}: ${m.items.map((i) => `${i.portion}× ${i.name}`).join(' + ')} — ${m.totals.kcal} kcal / ${m.totals.protein}P · ${m.why}`);
+
+  const again = await api<DayPlan>('GET', `/plan?date=${today}&now=08:00`);
+  check(JSON.stringify(again.meals) === JSON.stringify(plan.meals), 'plan is stable across reloads');
+
+  const [b, l] = plan.meals;
+  plan = await api<DayPlan>('POST', `/meals/${b.id}/eat`, { now: '08:10' });
+  check(plan.meals[0].status === 'eaten' && plan.eaten.kcal === b.totals.kcal, 'ate breakfast → logged');
+
+  const alts = await api<{ options: { items: { foodId: string; portion: number }[] }[] }>('GET', `/meals/${l.id}/alternatives`);
+  check(alts.options.length >= 2, `${alts.options.length} swap alternatives`);
+  plan = await api<DayPlan>('POST', `/meals/${l.id}/swap`, { items: alts.options[0].items, now: '11:00' });
+  check(plan.meals[1].items[0].foodId === alts.options[0].items[0].foodId, 'swapped lunch');
+
+  const dinner = plan.meals.find((m) => m.kind === 'dinner' || m.label.startsWith('Dinner'))!;
+  const disliked = dinner.items[0].foodId;
+  plan = await api<DayPlan>('POST', `/meals/${dinner.id}/dislike`, { foodId: disliked, now: '11:00' });
+  check(!plan.meals.find((m) => m.id === dinner.id)!.items.some((i) => i.foodId === disliked), 'dislike replaced the food');
+
+  const parsed = await api<{ items: { food: { id: string } | null; portion: number; text: string }[] }>('POST', '/log/parse', { text: '2 eggs and a banana' });
+  check(parsed.items.length === 2 && parsed.items.every((i) => i.food), `parsed: ${parsed.items.map((i) => `${i.portion}× ${i.food?.id}`).join(', ')}`);
+  plan = await api<DayPlan>('POST', '/log', { date: today, time: '15:00', items: parsed.items.map((i) => ({ foodId: i.food!.id, portion: i.portion })), now: '15:00' });
+  check(plan.logs.some((x) => x.source === 'quick'), `quick log added; notice: ${plan.notice ?? '—'}`);
+  check(Math.abs(plan.projected.kcal - plan.targets.kcal) / plan.targets.kcal < 0.15, `after deviations, projected ${plan.projected.kcal} vs ${plan.targets.kcal}`);
+
+  const snack = plan.meals.find((m) => m.status === 'planned' && m.time > '15:00');
+  if (snack) {
+    plan = await api<DayPlan>('POST', `/meals/${snack.id}/skip`, { now: '15:05' });
+    check(plan.meals.find((m) => m.id === snack.id)!.status === 'skipped', 'skipped a meal');
+    plan = await api<DayPlan>('POST', `/meals/${snack.id}/undo`, { now: '15:05' });
+    check(plan.meals.find((m) => m.id === snack.id)!.status === 'planned', 'undo skip');
+  }
+  const regen = await api<DayPlan>('POST', '/plan/regenerate', { date: today, now: '15:10' });
+  check(regen.meals.filter((m) => m.status === 'eaten').length === 1, 'regenerate keeps eaten meals');
+
+  const search = await api<{ foods: { name: string }[] }>('GET', '/foods/search?q=chick');
+  check(search.foods.length > 0, `search "chick": ${search.foods.slice(0, 3).map((f) => f.name).join(', ')}`);
+  const custom = await api<{ food: { id: string } }>('POST', '/foods', { name: "Mom's lentil soup", serving: '1 bowl', kcal: 320, protein: 18, carbs: 45, fat: 7, role: 'main', mealTypes: ['lunch', 'dinner'] });
+  check(custom.food.id.startsWith('c_'), 'custom food created');
+
+  await api('PUT', '/weight', { date: today, kg: 70 });
+  const prog = await api<{ days: unknown[]; streak: number; tdeeNote: string }>('GET', `/progress?days=30&today=${today}`);
+  check(prog.days.length === 30 && prog.streak >= 1, `progress: streak ${prog.streak}; ${prog.tdeeNote}`);
+
+  await api('POST', '/feedback', { kind: 'idea', message: 'Smoke test feedback', rating: 5, page: '/today' });
+  const { code } = await api<{ code: string }>('POST', '/account/recovery');
+  check(/^MM-/.test(code), 'recovery code issued');
+  const oldCookie = cookie;
+  cookie = '';
+  const restored = await api<Me>('POST', '/account/restore', { code: code.toLowerCase().replace(/-/g, ' ') });
+  check(restored.user.id === me0.user.id, 'restored account on a "new device" with the code');
+  cookie = oldCookie;
+
+  const csrf = await fetch(BASE + '/api/feedback', { method: 'POST', headers: { 'content-type': 'text/plain', cookie }, body: 'x' });
+  check(csrf.status === 415, 'non-JSON POST rejected (CSRF guard)');
+  const noauth = await fetch(BASE + '/api/me');
+  check(noauth.status === 401, 'unauthenticated /me → 401');
+
+  await api('DELETE', '/account');
+  const gone = await fetch(BASE + '/api/me', { headers: { cookie } });
+  check(gone.status === 401, 'account deleted');
+
+  console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
+  process.exit(failures ? 1 : 0);
+}
+main().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,255 @@
+import type { DayPlan, Food, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal, Profile, SlotKind } from '../shared/types';
+import { buildSlots, dayScheduleFor, DEFAULT_SCHEDULE, type Slot } from '../core/schedule';
+import { alternatives, ALGO_VERSION, itemMacros, planDay, type ItemRef, type PlanFood, type PlannedSlot } from '../core/planner';
+import { sample } from '../core/learner';
+import { addM, fromMin, rngFrom, roundM, sumM, toMin, ZERO } from '../core/util';
+import type { Env } from './env';
+import { HttpError } from './env';
+import { randomId } from './auth';
+import { CATALOG, dietOk, getFoods, userCustomFoods } from './foods';
+import { getProfile, getSchedule, loadPrefs, myFoodStatuses, type PrefState } from './userdata';
+import { refreshAdaptive } from './progress';
+
+interface PlanRow { id: string; user_id: string; date: string; targets: string; excluded: string; seed: number }
+interface MealRow { id: string; plan_id: string; idx: number; kind: SlotKind; time: string; label: string; status: MealStatus; items: string; why: string; meta: string | null }
+interface LogRow { id: string; date: string; time: string; food_id: string; portion: number; kcal: number; protein: number; carbs: number; fat: number; name: string; serving: string; source: LogEntry['source']; meal_id: string | null }
+
+type SlotMeta = Pick<Slot, 'mealType' | 'share' | 'proteinBias' | 'isMeal' | 'onTheGo' | 'minutes'>;
+interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string }
+
+interface Ctx {
+  profile: Profile;
+  pool: PlanFood[];
+  prefs: PrefState;
+  statuses: Map<string, 'keep' | 'ban'>;
+}
+
+async function buildCtx(env: Env, userId: string, excluded: string[] = []): Promise<Ctx> {
+  const [profile, statuses, custom, prefs] = await Promise.all([
+    getProfile(env, userId), myFoodStatuses(env, userId), userCustomFoods(env, userId), loadPrefs(env, userId),
+  ]);
+  if (!profile) throw new HttpError(409, 'Finish setup first', 'No profile yet.');
+  const ex = new Set(excluded);
+  const kept = new Set([...statuses].filter(([, s]) => s === 'keep').map(([id]) => id));
+  for (const f of custom) if (statuses.get(f.id) !== 'ban') kept.add(f.id);
+  const extra = await getFoods(env, [...kept].filter((id) => !CATALOG.some((c) => c.id === id)));
+  const byId = new Map<string, Food>();
+  for (const f of CATALOG) if (dietOk(f, profile.diet)) byId.set(f.id, f);
+  for (const f of custom) byId.set(f.id, f);
+  for (const f of extra.values()) byId.set(f.id, f);
+  // Foods you explicitly keep are always eligible even if tagged outside your diet filter.
+  for (const id of kept) { const c = CATALOG.find((x) => x.id === id); if (c) byId.set(id, c); }
+  const pool: PlanFood[] = [];
+  for (const f of byId.values()) {
+    if (statuses.get(f.id) === 'ban' || ex.has(f.id)) continue;
+    pool.push({ ...f, kept: kept.has(f.id) });
+  }
+  return { profile, pool, prefs, statuses };
+}
+
+function scorer(ctx: Ctx, seed: string) {
+  const rng = rngFrom(seed);
+  const memo = new Map<string, number>();
+  return (foodId: string, slot: Slot) => {
+    const key = `${foodId}|${slot.kind}`;
+    let v = memo.get(key);
+    if (v === undefined) { v = sample(ctx.prefs.beliefs(foodId, slot.kind), rng); memo.set(key, v); }
+    return v;
+  };
+}
+
+function metaOf(slot: Slot, p?: PlannedSlot): string {
+  const m: MealMeta = {
+    slot: { mealType: slot.mealType, share: slot.share, proteinBias: slot.proteinBias, isMeal: slot.isMeal, onTheGo: slot.onTheGo, minutes: slot.minutes },
+    pref: p?.meta.pref, loss: p?.meta.loss, algo: ALGO_VERSION,
+  };
+  return JSON.stringify(m);
+}
+
+function slotFromRow(r: MealRow): Slot {
+  const meta = r.meta ? (JSON.parse(r.meta) as MealMeta) : null;
+  const s = meta?.slot ?? { mealType: r.kind === 'breakfast' || r.kind === 'lunch' || r.kind === 'dinner' ? r.kind : 'snack', share: 0.25, proteinBias: 1, isMeal: ['breakfast', 'lunch', 'dinner'].includes(r.kind), onTheGo: false, minutes: toMin(r.time) };
+  return { kind: r.kind, label: r.label, time: r.time, ...s, mealType: s.mealType };
+}
+
+async function loadRows(env: Env, userId: string, date: string) {
+  const plan = await env.DB.prepare('SELECT id, user_id, date, targets, excluded, seed FROM plans WHERE user_id = ? AND date = ?').bind(userId, date).first<PlanRow>();
+  const [meals, logs] = await Promise.all([
+    plan ? env.DB.prepare('SELECT * FROM plan_meals WHERE plan_id = ? ORDER BY idx').bind(plan.id).all<MealRow>() : Promise.resolve({ results: [] as MealRow[] }),
+    env.DB.prepare('SELECT * FROM logs WHERE user_id = ? AND date = ? ORDER BY time, created_at').bind(userId, date).all<LogRow>(),
+  ]);
+  return { plan, meals: meals.results, logs: logs.results };
+}
+
+export async function generatePlan(env: Env, userId: string, date: string): Promise<void> {
+  await refreshAdaptive(env, userId, date);
+  const ctx = await buildCtx(env, userId);
+  const schedule = (await getSchedule(env, userId)) ?? DEFAULT_SCHEDULE;
+  const slots = buildSlots(dayScheduleFor(schedule, date), ctx.profile.mealsPerDay, ctx.prefs.timing);
+  const recent = await recentFoods(env, userId, date);
+  const planned = planDay({
+    slots, foods: ctx.pool, targets: ctx.profile.targets,
+    score: scorer(ctx, `${userId}|${date}|0`), portionMult: ctx.prefs.portionMult, recent, liked: ctx.prefs.liked,
+  });
+  const planId = 'p_' + randomId(10);
+  const stmts = [
+    env.DB.prepare('INSERT OR IGNORE INTO plans (id, user_id, date, targets, algo_version) VALUES (?,?,?,?,?)')
+      .bind(planId, userId, date, JSON.stringify(ctx.profile.targets), ALGO_VERSION),
+    ...planned.map((p, i) =>
+      env.DB.prepare('INSERT INTO plan_meals (id, plan_id, user_id, idx, kind, time, label, items, why, meta) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM plans WHERE id = ?)')
+        .bind('m_' + randomId(10), planId, userId, i, p.slot.kind, p.slot.time, p.slot.label, JSON.stringify(p.items), p.why, metaOf(p.slot, p), planId),
+    ),
+  ];
+  await env.DB.batch(stmts);
+}
+
+async function recentFoods(env: Env, userId: string, date: string): Promise<Set<string>> {
+  const rows = await env.DB.prepare(
+    `SELECT pm.items FROM plan_meals pm JOIN plans p ON p.id = pm.plan_id WHERE p.user_id = ? AND p.date < ? ORDER BY p.date DESC LIMIT 12`,
+  ).bind(userId, date).all<{ items: string }>();
+  const s = new Set<string>();
+  for (const r of rows.results) for (const i of JSON.parse(r.items) as ItemRef[]) s.add(i.foodId);
+  return s;
+}
+
+export async function getOrCreatePlan(env: Env, userId: string, date: string, now?: string): Promise<DayPlan> {
+  let rows = await loadRows(env, userId, date);
+  if (!rows.plan) {
+    await generatePlan(env, userId, date);
+    rows = await loadRows(env, userId, date);
+  }
+  return hydrate(env, userId, date, rows, now);
+}
+
+export async function hydrate(env: Env, userId: string, date: string, rows?: Awaited<ReturnType<typeof loadRows>>, now?: string, notice?: string | null): Promise<DayPlan> {
+  rows ??= await loadRows(env, userId, date);
+  const profile = await getProfile(env, userId);
+  const targets = profile?.targets ?? (rows.plan ? JSON.parse(rows.plan.targets) : { ...ZERO });
+  const ids = rows.meals.flatMap((m) => (JSON.parse(m.items) as ItemRef[]).map((i) => i.foodId));
+  const foods = await getFoods(env, ids);
+  const meals: PlannedMeal[] = rows.meals.map((m) => {
+    const items: MealItem[] = (JSON.parse(m.items) as ItemRef[]).flatMap((i) => {
+      const f = foods.get(i.foodId);
+      if (!f) return [];
+      const mac = roundM(itemMacros(f, i.portion));
+      return [{ foodId: f.id, name: f.name, serving: f.serving, portion: i.portion, ...mac }];
+    });
+    return {
+      id: m.id, index: m.idx, kind: m.kind, time: m.time, label: m.label, status: m.status, items,
+      totals: roundM(sumM(items)), why: m.why, hasNewFood: false,
+    };
+  });
+  // Flag suggested foods the user hasn't added yet.
+  const statuses = await myFoodStatuses(env, userId);
+  const customIds = new Set((await userCustomFoods(env, userId)).map((f) => f.id));
+  for (const m of meals) m.hasNewFood = m.status === 'planned' && m.items.some((i) => statuses.get(i.foodId) !== 'keep' && !customIds.has(i.foodId));
+
+  const logs: LogEntry[] = rows.logs.map((l) => ({
+    id: l.id, date: l.date, time: l.time, foodId: l.food_id, name: l.name, serving: l.serving, portion: l.portion,
+    kcal: Math.round(l.kcal), protein: Math.round(l.protein), carbs: Math.round(l.carbs), fat: Math.round(l.fat), mealId: l.meal_id, source: l.source,
+  }));
+  const eaten = roundM(sumM(logs));
+  const projected = roundM(meals.filter((m) => m.status === 'planned').reduce((a, m) => addM(a, m.totals), eaten));
+  if (!notice && now && meals.some((m) => m.status === 'planned' && m.items.length === 0)) notice = 'Some meals are empty. Add a few more foods you like in My Foods.';
+  return { date, targets, meals, logs, eaten, projected, notice: notice ?? null };
+}
+
+interface ReplanOpts {
+  now?: string;
+  fixed?: Set<string>;     // meal ids not to touch
+  sticky?: boolean;        // prefer keeping current meals (default true)
+  seedSuffix?: string;
+}
+
+/**
+ * Re-optimize the remaining planned meals so the day still lands on target after the user deviates
+ * (ate something else, skipped, swapped, said "not today"). Past meals that were never tapped are
+ * assumed eaten as planned, so forgetting to tap doesn't balloon dinner.
+ */
+export async function replan(env: Env, userId: string, date: string, opts: ReplanOpts = {}): Promise<string | null> {
+  const rows = await loadRows(env, userId, date);
+  if (!rows.plan) return null;
+  const excluded = JSON.parse(rows.plan.excluded) as string[];
+  const ctx = await buildCtx(env, userId, excluded);
+  const nowMin = opts.now ? toMin(opts.now) : -1;
+  const allSlots = rows.meals.map(slotFromRow);
+  const foods = await getFoods(env, rows.meals.flatMap((m) => (JSON.parse(m.items) as ItemRef[]).map((i) => i.foodId)));
+  const mealTotals = (m: MealRow) => sumM((JSON.parse(m.items) as ItemRef[]).flatMap((i) => { const f = foods.get(i.foodId); return f ? [itemMacros(f, i.portion)] : []; }));
+
+  const eaten = sumM(rows.logs.map((l) => ({ kcal: l.kcal, protein: l.protein, carbs: l.carbs, fat: l.fat })));
+  const future: { row: MealRow; slot: Slot }[] = [];
+  let assumed: Macros = { ...ZERO };
+  rows.meals.forEach((m, i) => {
+    if (m.status !== 'planned') return;
+    const isPast = nowMin >= 0 && toMin(m.time) < nowMin - 15;
+    if (isPast || opts.fixed?.has(m.id)) assumed = addM(assumed, mealTotals(m));
+    else future.push({ row: m, slot: allSlots[i] });
+  });
+  if (!future.length) return null;
+
+  const targets = ctx.profile.targets;
+  const shareFuture = future.reduce((a, f) => a + f.slot.share, 0);
+  const expected = { kcal: targets.kcal * shareFuture, protein: targets.protein * shareFuture, carbs: targets.carbs * shareFuture, fat: targets.fat * shareFuture };
+  const rem = addM(addM(targets, eaten, -1), assumed, -1);
+  const clamp = (r: number, e: number, hi = 1.4) => Math.min(e * hi, Math.max(e * 0.35, r));
+  const goal: Macros = { kcal: clamp(rem.kcal, expected.kcal), protein: clamp(rem.protein, expected.protein, 1.6), carbs: clamp(rem.carbs, expected.carbs), fat: clamp(rem.fat, expected.fat) };
+  let notice: string | null = null;
+  if (rem.kcal < expected.kcal * 0.6) notice = "You're ahead on calories today, so the rest of your day is lighter.";
+  else if (rem.kcal > expected.kcal * 1.3) notice = 'You have room left today, so your remaining meals are a bit bigger.';
+
+  const slots = future.map((f) => f.slot);
+  const planned = planDay({
+    slots, foods: ctx.pool, targets: goal,
+    score: scorer(ctx, `${userId}|${date}|${rows.plan.seed}|${opts.seedSuffix ?? Date.now()}`),
+    portionMult: ctx.prefs.portionMult, liked: ctx.prefs.liked,
+    current: opts.sticky === false ? undefined : future.map((f) => JSON.parse(f.row.items) as ItemRef[]),
+  });
+  await env.DB.batch(planned.map((p, i) =>
+    env.DB.prepare("UPDATE plan_meals SET items = ?, why = ?, meta = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(JSON.stringify(p.items), p.why, metaOf(future[i].slot, p), future[i].row.id),
+  ));
+  return notice;
+}
+
+export async function mealRow(env: Env, userId: string, mealId: string): Promise<MealRow & { date: string; excluded: string; seed: number }> {
+  const row = await env.DB.prepare(
+    'SELECT pm.*, p.date, p.excluded, p.seed FROM plan_meals pm JOIN plans p ON p.id = pm.plan_id WHERE pm.id = ? AND pm.user_id = ?',
+  ).bind(mealId, userId).first<MealRow & { date: string; excluded: string; seed: number }>();
+  if (!row) throw new HttpError(404, 'Meal not found');
+  return row;
+}
+
+export async function mealAlternatives(env: Env, userId: string, mealId: string): Promise<MealOption[]> {
+  const meal = await mealRow(env, userId, mealId);
+  const rows = await loadRows(env, userId, meal.date);
+  const ctx = await buildCtx(env, userId, JSON.parse(meal.excluded));
+  const slots = rows.meals.map(slotFromRow);
+  const idx = rows.meals.findIndex((m) => m.id === mealId);
+  const foods = await getFoods(env, rows.meals.flatMap((m) => (JSON.parse(m.items) as ItemRef[]).map((i) => i.foodId)));
+  let other: Macros = sumM(rows.logs.filter((l) => l.meal_id !== mealId).map((l) => ({ kcal: l.kcal, protein: l.protein, carbs: l.carbs, fat: l.fat })));
+  rows.meals.forEach((m) => {
+    if (m.id === mealId || m.status !== 'planned') return;
+    for (const i of JSON.parse(m.items) as ItemRef[]) { const f = foods.get(i.foodId); if (f) other = addM(other, itemMacros(f, i.portion)); }
+  });
+  const opts = alternatives(
+    { slots, foods: ctx.pool, targets: ctx.profile.targets, score: scorer(ctx, `${userId}|${mealId}|alt|${Date.now()}`), portionMult: ctx.prefs.portionMult, liked: ctx.prefs.liked },
+    idx, other, ctx.profile.targets, JSON.parse(meal.items) as ItemRef[], 3,
+  );
+  const all = await getFoods(env, opts.flatMap((o) => o.items.map((i) => i.foodId)));
+  return opts.map((o) => {
+    const items: MealItem[] = o.items.map((i) => { const f = all.get(i.foodId)!; return { foodId: f.id, name: f.name, serving: f.serving, portion: i.portion, ...roundM(itemMacros(f, i.portion)) }; });
+    return { items, totals: o.totals, why: o.why };
+  });
+}
+
+/** Nearest planned slot kind for a time (for attributing quick logs to a slot). */
+export function slotForTime(meals: { kind: SlotKind; time: string }[], time: string): SlotKind {
+  const t = toMin(time);
+  let best: SlotKind = 'snack', bd = Infinity;
+  for (const m of meals) { const d = Math.abs(toMin(m.time) - t); if (d < bd) { bd = d; best = m.kind; } }
+  if (bd > 90) return 'snack';
+  return best;
+}
+
+export { loadRows, fromMin };
+export type { MealRow, LogRow };
