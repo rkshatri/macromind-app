@@ -249,9 +249,9 @@ export interface FeedbackInput {
  * GET    /my-foods                      -> { foods: MyFood[] }
  * PUT    /my-foods/:foodId {status: FoodStatus|null} -> { ok: true }
  * PUT    /my-foods       {keep: string[]} -> { ok: true }                  (bulk, onboarding)
- * GET    /plan?date=YYYY-MM-DD&now=HH:MM -> DayPlan                        (generates if missing)
+ * GET    /plan?date=YYYY-MM-DD&now=HH:MM&today=YYYY-MM-DD -> DayPlan       (generates if missing; today lets past days count all meals as pending)
  * POST   /plan/regenerate {date, now}   -> DayPlan
- * POST   /plan/confirm   {date, now}    -> DayPlan                        (mark every past, untapped meal as eaten)
+ * POST   /plan/confirm   {date, now, today?} -> DayPlan                        (mark every past, untapped meal as eaten)
  * POST   /meals/:id/eat  {portions?: Record<foodId, number>, time?} -> DayPlan
  * POST   /meals/:id/skip {now?}         -> DayPlan
  * POST   /meals/:id/undo                -> DayPlan                          (back to planned)

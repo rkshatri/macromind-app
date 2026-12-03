@@ -192,8 +192,13 @@ app.put('/my-foods/:foodId', async (c) => {
 app.get('/plan', async (c) => {
   const d = c.req.query('date') ?? '';
   if (!isDate(d)) throw new HttpError(400, 'date must be YYYY-MM-DD');
-  const now = c.req.query('now');
-  return c.json(await getOrCreatePlan(c.env, c.var.userId, d, now && isHHMM(now) ? now : undefined));
+  let now = c.req.query('now');
+  const today = c.req.query('today');
+  // Viewing a past day: every planned meal is in the past.
+  const past = !!today && isDate(today) && d < today;
+  if (past) now = '23:59';
+  // Never invent a plan for a day that's already over: there'd be nothing real to confirm.
+  return c.json(await getOrCreatePlan(c.env, c.var.userId, d, now && isHHMM(now) ? now : undefined, { generate: !past }));
 });
 
 app.post('/plan/regenerate', async (c) => {
@@ -208,8 +213,9 @@ app.post('/plan/regenerate', async (c) => {
 
 // One tap at the end of the day: everything still planned in the past was eaten as planned.
 app.post('/plan/confirm', async (c) => {
-  const input = await body(c, z.object({ date, now: optNow }));
+  const input = await body(c, z.object({ date, now: optNow, today: date.optional() }));
   const userId = c.var.userId;
+  if (input.today && input.date < input.today) input.now = '23:59';
   const rows = await loadRows(c.env, userId, input.date);
   const cutoff = input.now ? toMin(input.now) : 24 * 60;
   const pending = rows.meals.filter((m) => m.status === 'planned' && toMin(m.time) < cutoff);

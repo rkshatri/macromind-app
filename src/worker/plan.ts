@@ -143,9 +143,9 @@ async function recentFoods(env: Env, userId: string, date: string): Promise<Set<
   return s;
 }
 
-export async function getOrCreatePlan(env: Env, userId: string, date: string, now?: string): Promise<DayPlan> {
+export async function getOrCreatePlan(env: Env, userId: string, date: string, now?: string, opts: { generate?: boolean } = {}): Promise<DayPlan> {
   let rows = await loadRows(env, userId, date);
-  if (!rows.plan) {
+  if (!rows.plan && opts.generate !== false) {
     await generatePlan(env, userId, date);
     rows = await loadRows(env, userId, date);
   }
