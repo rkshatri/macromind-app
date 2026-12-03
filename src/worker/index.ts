@@ -12,6 +12,7 @@ import { getOrCreatePlan, hydrate, loadRows, mealAlternatives, mealRow, replan, 
 import { parseLog } from './parse';
 import { getProgress, refreshAdaptive } from './progress';
 import { adminMetrics } from './admin';
+import { eveningMessage, getReminders, localNow, morningMessage, pushConfigured, runReminders, saveReminders, saveSubscription, validEndpoint, validTimeZone } from './push';
 
 const app = new Hono<AppEnv>().basePath('/api');
 
@@ -328,7 +329,7 @@ app.post('/meals/:id/dislike', async (c) => {
   }
   await recordSignals(c.env, c.var.userId, [{ foodId: input.foodId, slot: meal.kind, signal: input.never ? 'never' : 'dislike' }]);
   // Re-plan this meal (others stay put unless the day needs rebalancing).
-  const notice = await replan(c.env, c.var.userId, meal.date, { now: undefined, fixed: new Set(await otherPlannedIds(c, meal.plan_id, meal.id)) });
+  const notice = await replan(c.env, c.var.userId, meal.date, { now: undefined, fixed: new Set(await otherPlannedIds(c, meal.plan_id, meal.id)), force: new Set([meal.id]) });
   return c.json(await hydrate(c.env, c.var.userId, meal.date, undefined, input.now, notice));
 });
 
@@ -336,6 +337,71 @@ async function otherPlannedIds(c: { env: AppEnv['Bindings'] }, planId: string, e
   const rows = await c.env.DB.prepare("SELECT id FROM plan_meals WHERE plan_id = ? AND id != ? AND status = 'planned'").bind(planId, exceptId).all<{ id: string }>();
   return rows.results.map((r) => r.id);
 }
+
+// ---------- meal prep pins ----------
+app.post('/meals/:id/pin', async (c) => {
+  const { now } = await body(c, z.object({ now: optNow }));
+  const meal = await mealRow(c.env, c.var.userId, c.req.param('id'));
+  await c.env.DB.batch([
+    c.env.DB.prepare('INSERT INTO pins (user_id, slot_kind, items) VALUES (?,?,?) ON CONFLICT(user_id, slot_kind) DO UPDATE SET items = excluded.items')
+      .bind(c.var.userId, meal.kind, meal.items),
+    c.env.DB.prepare("UPDATE plan_meals SET meta = json_set(COALESCE(meta, '{}'), '$.pinned', json('true')) WHERE id = ?").bind(meal.id),
+  ]);
+  await recordSignals(c.env, c.var.userId, (JSON.parse(meal.items) as ItemRef[]).map((i) => ({ foodId: i.foodId, slot: meal.kind, signal: 'swap_in' as Signal })));
+  await recordEvent(c.env, c.var.userId, 'pin', { kind: meal.kind });
+  return c.json(await hydrate(c.env, c.var.userId, meal.date, undefined, now));
+});
+
+app.post('/meals/:id/unpin', async (c) => {
+  const { now } = await body(c, z.object({ now: optNow }));
+  const meal = await mealRow(c.env, c.var.userId, c.req.param('id'));
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM pins WHERE user_id = ? AND slot_kind = ?').bind(c.var.userId, meal.kind),
+    c.env.DB.prepare("UPDATE plan_meals SET meta = json_set(COALESCE(meta, '{}'), '$.pinned', json('false')) WHERE id = ?").bind(meal.id),
+  ]);
+  await recordEvent(c.env, c.var.userId, 'unpin', { kind: meal.kind });
+  return c.json(await hydrate(c.env, c.var.userId, meal.date, undefined, now));
+});
+
+// ---------- reminders (web push) ----------
+app.get('/push/key', (c) => c.json({ publicKey: pushConfigured(c.env) ? c.env.VAPID_PUBLIC_KEY! : null }));
+
+app.put('/push/subscription', async (c) => {
+  const { subscription } = await body(c, z.object({
+    subscription: z.object({ endpoint: z.string().url().max(1000), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }),
+  }));
+  if (!validEndpoint(subscription.endpoint, c.env)) throw new HttpError(400, 'Unsupported push service');
+  await saveSubscription(c.env, c.var.userId, subscription);
+  await recordEvent(c.env, c.var.userId, 'push_subscribed');
+  return c.json({ ok: true });
+});
+
+app.delete('/push/subscription', async (c) => {
+  const { endpoint } = await body(c, z.object({ endpoint: z.string().max(1000) }));
+  await c.env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?').bind(endpoint, c.var.userId).run();
+  return c.json({ ok: true });
+});
+
+app.get('/reminders', async (c) => c.json(await getReminders(c.env, c.var.userId)));
+
+app.put('/reminders', async (c) => {
+  const input = await body(c, z.object({ tz: z.string().max(64).refine(validTimeZone, 'unknown timezone'), morning: hhmm.nullable(), evening: hhmm.nullable() }));
+  await saveReminders(c.env, c.var.userId, input);
+  return c.json(await getReminders(c.env, c.var.userId));
+});
+
+// The service worker calls this when an (empty) push arrives.
+app.get('/push/message', async (c) => {
+  const userId = c.var.userId;
+  const r = await c.env.DB.prepare('SELECT tz, last_kind FROM reminders WHERE user_id = ?').bind(userId).first<{ tz: string; last_kind: string | null }>();
+  const { date, time } = localNow(r?.tz ?? 'UTC');
+  const profile = await getProfile(c.env, userId);
+  if (!profile) return c.json({ title: 'MacroMind', body: 'Finish setting up to get your first plan.', url: '/start', tag: 'mm' });
+  const plan = await getOrCreatePlan(c.env, userId, date, time);
+  if (r?.last_kind === 'evening' && plan.pendingConfirm > 0) return c.json(eveningMessage(plan.pendingConfirm));
+  const upcoming = plan.meals.filter((m) => m.status === 'planned' && m.time >= time);
+  return c.json(morningMessage(upcoming.length ? upcoming : plan.meals, plan.projected.protein, profile.safety.hideNumbers));
+});
 
 // ---------- logging ----------
 app.post('/log/parse', async (c) => {
@@ -446,7 +512,7 @@ app.post('/account/logout', async (c) => {
   return c.json({ ok: true });
 });
 
-const USER_TABLES = ['logs', 'plan_meals', 'plans', 'user_foods', 'pref_user', 'timing_user', 'weights', 'profiles', 'schedules', 'events'] as const;
+const USER_TABLES = ['logs', 'plan_meals', 'plans', 'user_foods', 'pref_user', 'timing_user', 'weights', 'profiles', 'schedules', 'events', 'pins', 'push_subs', 'reminders'] as const;
 
 app.get('/account/export', async (c) => {
   const userId = c.var.userId;
@@ -483,6 +549,9 @@ app.all('*', () => { throw new HttpError(404, 'Not found'); });
 
 export default {
   fetch: app.fetch,
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(runReminders(env).then((r) => console.log('reminders', JSON.stringify(r))));
+  },
 } satisfies ExportedHandler<AppEnv['Bindings']>;
 
 export { app };

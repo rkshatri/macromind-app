@@ -4,7 +4,7 @@ import { api } from '../api';
 import { CaloriesChart, WeightChart } from '../components/Charts';
 import { PageHeader } from '../components/PageHeader';
 import { CardSkeleton, Skel } from '../components/Skeleton';
-import { useMe, useUnits } from '../hooks/useMe';
+import { useHideNumbers, useMe, useUnits } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
 import { fmt0, kgToLb, lbToKg, localDate, weightRateLabel } from '../lib/format';
@@ -15,6 +15,7 @@ export default function ProgressPage() {
   useTitle('Progress');
   const toast = useToast();
   const units = useUnits();
+  const hide = useHideNumbers();
   const { me, setMe } = useMe();
   const [data, setData] = useState<Progress | null>(null);
   const [failed, setFailed] = useState(false);
@@ -77,6 +78,7 @@ export default function ProgressPage() {
       {data && (
         <>
           <div className="stat-grid">
+            {!hide && (
             <div className="card stat stat-wide">
               <span className="stat-label">Daily burn (TDEE)</span>
               <span className="stat-value">
@@ -86,6 +88,7 @@ export default function ProgressPage() {
               <span className={`stat-tag ${data.adaptiveTdee ? 'is-learned' : ''}`}>{data.adaptiveTdee ? 'Learned from your data' : 'Formula estimate'}</span>
               <p className="stat-note muted small">{data.tdeeNote}</p>
             </div>
+            )}
             <div className="card stat">
               <span className="stat-label">Weight trend</span>
               <span className="stat-value">{data.trendKgPerWeek != null ? weightRateLabel(data.trendKgPerWeek, units) : '–'}</span>
@@ -105,9 +108,11 @@ export default function ProgressPage() {
             </div>
           </div>
 
-          <section className="card">
-            <CaloriesChart days={data.days} target={data.targets.kcal} />
-          </section>
+          {!hide && (
+            <section className="card">
+              <CaloriesChart days={data.days} target={data.targets.kcal} />
+            </section>
+          )}
           <section className="card">
             <WeightChart days={data.days} units={units} />
           </section>

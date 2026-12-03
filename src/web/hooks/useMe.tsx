@@ -76,3 +76,14 @@ export function useUnits(): 'metric' | 'imperial' {
   const { me } = useMe();
   return me?.profile?.units ?? 'metric';
 }
+
+/** Eating-disorder-safe mode: hide kcal and macro numbers everywhere. */
+export function useHideNumbers(): boolean {
+  const { me } = useMe();
+  return !!me?.profile?.safety?.hideNumbers;
+}
+
+export function useAllergies() {
+  const { me } = useMe();
+  return me?.profile?.allergies ?? [];
+}

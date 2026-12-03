@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import type { Food, Profile } from '../../shared/types';
-import { api } from '../api';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { CONSENT_VERSION, type Food, type Profile } from '../../shared/types';
+import { api, ApiError } from '../api';
 import { FoodSearch } from '../components/FoodSearch';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import {
   defaultProfileDraft,
   draftFromProfile,
+  MINOR_MESSAGE,
   ProfileFields,
   toProfileInput,
   validateProfile,
@@ -15,16 +16,16 @@ import {
 } from '../components/ProfileForm';
 import { draftFromSchedule, ScheduleFields, toSchedule, validateSchedule, type ScheduleDraft } from '../components/ScheduleForm';
 import { Skel } from '../components/Skeleton';
-import { ManualTargetsForm, TargetsExplainer, TargetTiles } from '../components/TargetsEditor';
+import { ManualTargetsForm, SafetyCallout, TargetsOrHidden } from '../components/TargetsEditor';
 import { useSessionState } from '../hooks/misc';
 import { useMe } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
-import { CATEGORY_LABEL, fitsDiet, groupByCategory } from '../lib/format';
+import { allergenConflict, CATEGORY_LABEL, fitsDiet, groupByCategory } from '../lib/format';
 
-const STEPS = ['Goal and body', 'Your day', 'Foods you keep', 'Your targets'];
+const STEPS = ['Before we start', 'Goal and body', 'Your day', 'Foods you keep', 'Your targets'];
 const MIN_PICKS = 8;
-const DRAFT_KEYS = ['mm_ob_step', 'mm_ob_profile', 'mm_ob_schedule', 'mm_ob_picks', 'mm_ob_extra'];
+const DRAFT_KEYS = ['mm_ob_step2', 'mm_ob_profile', 'mm_ob_schedule', 'mm_ob_picks', 'mm_ob_extra'];
 
 export default function Onboarding() {
   const { me, refresh, setMe } = useMe();
@@ -33,7 +34,13 @@ export default function Onboarding() {
   // Already-onboarded users who land here go home (checked once, so finishing the wizard doesn't bounce).
   const [wasOnboarded] = useState(() => !!me?.onboarded);
 
-  const [step, setStep] = useSessionState<number>('mm_ob_step', 0);
+  // Consent is asked once per CONSENT_VERSION; skip that step if already given.
+  const consented = me?.consent?.version === CONSENT_VERSION;
+  const first = consented ? 1 : 0;
+  const [storedStep, setStep] = useSessionState<number>('mm_ob_step2', 0);
+  const step = Math.max(first, storedStep);
+  const [agreeAge, setAgreeAge] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [profileDraft, setProfileDraft] = useSessionState<ProfileDraft>('mm_ob_profile', () =>
     me?.profile ? draftFromProfile(me.profile) : defaultProfileDraft(),
   );
@@ -58,13 +65,11 @@ export default function Onboarding() {
   async function next() {
     setError(null);
     if (step === 0) {
-      const err = validateProfile(profileDraft);
-      if (err) return setError(err);
+      if (!agreeAge || !agreeTerms) return setError('Please confirm both boxes to continue.');
       setBusy(true);
       try {
-        const p = await api.putProfile(toProfileInput(profileDraft, null));
-        setProfile(p);
-        if (me) setMe({ ...me, profile: p });
+        const m = await api.consent(CONSENT_VERSION);
+        setMe(m);
         setStep(1);
       } catch (e) {
         toast.error(e);
@@ -72,23 +77,38 @@ export default function Onboarding() {
         setBusy(false);
       }
     } else if (step === 1) {
+      const err = validateProfile(profileDraft);
+      if (err) return setError(err);
+      setBusy(true);
+      try {
+        const p = await api.putProfile(toProfileInput(profileDraft, null));
+        setProfile(p);
+        if (me) setMe({ ...me, profile: p });
+        setStep(2);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 400 && /age|18|adult|birth/i.test(`${e.code} ${e.detail ?? ''}`)) setError(MINOR_MESSAGE);
+        else toast.error(e);
+      } finally {
+        setBusy(false);
+      }
+    } else if (step === 2) {
       const err = validateSchedule(schedDraft);
       if (err) return setError(err);
       setBusy(true);
       try {
         await api.putSchedule(toSchedule(schedDraft, me?.schedule));
-        setStep(2);
+        setStep(3);
       } catch (e) {
         toast.error(e);
       } finally {
         setBusy(false);
       }
-    } else if (step === 2) {
+    } else if (step === 3) {
       if (picks.length < MIN_PICKS) return setError(`Pick at least ${MIN_PICKS} foods so we have enough to plan with.`);
       setBusy(true);
       try {
         await api.keepFoods(picks);
-        setStep(3);
+        setStep(4);
       } catch (e) {
         toast.error(e);
       } finally {
@@ -112,13 +132,15 @@ export default function Onboarding() {
     }
   }
 
-  const progress = ((step + 1) / STEPS.length) * 100;
+  const total = STEPS.length - first;
+  const shown = step - first + 1;
+  const progress = (shown / total) * 100;
 
   return (
     <div className="wizard">
       <header className="wizard-head">
         <div className="wizard-bar">
-          {step > 0 ? (
+          {step > first ? (
             <button type="button" className="icon-btn" onClick={() => setStep(step - 1)} aria-label="Back">
               <Icon name="chevronLeft" />
             </button>
@@ -126,7 +148,7 @@ export default function Onboarding() {
             <Logo />
           )}
           <span className="muted small" aria-hidden="true">
-            {step + 1} of {STEPS.length}
+            {shown} of {total}
           </span>
         </div>
         <div
@@ -134,9 +156,9 @@ export default function Onboarding() {
           role="progressbar"
           aria-label="Setup progress"
           aria-valuemin={1}
-          aria-valuemax={STEPS.length}
-          aria-valuenow={step + 1}
-          aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
+          aria-valuemax={total}
+          aria-valuenow={shown}
+          aria-valuetext={`Step ${shown} of ${total}: ${STEPS[step]}`}
         >
           <span style={{ width: `${progress}%` }} />
         </div>
@@ -144,34 +166,38 @@ export default function Onboarding() {
 
       <main className="wizard-main" id="main">
         <h1 className="page-title" tabIndex={-1} ref={topRef}>
-          {step === 0 && 'What are you working toward?'}
-          {step === 1 && 'What does your day look like?'}
-          {step === 2 && 'Which foods do you usually keep?'}
-          {step === 3 && 'Your daily targets'}
+          {step === 0 && 'Before we start'}
+          {step === 1 && 'What are you working toward?'}
+          {step === 2 && 'What does your day look like?'}
+          {step === 3 && 'Which foods do you usually keep?'}
+          {step === 4 && 'Your daily targets'}
         </h1>
         <p className="page-sub">
-          {step === 0 && 'We use this to set your calories and protein. Takes 30 seconds.'}
-          {step === 1 && 'Meals get timed around your day. Sensible defaults are filled in.'}
-          {step === 2 && 'Tap what’s usually in your kitchen. We only plan with foods you keep.'}
-          {step === 3 && 'Your plan will hit these every day.'}
+          {step === 0 && 'Two quick things, then we’ll plan your day.'}
+          {step === 1 && 'We use this to set your calories and protein. Takes 30 seconds.'}
+          {step === 2 && 'Meals get timed around your day. Sensible defaults are filled in.'}
+          {step === 3 && 'Tap what’s usually in your kitchen. We only plan with foods you keep.'}
+          {step === 4 && (profile?.safety?.hideNumbers ? 'Your plan is ready to build.' : 'Your plan will hit these every day.')}
         </p>
 
-        {step === 0 && <ProfileFields draft={profileDraft} onChange={setProfileDraft} />}
-        {step === 1 && <ScheduleFields draft={schedDraft} onChange={setSchedDraft} />}
-        {step === 2 && (
+        {step === 0 && <ConsentStep age={agreeAge} terms={agreeTerms} setAge={setAgreeAge} setTerms={setAgreeTerms} />}
+        {step === 1 && <ProfileFields draft={profileDraft} onChange={setProfileDraft} />}
+        {step === 2 && <ScheduleFields draft={schedDraft} onChange={setSchedDraft} />}
+        {step === 3 && (
           <FoodPicker
             diet={profileDraft.diet}
+            allergies={profileDraft.allergies}
             picks={picks}
             setPicks={setPicks}
             extraFoods={extraFoods}
             addExtra={(f) => setExtraFoods((x) => (x.some((y) => y.id === f.id) ? x : [...x, f]))}
           />
         )}
-        {step === 3 && profile && <TargetsStep profile={profile} draft={profileDraft} onProfile={setProfile} />}
-        {step === 3 && !profile && (
+        {step === 4 && profile && <TargetsStep profile={profile} draft={profileDraft} onProfile={setProfile} />}
+        {step === 4 && !profile && (
           <div className="card stack">
             <p>We lost your targets along the way.</p>
-            <button type="button" className="btn btn-secondary" onClick={() => setStep(0)}>
+            <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>
               Go back to step 1
             </button>
           </div>
@@ -185,14 +211,19 @@ export default function Onboarding() {
       </main>
 
       <footer className="wizard-foot">
-        {step === 2 && (
+        {step === 3 && (
           <p className={`pick-count ${picks.length >= MIN_PICKS ? 'is-ok' : ''}`} aria-live="polite">
             <strong>{picks.length}</strong> picked
             {picks.length < MIN_PICKS ? ` · ${MIN_PICKS - picks.length} more to go` : ' · nice'}
           </p>
         )}
-        {step < 3 ? (
-          <button type="button" className="btn btn-primary btn-lg grow" onClick={next} disabled={busy || (step === 2 && picks.length < MIN_PICKS)}>
+        {step < 4 ? (
+          <button
+            type="button"
+            className="btn btn-primary btn-lg grow"
+            onClick={next}
+            disabled={busy || (step === 3 && picks.length < MIN_PICKS) || (step === 0 && (!agreeAge || !agreeTerms))}
+          >
             {busy ? 'Saving…' : 'Continue'}
           </button>
         ) : (
@@ -207,12 +238,14 @@ export default function Onboarding() {
 
 function FoodPicker({
   diet,
+  allergies,
   picks,
   setPicks,
   extraFoods,
   addExtra,
 }: {
   diet: ProfileDraft['diet'];
+  allergies: ProfileDraft['allergies'];
   picks: string[];
   setPicks: (fn: (p: string[]) => string[]) => void;
   extraFoods: Food[];
@@ -235,7 +268,8 @@ function FoodPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reload]);
 
-  const visible = useMemo(() => (foods ?? []).filter((f) => fitsDiet(f, diet)), [foods, diet]);
+  // Starter foods that contain (or may contain) the user's allergens are left out of the grid.
+  const visible = useMemo(() => (foods ?? []).filter((f) => fitsDiet(f, diet) && !allergenConflict(f, allergies)), [foods, diet, allergies]);
   const groups = useMemo(() => groupByCategory(visible), [visible]);
   const picked = new Set(picks);
   const toggle = (id: string) => setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -345,9 +379,9 @@ function TargetsStep({ profile, draft, onProfile }: { profile: Profile; draft: P
 
   return (
     <div className="stack-lg">
-      <TargetTiles t={profile.targets} />
-      <TargetsExplainer profile={profile} />
-      {editing ? (
+      <SafetyCallout profile={profile} />
+      <TargetsOrHidden profile={profile} />
+      {profile.safety?.hideNumbers ? null : editing ? (
         <div className="card">
           <ManualTargetsForm initial={profile.targets} busy={busy} onSave={(t) => save(t)} onCancel={() => setEditing(false)} />
         </div>
@@ -363,6 +397,35 @@ function TargetsStep({ profile, draft, onProfile }: { profile: Profile; draft: P
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function ConsentStep({ age, terms, setAge, setTerms }: { age: boolean; terms: boolean; setAge: (v: boolean) => void; setTerms: (v: boolean) => void }) {
+  return (
+    <div className="stack">
+      <label className="check-row">
+        <input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} />
+        <span>I’m 18 or older.</span>
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+        <span>
+          I agree to the{' '}
+          <Link to="/terms" target="_blank" rel="noopener">
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link to="/privacy" target="_blank" rel="noopener">
+            Privacy Policy
+          </Link>
+          , and I consent to MacroMind processing my health data (weight, food intake and health answers) to personalize my plans.
+        </span>
+      </label>
+      <p className="hint">
+        MacroMind is a general wellness tool, not medical advice. We never sell your data or use it for ads. You can export or delete everything, and
+        withdraw consent, at any time in Settings.
+      </p>
     </div>
   );
 }

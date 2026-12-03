@@ -2,8 +2,9 @@ import { useEffect, useId, useState } from 'react';
 import type { Food } from '../../shared/types';
 import { api, isAbort } from '../api';
 import { useDebounced } from '../hooks/misc';
+import { useAllergies, useHideNumbers } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
-import { fmt0 } from '../lib/format';
+import { ALLERGEN_SHORT, allergenConflict, fmt0 } from '../lib/format';
 import { Icon } from './Icon';
 import { Skel } from './Skeleton';
 
@@ -100,7 +101,23 @@ export function FoodSearch({
   );
 }
 
+/** Source attribution + allergy warnings for a food. Renders nothing when there's nothing to say. */
+export function FoodBadges({ food }: { food: Pick<Food, 'source' | 'allergens'> }) {
+  const allergies = useAllergies();
+  const conflict = allergenConflict(food, allergies);
+  if (!conflict && food.source !== 'openfoodfacts' && food.source !== 'ai') return null;
+  return (
+    <span className="food-badges">
+      {conflict === 'unknown' && <span className="badge badge-warn">Allergens unknown</span>}
+      {Array.isArray(conflict) && <span className="badge badge-danger">Contains: {conflict.map((a) => ALLERGEN_SHORT[a]).join(', ')}</span>}
+      {food.source === 'openfoodfacts' && <span className="src-tag">Open Food Facts</span>}
+      {food.source === 'ai' && <span className="src-tag">AI estimate</span>}
+    </span>
+  );
+}
+
 export function FoodRow({ food, action, sub }: { food: Food; action?: React.ReactNode; sub?: React.ReactNode }) {
+  const hide = useHideNumbers();
   return (
     <li className="food-row">
       <div className="fr-text">
@@ -109,9 +126,11 @@ export function FoodRow({ food, action, sub }: { food: Food; action?: React.Reac
           {food.brand && <span className="muted"> · {food.brand}</span>}
         </span>
         <span className="fr-sub muted">
-          {food.serving} · {fmt0(food.kcal)} kcal · P {fmt0(food.protein)} · C {fmt0(food.carbs)} · F {fmt0(food.fat)}
+          {food.serving}
+          {!hide && ` · ${fmt0(food.kcal)} kcal · P ${fmt0(food.protein)} · C ${fmt0(food.carbs)} · F ${fmt0(food.fat)}`}
           {sub}
         </span>
+        <FoodBadges food={food} />
       </div>
       {action}
     </li>

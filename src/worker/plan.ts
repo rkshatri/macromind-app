@@ -1,6 +1,6 @@
 import type { DayPlan, Food, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal, Profile, SlotKind } from '../shared/types';
 import { buildSlots, dayScheduleFor, DEFAULT_SCHEDULE, type Slot } from '../core/schedule';
-import { alternatives, ALGO_VERSION, itemMacros, planDay, type ItemRef, type PlanFood, type PlannedSlot } from '../core/planner';
+import { alternatives, ALGO_VERSION, fitPortions, itemMacros, planDay, slotTargets, totalsOf, type ItemRef, type PlanFood, type PlannedSlot } from '../core/planner';
 import { sample } from '../core/learner';
 import { addM, fromMin, rngFrom, roundM, sumM, toMin, ZERO } from '../core/util';
 import type { Env } from './env';
@@ -16,7 +16,7 @@ interface MealRow { id: string; plan_id: string; idx: number; kind: SlotKind; ti
 interface LogRow { id: string; date: string; time: string; food_id: string; portion: number; kcal: number; protein: number; carbs: number; fat: number; name: string; serving: string; source: LogEntry['source']; meal_id: string | null }
 
 type SlotMeta = Pick<Slot, 'mealType' | 'share' | 'proteinBias' | 'isMeal' | 'onTheGo' | 'minutes'>;
-interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string }
+interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string; pinned?: boolean }
 
 interface Ctx {
   constraints: Constraints;
@@ -59,7 +59,7 @@ async function buildCtx(env: Env, userId: string, excluded: string[] = []): Prom
  * Validate before saving. Hard violations (should be impossible given the filtered pool, but this is
  * defense in depth for anything health-related) strip the offending items; all violations are logged.
  */
-async function checkPlan(env: Env, userId: string, ctx: Ctx, planned: PlannedSlot[], full: boolean): Promise<PlannedSlot[]> {
+async function checkPlan<T extends PlannedSlot>(env: Env, userId: string, ctx: Ctx, planned: T[], full: boolean): Promise<T[]> {
   const foods = new Map(ctx.pool.map((f) => [f.id, f as Food]));
   const missing = planned.flatMap((p) => p.items.map((i) => i.foodId)).filter((id) => !foods.has(id));
   if (missing.length) for (const [id, f] of await getFoods(env, missing)) foods.set(id, f);
@@ -88,8 +88,9 @@ function scorer(ctx: Ctx, seed: string) {
   };
 }
 
-function metaOf(slot: Slot, p?: PlannedSlot): string {
+function metaOf(slot: Slot, p?: PlannedSlot, pinned = false): string {
   const m: MealMeta = {
+    pinned,
     slot: { mealType: slot.mealType, share: slot.share, proteinBias: slot.proteinBias, isMeal: slot.isMeal, onTheGo: slot.onTheGo, minutes: slot.minutes },
     pref: p?.meta.pref, loss: p?.meta.loss, algo: ALGO_VERSION,
   };
@@ -117,9 +118,8 @@ export async function generatePlan(env: Env, userId: string, date: string): Prom
   const schedule = (await getSchedule(env, userId)) ?? DEFAULT_SCHEDULE;
   const slots = buildSlots(dayScheduleFor(schedule, date), ctx.profile.mealsPerDay, ctx.prefs.timing);
   const recent = await recentFoods(env, userId, date);
-  const planned = planDay({
-    slots, foods: ctx.pool, targets: ctx.profile.targets,
-    score: scorer(ctx, `${userId}|${date}|0`), portionMult: ctx.prefs.portionMult, recent, liked: ctx.prefs.liked,
+  const planned = await planWithPins(env, userId, ctx, slots, ctx.profile.targets, {
+    score: scorer(ctx, `${userId}|${date}|0`), recent,
   });
   const checked = await checkPlan(env, userId, ctx, planned, true);
   const planId = 'p_' + randomId(10);
@@ -128,10 +128,43 @@ export async function generatePlan(env: Env, userId: string, date: string): Prom
       .bind(planId, userId, date, JSON.stringify(ctx.profile.targets), ALGO_VERSION),
     ...checked.map((p, i) =>
       env.DB.prepare('INSERT INTO plan_meals (id, plan_id, user_id, idx, kind, time, label, items, why, meta) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM plans WHERE id = ?)')
-        .bind('m_' + randomId(10), planId, userId, i, p.slot.kind, p.slot.time, p.slot.label, JSON.stringify(p.items), p.why, metaOf(p.slot, p), planId),
+        .bind('m_' + randomId(10), planId, userId, i, p.slot.kind, p.slot.time, p.slot.label, JSON.stringify(p.items), p.why, metaOf(p.slot, p, p.pinned), planId),
     ),
   ];
   await env.DB.batch(stmts);
+}
+
+type PinnedSlot = PlannedSlot & { pinned?: boolean };
+
+/**
+ * Meal-prep pins: pinned slots keep their foods (portions re-fit to the slot's share), and the
+ * rest of the day is optimized around them. Pinned foods that became unsafe (allergy added, banned) are dropped.
+ */
+async function planWithPins(
+  env: Env, userId: string, ctx: Ctx, slots: Slot[], targets: Macros,
+  opts: { score: (id: string, s: Slot) => number; recent?: Set<string>; current?: (ItemRef[] | undefined)[] },
+): Promise<PinnedSlot[]> {
+  const rows = await env.DB.prepare('SELECT slot_kind, items FROM pins WHERE user_id = ?').bind(userId).all<{ slot_kind: SlotKind; items: string }>();
+  const pins = new Map(rows.results.map((r) => [r.slot_kind, JSON.parse(r.items) as ItemRef[]]));
+  const byId = new Map(ctx.pool.map((f) => [f.id, f]));
+  const sTargets = slotTargets(slots, targets);
+  const fixed = new Map<number, PinnedSlot>();
+  slots.forEach((slot, i) => {
+    const pin = pins.get(slot.kind)?.filter((it) => byId.has(it.foodId));
+    if (!pin?.length) return;
+    const foods = pin.map((it) => byId.get(it.foodId)!);
+    const portions = fitPortions(foods, sTargets[i], ctx.prefs.portionMult);
+    const items = foods.map((f, k) => ({ foodId: f.id, portion: portions[k] }));
+    fixed.set(i, { slot, items, totals: roundM(totalsOf(items, byId)), why: 'Your meal prep.', hasNewFood: false, meta: { pref: 0, loss: 0 }, pinned: true });
+  });
+  const freeIdx = slots.map((_, i) => i).filter((i) => !fixed.has(i));
+  const pinnedTotals = sumM([...fixed.values()].map((p) => p.totals));
+  const rest = planDay({
+    slots: freeIdx.map((i) => slots[i]), foods: ctx.pool, targets: addM(targets, pinnedTotals, -1),
+    score: opts.score, portionMult: ctx.prefs.portionMult, recent: opts.recent, liked: ctx.prefs.liked,
+    current: opts.current ? freeIdx.map((i) => opts.current![i]) : undefined,
+  });
+  return slots.map((_, i) => fixed.get(i) ?? rest[freeIdx.indexOf(i)]);
 }
 
 async function recentFoods(env: Env, userId: string, date: string): Promise<Set<string>> {
@@ -168,6 +201,7 @@ export async function hydrate(env: Env, userId: string, date: string, rows?: Awa
     return {
       id: m.id, index: m.idx, kind: m.kind, time: m.time, label: m.label, status: m.status, items,
       totals: roundM(sumM(items)), why: m.why, hasNewFood: false,
+      pinned: !!(m.meta && (JSON.parse(m.meta) as MealMeta).pinned),
     };
   });
   // Flag suggested foods the user hasn't added yet.
@@ -191,6 +225,8 @@ interface ReplanOpts {
   fixed?: Set<string>;     // meal ids not to touch
   sticky?: boolean;        // prefer keeping current meals (default true)
   seedSuffix?: string;
+  /** Re-plan these meals even if pinned (e.g. "not today" on a meal-prep food). */
+  force?: Set<string>;
 }
 
 /**
@@ -214,7 +250,8 @@ export async function replan(env: Env, userId: string, date: string, opts: Repla
   rows.meals.forEach((m, i) => {
     if (m.status !== 'planned') return;
     const isPast = nowMin >= 0 && toMin(m.time) < nowMin - 15;
-    if (isPast || opts.fixed?.has(m.id)) assumed = addM(assumed, mealTotals(m));
+    const pinned = !opts.force?.has(m.id) && !!(m.meta && (JSON.parse(m.meta) as MealMeta).pinned);
+    if (isPast || pinned || opts.fixed?.has(m.id)) assumed = addM(assumed, mealTotals(m));
     else future.push({ row: m, slot: allSlots[i] });
   });
   if (!future.length) return null;

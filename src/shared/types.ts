@@ -151,6 +151,8 @@ export interface PlannedMeal {
   why: string;
   /** True if a food the user hasn't added yet (a suggestion). */
   hasNewFood?: boolean;
+  /** Meal-prep pin: this slot repeats these foods every day until unpinned (portions still adapt). */
+  pinned?: boolean;
 }
 
 export interface LogEntry extends Macros {
@@ -225,6 +227,19 @@ export interface Me {
 /** Bump when Terms/Privacy materially change; users re-consent. */
 export const CONSENT_VERSION = '2026-12-03';
 
+// ---------- Reminders (web push) ----------
+export interface ReminderSettings {
+  /** IANA timezone from the browser, e.g. "America/Chicago". */
+  tz: string;
+  /** Local "HH:MM" for "your day is planned", or null for off. */
+  morning: string | null;
+  /** Local "HH:MM" for "check off your day in one tap" (only sent if meals are pending), or null. */
+  evening: string | null;
+}
+export interface ReminderState extends ReminderSettings { devices: number }
+export interface PushSubscriptionJSON { endpoint: string; keys: { p256dh: string; auth: string } }
+export interface PushMessage { title: string; body: string; url: string; tag: string }
+
 export interface ApiError { error: string; detail?: string }
 
 export interface FeedbackInput {
@@ -258,6 +273,14 @@ export interface FeedbackInput {
  * GET    /meals/:id/alternatives        -> { options: MealOption[] }
  * POST   /meals/:id/swap {items:{foodId,portion}[], now?} -> DayPlan
  * POST   /meals/:id/dislike {foodId, never?: boolean, now?} -> DayPlan     (replaces that food)
+ * POST   /meals/:id/pin                 -> DayPlan                          (repeat this meal's foods in this slot every day)
+ * POST   /meals/:id/unpin               -> DayPlan
+ * GET    /push/key                      -> { publicKey: string | null }     (VAPID public key; null = push not configured)
+ * PUT    /push/subscription {subscription: PushSubscriptionJSON} -> { ok: true }
+ * DELETE /push/subscription {endpoint}  -> { ok: true }
+ * GET    /reminders                     -> ReminderState
+ * PUT    /reminders      ReminderSettings -> ReminderState
+ * GET    /push/message                  -> PushMessage                      (service worker fetches this on an empty push)
  * POST   /log/parse      {text}         -> { items: ParsedItem[] }
  * POST   /log            {date, time, items:{foodId,portion}[], now?} -> DayPlan
  * DELETE /log/:id?now=                  -> DayPlan

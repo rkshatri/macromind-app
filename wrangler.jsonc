@@ -12,6 +12,9 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "macromind", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Reminder scheduler (free on all plans). Sends due morning/evening web pushes.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": { "VAPID_PUBLIC_KEY": "" }
   // Workers AI ("ai": { "binding": "AI" }) is enabled at deploy time; see docs/LAUNCH.md
 }

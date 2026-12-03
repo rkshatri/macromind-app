@@ -101,6 +101,18 @@ async function main() {
   const regen = await api<DayPlan>('POST', '/plan/regenerate', { date: today, now: '15:10' });
   check(regen.meals.filter((m) => m.status === 'eaten').length === 1, 'regenerate keeps eaten meals');
 
+  // Meal prep: pin today's dinner; tomorrow's dinner should reuse the same foods.
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const dinnerNow = plan.meals.find((m) => m.kind === 'dinner')!;
+  plan = await api<DayPlan>('POST', `/meals/${dinnerNow.id}/pin`, { now: '15:20' });
+  const pinnedMeal = plan.meals.find((m) => m.id === dinnerNow.id)!;
+  check(pinnedMeal.pinned, 'pinned dinner (meal prep)');
+  const tmr = await api<DayPlan>('GET', `/plan?date=${tomorrow}&now=07:00`);
+  const tmrDinner = tmr.meals.find((m) => m.kind === 'dinner')!;
+  check(tmrDinner.pinned && tmrDinner.items.map((i) => i.foodId).join() === pinnedMeal.items.map((i) => i.foodId).join(), 'tomorrow repeats the meal-prep dinner');
+  check(Math.abs(tmr.projected.kcal - tmr.targets.kcal) / tmr.targets.kcal < 0.1, `tomorrow still on target with the pin: ${tmr.projected.kcal}/${tmr.targets.kcal}`);
+  await api<DayPlan>('POST', `/meals/${tmrDinner.id}/unpin`, {});
+
   const late = await api<DayPlan>('GET', `/plan?date=${today}&now=23:30`);
   check(late.pendingConfirm >= 1, `${late.pendingConfirm} meals pending confirmation at 23:30`);
   const confirmed = await api<DayPlan>('POST', '/plan/confirm', { date: today, now: '23:30' });

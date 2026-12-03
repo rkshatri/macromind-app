@@ -8882,5 +8882,597 @@
    "step": 0.5
   },
   "starter": true
+ },
+ {
+  "id": "pea-protein-shake",
+  "name": "Pea protein shake, soy-free (with water)",
+  "brand": null,
+  "category": "drink",
+  "serving": "1 scoop in water (30 g powder)",
+  "grams": 30,
+  "kcal": 110,
+  "protein": 24,
+  "carbs": 1,
+  "fat": 1.5,
+  "fiber": 0.5,
+  "mealTypes": [
+   "breakfast",
+   "snack"
+  ],
+  "role": "snack",
+  "prep": 2,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  "starter": true
+ },
+ {
+  "id": "pea-burger-patty",
+  "name": "Pea-protein burger patty (Beyond style)",
+  "brand": null,
+  "category": "protein",
+  "serving": "1 patty (113 g)",
+  "grams": 113,
+  "kcal": 230,
+  "protein": 20,
+  "carbs": 7,
+  "fat": 14,
+  "fiber": 2,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 10,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 1,
+   "max": 2,
+   "step": 1
+  },
+  "starter": false
+ },
+ {
+  "id": "red-lentil-pasta",
+  "name": "Red lentil pasta, cooked",
+  "brand": null,
+  "category": "grain",
+  "serving": "2 oz dry, about 1 cup cooked (56 g dry)",
+  "grams": 56,
+  "kcal": 180,
+  "protein": 13,
+  "carbs": 32,
+  "fat": 1,
+  "fiber": 6,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 12,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "split-pea-soup",
+  "name": "Split pea soup, vegan",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 cup (250 g)",
+  "grams": 250,
+  "kcal": 190,
+  "protein": 12,
+  "carbs": 33,
+  "fat": 2.5,
+  "fiber": 12,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 45,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "chickpea-quinoa-bowl",
+  "name": "High-protein chickpea and quinoa bowl (hemp seeds, vegetables)",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 meal-prep bowl (450 g)",
+  "grams": 450,
+  "kcal": 672,
+  "protein": 30.4,
+  "carbs": 92.1,
+  "fat": 22.3,
+  "fiber": 20.5,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 25,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.5
+  },
+  "starter": true
+ },
+ {
+  "id": "black-bean-burger-gf",
+  "name": "Black bean burger patty, gluten-free",
+  "brand": null,
+  "category": "protein",
+  "serving": "1 patty (85 g)",
+  "grams": 85,
+  "kcal": 150,
+  "protein": 7,
+  "carbs": 22,
+  "fat": 4,
+  "fiber": 6,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 15,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 1,
+   "max": 2,
+   "step": 1
+  },
+  "starter": false
+ },
+ {
+  "id": "hemp-seeds",
+  "name": "Hemp seeds, hulled",
+  "brand": null,
+  "category": "fat",
+  "serving": "3 tbsp (30 g)",
+  "grams": 30,
+  "kcal": 166,
+  "protein": 9.5,
+  "carbs": 2.6,
+  "fat": 14.6,
+  "fiber": 1.2,
+  "mealTypes": [
+   "breakfast",
+   "lunch",
+   "snack"
+  ],
+  "role": "side",
+  "prep": 0,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "high-protein-yogurt-cup",
+  "name": "High-protein Greek yogurt cup",
+  "brand": null,
+  "category": "dairy",
+  "serving": "1 cup (150 g)",
+  "grams": 150,
+  "kcal": 140,
+  "protein": 20,
+  "carbs": 7,
+  "fat": 3,
+  "fiber": 0,
+  "mealTypes": [
+   "breakfast",
+   "snack"
+  ],
+  "role": "main",
+  "prep": 0,
+  "diet": [
+   "vegetarian",
+   "pescatarian",
+   "gluten_free"
+  ],
+  "allergens": [
+   "dairy"
+  ],
+  "portion": {
+   "min": 1,
+   "max": 2,
+   "step": 1
+  },
+  "starter": true
+ },
+ {
+  "id": "egg-white-omelet",
+  "name": "Egg white omelet with spinach",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 cup egg whites + vegetables (300 g)",
+  "grams": 300,
+  "kcal": 181,
+  "protein": 27.2,
+  "carbs": 4.8,
+  "fat": 4.9,
+  "fiber": 1,
+  "mealTypes": [
+   "breakfast",
+   "lunch"
+  ],
+  "role": "main",
+  "prep": 10,
+  "diet": [
+   "vegetarian",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [
+   "egg"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "lean-beef-96",
+  "name": "Lean ground beef 96/4, cooked",
+  "brand": null,
+  "category": "protein",
+  "serving": "3 oz cooked (85 g)",
+  "grams": 85,
+  "kcal": 136,
+  "protein": 24.2,
+  "carbs": 0.0,
+  "fat": 4.4,
+  "fiber": 0.0,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 15,
+  "diet": [
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 0.5,
+   "max": 2.5,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "chicken-thigh-rice-bowl",
+  "name": "Chicken thigh, rice and broccoli meal-prep bowl",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 meal-prep container (425 g)",
+  "grams": 425,
+  "kcal": 462,
+  "protein": 36,
+  "carbs": 55.7,
+  "fat": 10.3,
+  "fiber": 5.7,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 30,
+  "diet": [
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [],
+  "portion": {
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.5
+  },
+  "starter": true
+ },
+ {
+  "id": "turkey-taco-bowl",
+  "name": "Turkey taco bowl (rice, black beans, salsa, cheese)",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 meal-prep bowl (420 g)",
+  "grams": 420,
+  "kcal": 556,
+  "protein": 46.1,
+  "carbs": 59.3,
+  "fat": 14.6,
+  "fiber": 9.5,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 20,
+  "diet": [
+   "gluten_free"
+  ],
+  "allergens": [
+   "dairy"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "protein-oats",
+  "name": "Protein oats (oatmeal with whey)",
+  "brand": null,
+  "category": "meal",
+  "serving": "1/2 cup oats + 1 scoop whey (70 g dry)",
+  "grams": 70,
+  "kcal": 272,
+  "protein": 29.3,
+  "carbs": 30.1,
+  "fat": 4.1,
+  "fiber": 4,
+  "mealTypes": [
+   "breakfast",
+   "snack"
+  ],
+  "role": "main",
+  "prep": 5,
+  "diet": [
+   "vegetarian",
+   "pescatarian"
+  ],
+  "allergens": [
+   "dairy",
+   "soy",
+   "wheat"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.5
+  },
+  "starter": true
+ },
+ {
+  "id": "rice-cakes-pb",
+  "name": "Rice cakes with peanut butter",
+  "brand": null,
+  "category": "snack",
+  "serving": "2 rice cakes + 1 tbsp peanut butter (34 g)",
+  "grams": 34,
+  "kcal": 164,
+  "protein": 5.4,
+  "carbs": 17.9,
+  "fat": 8.6,
+  "fiber": 1.8,
+  "mealTypes": [
+   "snack"
+  ],
+  "role": "snack",
+  "prep": 2,
+  "diet": [
+   "vegetarian",
+   "vegan",
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [
+   "peanut"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "canned-chicken",
+  "name": "Chicken breast, canned, drained",
+  "brand": null,
+  "category": "protein",
+  "serving": "1 can, drained (113 g)",
+  "grams": 113,
+  "kcal": 121,
+  "protein": 26.0,
+  "carbs": 0.0,
+  "fat": 1.8,
+  "fiber": 0.0,
+  "mealTypes": [
+   "lunch",
+   "dinner",
+   "snack"
+  ],
+  "role": "main",
+  "prep": 0,
+  "diet": [
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [
+   "soy"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "cottage-cheese-bowl",
+  "name": "Cottage cheese bowl (berries, chia)",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 cup cottage cheese + toppings (310 g)",
+  "grams": 310,
+  "kcal": 284,
+  "protein": 26.3,
+  "carbs": 26.6,
+  "fat": 9.2,
+  "fiber": 5.9,
+  "mealTypes": [
+   "breakfast",
+   "lunch",
+   "snack"
+  ],
+  "role": "main",
+  "prep": 3,
+  "diet": [
+   "vegetarian",
+   "pescatarian",
+   "gluten_free"
+  ],
+  "allergens": [
+   "dairy"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "overnight-protein-oats",
+  "name": "Overnight protein oats (oats, whey, milk, chia, berries)",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 jar (about 330 g)",
+  "grams": 330,
+  "kcal": 434,
+  "protein": 38,
+  "carbs": 55.1,
+  "fat": 8.3,
+  "fiber": 9.9,
+  "mealTypes": [
+   "breakfast",
+   "snack"
+  ],
+  "role": "main",
+  "prep": 5,
+  "diet": [
+   "vegetarian",
+   "pescatarian"
+  ],
+  "allergens": [
+   "dairy",
+   "soy",
+   "wheat"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.5
+  },
+  "starter": false
+ },
+ {
+  "id": "salmon-rice-bowl",
+  "name": "Salmon rice bowl (avocado, cucumber)",
+  "brand": null,
+  "category": "meal",
+  "serving": "1 bowl (360 g)",
+  "grams": 360,
+  "kcal": 506,
+  "protein": 30.3,
+  "carbs": 50.5,
+  "fat": 19.5,
+  "fiber": 3.2,
+  "mealTypes": [
+   "lunch",
+   "dinner"
+  ],
+  "role": "main",
+  "prep": 20,
+  "diet": [
+   "pescatarian",
+   "gluten_free",
+   "dairy_free"
+  ],
+  "allergens": [
+   "fish"
+  ],
+  "portion": {
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.5
+  },
+  "starter": false
  }
 ]

@@ -1,5 +1,6 @@
 import type { LogEntry, MealItem, PlannedMeal } from '../../shared/types';
 import { useLongPress } from '../hooks/misc';
+import { useHideNumbers } from '../hooks/useMe';
 import { fmt0, formatTime, portionServing } from '../lib/format';
 import { Icon } from './Icon';
 import { MacroLine } from './MacroSummary';
@@ -12,9 +13,11 @@ export interface MealActions {
   skip: (meal: PlannedMeal) => void;
   undo: (meal: PlannedMeal) => void;
   dislike: (meal: PlannedMeal, item: MealItem, never: boolean) => void;
+  pin: (meal: PlannedMeal, on: boolean) => void;
 }
 
 export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; past: boolean; busy: boolean; actions: MealActions }) {
+  const hide = useHideNumbers();
   const press = useLongPress(
     () => actions.adjust(meal),
     () => actions.eat(meal),
@@ -31,7 +34,7 @@ export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; pas
           <div className="meal-done-text">
             <p className="meal-done-title">
               {meal.label}
-              <span className="muted"> · {eaten ? `${fmt0(meal.totals.kcal)} kcal` : 'Skipped'}</span>
+              <span className="muted"> · {eaten ? (hide ? 'Eaten' : `${fmt0(meal.totals.kcal)} kcal`) : 'Skipped'}</span>
             </p>
             <p className="meal-done-items muted">{meal.items.map((i) => i.name).join(', ')}</p>
           </div>
@@ -46,10 +49,26 @@ export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; pas
   return (
     <article className={`card meal ${past ? 'is-past' : ''}`} aria-label={`${meal.label} at ${formatTime(meal.time)}`} aria-busy={busy}>
       <header className="meal-head">
-        <h3 className="meal-title">
-          {meal.label}
-          {meal.hasNewFood && <span className="badge badge-new">New</span>}
-        </h3>
+        <div className="meal-head-row">
+          <h3 className="meal-title">
+            {meal.label}
+            {meal.pinned && (
+              <span className="badge badge-pin">
+                <Icon name="pin" size={12} /> Meal prep
+              </span>
+            )}
+            {meal.hasNewFood && <span className="badge badge-new">New</span>}
+          </h3>
+          <Menu
+            label={`Options for ${meal.label}`}
+            trigger={<Icon name="more" size={18} />}
+            items={[
+              meal.pinned
+                ? { label: 'Stop repeating', hint: 'Let MacroMind vary this meal again', onSelect: () => actions.pin(meal, false) }
+                : { label: 'Repeat this every day (meal prep)', hint: 'Same foods in this slot; portions still adapt', onSelect: () => actions.pin(meal, true) },
+            ]}
+          />
+        </div>
         <MacroLine m={meal.totals} compact />
       </header>
       <ul className="meal-items">
@@ -59,7 +78,7 @@ export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; pas
               <span className="mi-name">{it.name}</span>
               <span className="mi-serving muted">{portionServing(it.portion, it.serving)}</span>
             </div>
-            <span className="mi-kcal muted">{fmt0(it.kcal)}</span>
+            {!hide && <span className="mi-kcal muted">{fmt0(it.kcal)}</span>}
             <Menu
               label={`Options for ${it.name}`}
               trigger={<Icon name="more" size={18} />}
@@ -91,6 +110,7 @@ export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; pas
 }
 
 export function LogCard({ entry, onRemove, busy }: { entry: LogEntry; onRemove: (e: LogEntry) => void; busy: boolean }) {
+  const hide = useHideNumbers();
   return (
     <article className="card meal is-log" aria-label={`Logged ${entry.name}`}>
       <div className="meal-done">
@@ -100,7 +120,7 @@ export function LogCard({ entry, onRemove, busy }: { entry: LogEntry; onRemove: 
         <div className="meal-done-text">
           <p className="meal-done-title">
             {entry.name}
-            <span className="muted"> · {fmt0(entry.kcal)} kcal</span>
+            {!hide && <span className="muted"> · {fmt0(entry.kcal)} kcal</span>}
           </p>
           <p className="meal-done-items muted">{portionServing(entry.portion, entry.serving)} · quick log</p>
         </div>

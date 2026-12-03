@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import type { Activity, DietTag, Goal, Profile, ProfileInput, Sex } from '../../shared/types';
-import { cmToFtIn, DIET_LABEL, DIET_ORDER, fmt1, inToCm, kgToLb, lbToKg, type Units } from '../lib/format';
-import { Segmented } from './Segmented';
+import { ALLERGENS, type Activity, type Allergen, type DietTag, type Goal, type HealthScreen, type Profile, type ProfileInput, type Sex } from '../../shared/types';
+import { ALLERGEN_LABEL, cmToFtIn, DIET_LABEL, DIET_ORDER, fmt1, inToCm, kgToLb, lbToKg, type Units } from '../lib/format';
+import { Segmented, Toggle } from './Segmented';
 
 export interface ProfileDraft {
   goal: Goal;
@@ -15,7 +15,13 @@ export interface ProfileDraft {
   /** percent per week, e.g. 0.5 */
   ratePct: number;
   units: Units;
+  allergies: Allergen[];
+  health: HealthScreen;
+  /** null = let the server decide (on by default for eating-disorder history). */
+  hideNumbers: boolean | null;
 }
+
+export const NO_HEALTH: HealthScreen = { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false };
 
 export function defaultProfileDraft(): ProfileDraft {
   const imperial = typeof navigator !== 'undefined' && /^en-(US|LR|MM)/i.test(navigator.language);
@@ -25,11 +31,14 @@ export function defaultProfileDraft(): ProfileDraft {
     birthYear: new Date().getFullYear() - 30,
     heightCm: 175,
     weightKg: 80,
-    activity: 'light',
+    activity: 'moderate',
     mealsPerDay: 4,
     diet: [],
     ratePct: 0.5,
     units: imperial ? 'imperial' : 'metric',
+    allergies: [],
+    health: { ...NO_HEALTH },
+    hideNumbers: null,
   };
 }
 
@@ -45,6 +54,9 @@ export function draftFromProfile(p: Profile): ProfileDraft {
     diet: p.diet ?? [],
     ratePct: p.rate ? Math.round(Math.abs(p.rate) * 1000) / 10 : 0.5,
     units: p.units,
+    allergies: p.allergies ?? [],
+    health: { ...NO_HEALTH, ...(p.health ?? {}) },
+    hideNumbers: p.hideNumbers ?? null,
   };
 }
 
@@ -62,12 +74,19 @@ export function toProfileInput(d: ProfileDraft, manualTargets: ProfileInput['man
     units: d.units,
     mealsPerDay: d.mealsPerDay,
     manualTargets,
+    allergies: d.allergies,
+    health: d.health,
+    hideNumbers: d.hideNumbers,
   };
 }
 
+export const MINOR_MESSAGE =
+  'MacroMind is built for adults, so you need to be 18 or older to use it. Thanks for understanding, and take care.';
+
 export function validateProfile(d: ProfileDraft): string | null {
   const y = new Date().getFullYear();
-  if (!(d.birthYear >= y - 100 && d.birthYear <= y - 13)) return 'Enter a birth year between ' + (y - 100) + ' and ' + (y - 13) + '.';
+  if (!(d.birthYear >= y - 110 && d.birthYear <= y)) return 'Please check your birth year.';
+  if (y - d.birthYear < 18) return MINOR_MESSAGE;
   if (!(d.heightCm >= 120 && d.heightCm <= 240)) return 'Height looks off. Check the number and units.';
   if (!(d.weightKg >= 30 && d.weightKg <= 350)) return 'Weight looks off. Check the number and units.';
   return null;
@@ -77,6 +96,13 @@ const GOALS: { value: Goal; title: string; desc: string }[] = [
   { value: 'lose', title: 'Lose fat', desc: 'Steady deficit, high protein' },
   { value: 'maintain', title: 'Maintain', desc: 'Eat at your energy needs' },
   { value: 'gain', title: 'Build muscle', desc: 'Small surplus, high protein' },
+];
+
+const HEALTH: { key: keyof HealthScreen; label: string }[] = [
+  { key: 'pregnant', label: 'Pregnant or breastfeeding' },
+  { key: 'kidney', label: 'Chronic kidney disease' },
+  { key: 'diabetes', label: 'Diabetes treated with insulin or sulfonylureas' },
+  { key: 'eatingDisorder', label: 'I have or have had an eating disorder' },
 ];
 
 export const ACTIVITY: { value: Activity; title: string; desc: string }[] = [
@@ -205,12 +231,14 @@ export function ProfileFields({ draft, onChange }: { draft: ProfileDraft; onChan
         options={[
           { value: 'female', label: 'Female' },
           { value: 'male', label: 'Male' },
+          { value: 'unspecified', label: 'Prefer not to say' },
         ]}
         onChange={(s) => set('sex', s)}
       />
+      {draft.sex === 'unspecified' && <p className="hint">No problem. We’ll use an average of the two formulas.</p>}
 
       <div className="grid-2" key={draft.units}>
-        <NumInput label="Birth year" value={draft.birthYear} onChange={(n) => set('birthYear', n)} min={1920} max={new Date().getFullYear() - 13} />
+        <NumInput label="Birth year" value={draft.birthYear} onChange={(n) => set('birthYear', n)} min={1920} max={new Date().getFullYear() - 18} />
         {imperial ? (
           <NumInput label="Weight" suffix="lb" value={Math.round(kgToLb(draft.weightKg))} onChange={(n) => set('weightKg', lbToKg(n))} />
         ) : (
@@ -269,6 +297,41 @@ export function ProfileFields({ draft, onChange }: { draft: ProfileDraft; onChan
               </button>
             );
           })}
+        </div>
+      </fieldset>
+
+      <fieldset className="field">
+        <legend className="field-label">
+          Allergies <span className="muted">(we’ll never suggest these)</span>
+        </legend>
+        <div className="chips">
+          {ALLERGENS.map((a) => {
+            const on = draft.allergies.includes(a);
+            return (
+              <button
+                type="button"
+                key={a}
+                className={`chip ${on ? 'is-on' : ''}`}
+                aria-pressed={on}
+                onClick={() => set('allergies', on ? draft.allergies.filter((x) => x !== a) : [...draft.allergies, a])}
+              >
+                {ALLERGEN_LABEL[a]}
+              </button>
+            );
+          })}
+        </div>
+        {draft.allergies.length > 0 && (
+          <p className="hint">Foods with unknown ingredients are left out too. Always check labels; data can be incomplete.</p>
+        )}
+      </fieldset>
+
+      <fieldset className="field">
+        <legend className="field-label">Health check</legend>
+        <p className="hint">Do any of these apply to you? This changes what MacroMind will suggest, to keep you safe. It isn’t shared.</p>
+        <div className="subcard stack-sm">
+          {HEALTH.map((h) => (
+            <Toggle key={h.key} label={h.label} checked={draft.health[h.key]} onChange={(v) => set('health', { ...draft.health, [h.key]: v })} />
+          ))}
         </div>
       </fieldset>
     </div>

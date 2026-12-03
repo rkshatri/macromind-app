@@ -20,7 +20,7 @@ signal, and confirming a whole day is one tap.
 Loggers only see what was eaten. Planners never see whether the plan was followed. We see both, which
 is the data needed to predict what a person will actually eat.
 
-## Beachhead (to be confirmed with founder)
+## Beachhead (decided: lifters & meal-preppers)
 
 People who eat a repeating set of foods and care about protein: lifters, meal-preppers, busy
 professionals on a cut. They have the most to gain (logging the same foods daily is the most tedious),
@@ -74,10 +74,11 @@ and the plan-from-your-foods model fits them best. Weak fit: people who mostly e
 - **During the day:** tap only when you deviate (swap, quick log). Eating as planned needs no tap.
 - **Evening:** one tap: "Ate the rest as planned?" That's the whole daily cost.
 - **Weekly:** weigh-ins drive adaptive targets.
-- **Next:** web-push reminders (free, VAPID, works on Android and on iOS 16.4+ when installed to the home screen),
-  morning and evening only, both opt-in.
+- **Reminders (built):** opt-in web push, morning (plan ready) and evening (only if meals are pending). Empty pushes, so
+  no content goes through Apple/Google; the device fetches the text from us. iOS needs Add to Home Screen (16.4+).
+- **Meal prep (built):** pin a meal and it repeats daily; portions re-fit and the rest of the day plans around it.
 
-## Business model (to be confirmed with founder)
+## Business model (decided: free until traction, ~1,000 WAU; then revisit)
 
 Free core loop (needed for the data moat). Candidate Pro tier ($5–8/mo): weekly plan + grocery list
 generated from your foods, meal-prep batching, multiple schedules, export to coaches. B2B2C option:

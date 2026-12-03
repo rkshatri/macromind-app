@@ -12,6 +12,9 @@ import type {
   Profile,
   ProfileInput,
   Progress,
+  PushSubscriptionJSON as PushSubJSON,
+  ReminderSettings,
+  ReminderState,
   Schedule,
 } from '../shared/types';
 
@@ -101,6 +104,7 @@ export const api = {
   },
   me: () => req<Me>('GET', '/me'),
 
+  consent: (version: string) => req<Me>('POST', '/consent', { version }),
   putProfile: (p: ProfileInput) => req<Profile>('PUT', '/profile', p),
   putSchedule: (s: Schedule) => req<Schedule>('PUT', '/schedule', s),
 
@@ -113,7 +117,9 @@ export const api = {
   setFoodStatus: (foodId: string, status: FoodStatus | null) => req<{ ok: true }>('PUT', `/my-foods/${enc(foodId)}`, { status }),
   keepFoods: (keep: string[]) => req<{ ok: true }>('PUT', '/my-foods', { keep }),
 
-  plan: (date: string, now: string) => req<DayPlan>('GET', `/plan?date=${enc(date)}&now=${enc(now)}`),
+  plan: (date: string, now: string, today?: string) =>
+    req<DayPlan>('GET', `/plan?date=${enc(date)}&now=${enc(now)}${today ? `&today=${enc(today)}` : ''}`),
+  confirmPlan: (date: string, now: string, today?: string) => req<DayPlan>('POST', '/plan/confirm', { date, now, today }),
   regenerate: (date: string, now: string) => req<DayPlan>('POST', '/plan/regenerate', { date, now }),
   eat: (mealId: string, body: { portions?: Record<string, number>; time?: string; now?: string } = {}) =>
     req<DayPlan>('POST', `/meals/${enc(mealId)}/eat`, body),
@@ -124,6 +130,15 @@ export const api = {
     req<DayPlan>('POST', `/meals/${enc(mealId)}/swap`, { items, now }),
   dislike: (mealId: string, foodId: string, never: boolean, now?: string) =>
     req<DayPlan>('POST', `/meals/${enc(mealId)}/dislike`, { foodId, never, now }),
+
+  pin: (mealId: string, now?: string) => req<DayPlan>('POST', `/meals/${enc(mealId)}/pin`, { now }),
+  unpin: (mealId: string, now?: string) => req<DayPlan>('POST', `/meals/${enc(mealId)}/unpin`, { now }),
+
+  pushKey: () => req<{ publicKey: string | null }>('GET', '/push/key'),
+  putSubscription: (subscription: PushSubJSON) => req<{ ok: true }>('PUT', '/push/subscription', { subscription }),
+  deleteSubscription: (endpoint: string) => req<{ ok: true }>('DELETE', '/push/subscription', { endpoint }),
+  reminders: () => req<ReminderState>('GET', '/reminders'),
+  putReminders: (r: ReminderSettings) => req<ReminderState>('PUT', '/reminders', r),
 
   parseLog: (text: string) => req<{ items: ParsedItem[] }>('POST', '/log/parse', { text }),
   log: (body: { date: string; time: string; items: { foodId: string; portion: number }[]; now?: string }) =>

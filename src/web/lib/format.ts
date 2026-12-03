@@ -1,5 +1,5 @@
 // Formatting, units and local date/time helpers. All dates are the user's local calendar dates.
-import type { DietTag, Food, FoodCategory, Macros } from '../../shared/types';
+import type { Allergen, DietTag, Food, FoodCategory, Macros } from '../../shared/types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -207,4 +207,37 @@ export function clamp(n: number, lo: number, hi: number): number {
 /** Round to the nearest step without float noise. */
 export function roundStep(n: number, step: number): number {
   return Math.round(Math.round(n / step) * step * 1000) / 1000;
+}
+
+export const ALLERGEN_LABEL: Record<Allergen, string> = {
+  peanut: 'Peanuts',
+  tree_nut: 'Tree nuts',
+  dairy: 'Milk / dairy',
+  egg: 'Eggs',
+  soy: 'Soy',
+  wheat: 'Wheat / gluten',
+  fish: 'Fish',
+  shellfish: 'Shellfish',
+  sesame: 'Sesame',
+};
+
+/** Lowercase short name for "Contains: peanut, sesame" badges. */
+export const ALLERGEN_SHORT: Record<Allergen, string> = {
+  peanut: 'peanut',
+  tree_nut: 'tree nuts',
+  dairy: 'dairy',
+  egg: 'egg',
+  soy: 'soy',
+  wheat: 'wheat',
+  fish: 'fish',
+  shellfish: 'shellfish',
+  sesame: 'sesame',
+};
+
+/** Allergy check for one food: which of the user's allergens it contains, or 'unknown'. */
+export function allergenConflict(food: Pick<Food, 'allergens'>, allergies: Allergen[] | undefined | null): Allergen[] | 'unknown' | null {
+  if (!allergies || allergies.length === 0) return null;
+  if (food.allergens == null) return 'unknown';
+  const hit = food.allergens.filter((a) => allergies.includes(a));
+  return hit.length ? hit : null;
 }

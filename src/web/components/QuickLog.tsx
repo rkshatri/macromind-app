@@ -1,9 +1,10 @@
 import { useId, useState } from 'react';
 import type { Food, ParsedItem } from '../../shared/types';
 import { api } from '../api';
+import { useHideNumbers } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { clamp, fmt0, nowHM } from '../lib/format';
-import { FoodSearch } from './FoodSearch';
+import { FoodBadges, FoodSearch } from './FoodSearch';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { Stepper } from './Stepper';
@@ -28,6 +29,7 @@ export function QuickLog({
   onLog: (items: { foodId: string; portion: number }[], time: string) => Promise<boolean>;
 }) {
   const toast = useToast();
+  const hide = useHideNumbers();
   const inputId = useId();
   const [text, setText] = useState('');
   const [parsing, setParsing] = useState(false);
@@ -118,7 +120,7 @@ export function QuickLog({
               <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} required />
             </label>
             <button type="button" className="btn btn-primary grow" disabled={!ready.length || saving} onClick={confirm}>
-              {saving ? 'Logging…' : `Log ${fmt0(total)} kcal · ${fmt0(protein)} g protein`}
+              {saving ? 'Logging…' : hide ? `Log ${ready.length === 1 ? 'it' : `${ready.length} foods`}` : `Log ${fmt0(total)} kcal · ${fmt0(protein)} g protein`}
             </button>
           </div>
         }
@@ -135,8 +137,10 @@ export function QuickLog({
                       <>
                         <strong>{d.food.name}</strong>
                         {d.confidence < 0.6 && <span className="badge badge-warn">Check this</span>}
+                        <FoodBadges food={d.food} />
                         <span className="muted small block">
-                          {d.portion !== 1 ? `${d.portion} × ` : ''}{d.food.serving} · {fmt0(d.food.kcal * d.portion)} kcal total
+                          {d.portion !== 1 ? `${d.portion} × ` : ''}{d.food.serving}
+                          {!hide && ` · ${fmt0(d.food.kcal * d.portion)} kcal total`}
                         </span>
                       </>
                     ) : (

@@ -11,7 +11,10 @@ Everything below is **$0** to launch. Signups are listed in the order you'll nee
    npm run db:migrate:remote
    npm run deploy                            # → https://macromind.<your-subdomain>.workers.dev
    npx wrangler secret put ADMIN_TOKEN       # any long random string; unlocks /api/admin/metrics
+   npx tsx scripts/vapid.ts                  # reminder keys: put VAPID_PUBLIC_KEY in wrangler.jsonc "vars", then:
+   npx wrangler secret put VAPID_PRIVATE_JWK # paste the JSON; also set VAPID_SUBJECT to mailto:you@yourdomain
    ```
+   Reminders (web push + a 15-minute cron trigger) are free: there's no push provider account to create.
    - Free tier: 100k requests/day, D1 5 GB and 5M reads/day. Workers Paid is **$5/month** if you outgrow it.
    - Enable AI food parsing by uncommenting the `ai` binding in `wrangler.jsonc`. Workers AI is free up to 10k "neurons"/day (roughly 1–2k parses), then pay-as-you-go. **This is the only usage-based cost that can grow with users.** Without it, the rule-based parser still works.
 
@@ -34,6 +37,8 @@ MacroMind is free to use. Possible premium features later: grocery lists, a week
 
 - [ ] Deploy and set `ADMIN_TOKEN`
 - [ ] Add a custom domain (optional)
-- [ ] Review `/privacy` copy
+- [ ] Fill the placeholders in `/terms` ([State]) and `/privacy` ([privacy@yourdomain])
+- [ ] Run a USPTO trademark search for "MacroMind" (free: tmsearch.uspto.gov) before buying a domain
+- [ ] Optional: one-hour lawyer review of Terms/Privacy (~$300–500), and a registered dietitian review of `safetyRules` in `src/core/nutrition.ts`
 - [ ] Turn on Cloudflare's free rate limiting rule for `/api/session` (dashboard → Security → WAF → Rate limiting) to stop bot signups
 - [ ] Check `/api/admin/metrics` daily. North-star metric: **plan acceptance rate** (meals eaten as planned).

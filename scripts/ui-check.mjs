@@ -31,7 +31,8 @@ for (const scheme of ['light', 'dark']) {
   const r = await page.evaluate(async () => {
     const j = (m, u, b) => fetch(u, { method: m, credentials: 'include', headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then((r) => r.json());
     await j('POST', '/api/session');
-    await j('PUT', '/api/profile', { sex: 'male', birthYear: 1995, heightCm: 178, weightKg: 80, activity: 'moderate', goal: 'lose', rate: 0.005, diet: [], units: 'imperial', mealsPerDay: 4 });
+    await j('POST', '/api/consent', { version: '2026-12-03' });
+    await j('PUT', '/api/profile', { sex: 'male', birthYear: 1995, heightCm: 178, weightKg: 80, activity: 'moderate', goal: 'lose', rate: 0.005, diet: [], units: 'imperial', mealsPerDay: 4, allergies: ['peanut'], health: { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false } });
     await j('PUT', '/api/schedule', { default: { wake: '07:00', sleep: '23:00', blocks: [{ start: '09:00', end: '17:00', kind: 'work' }, { start: '18:00', end: '19:00', kind: 'workout', intensity: 'hard' }] }, weekdays: {} });
     const s = await j('GET', '/api/foods/starter');
     await j('PUT', '/api/my-foods', { keep: s.foods.slice(0, 30).map((f) => f.id) });

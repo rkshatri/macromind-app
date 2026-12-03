@@ -24,7 +24,7 @@ export function defaultDay(): DayDraft {
     wake: '07:00',
     sleep: '23:00',
     work: { on: true, start: '09:00', end: '17:00' },
-    workout: { on: false, time: '18:00', duration: 60, intensity: 'moderate' },
+    workout: { on: true, time: '18:00', duration: 60, intensity: 'moderate' },
     extra: [],
   };
 }

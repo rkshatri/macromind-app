@@ -7,12 +7,13 @@ import { LogCard, MealCard, type MealActions } from '../components/MealCard';
 import { MacroLine, MacroSummary } from '../components/MacroSummary';
 import { Menu } from '../components/Menu';
 import { PageHeader } from '../components/PageHeader';
+import { PushAsk, noteEngagement } from '../components/PushAsk';
 import { QuickLog } from '../components/QuickLog';
 import { Sheet } from '../components/Sheet';
 import { CardSkeleton, Skel } from '../components/Skeleton';
 import { Stepper } from '../components/Stepper';
-import { useNow } from '../hooks/misc';
-import { useMe } from '../hooks/useMe';
+import { prefersReducedMotion, useNow } from '../hooks/misc';
+import { useHideNumbers, useMe } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
 import {
@@ -81,6 +82,9 @@ export default function Today() {
   const [loadError, setLoadError] = useState<unknown>(null);
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [dismissed, setDismissed] = useState<string | null>(null);
+  const [caughtUp, setCaughtUp] = useState(false);
+  const [engaged, setEngaged] = useState(0);
+  const hide = useHideNumbers();
   const [adjust, setAdjust] = useState<{ meal: PlannedMeal; portions: Record<string, number> } | null>(null);
   const [swap, setSwap] = useState<{ meal: PlannedMeal; options: MealOption[] | null; failed?: boolean } | null>(null);
   const dateRef = useRef(date);
@@ -93,7 +97,7 @@ export default function Today() {
   const load = useCallback(async (d: string) => {
     setLoadError(null);
     try {
-      const p = await api.plan(d, nowHM());
+      const p = await api.plan(d, nowHM(), localDate());
       if (dateRef.current === d) setPlan(p);
     } catch (e) {
       if (dateRef.current === d) setLoadError(e);
@@ -143,7 +147,11 @@ export default function Today() {
   const actions: MealActions = {
     eat: async (m) => {
       const ok = await act(m.id, () => api.eat(m.id, { time: eatTime(m), now: isToday ? nowStr : undefined }), (p) => withStatus(p, m.id, 'eaten'));
-      if (ok) toast.success(`${m.label} logged`, { label: 'Undo', onClick: () => actions.undo(m) });
+      if (ok) {
+        noteEngagement('eat');
+        setEngaged((n) => n + 1);
+        toast.success(`${m.label} logged`, { label: 'Undo', onClick: () => actions.undo(m) });
+      }
     },
     adjust: (m) => setAdjust({ meal: m, portions: Object.fromEntries(m.items.map((i) => [i.foodId, i.portion])) }),
     swap: (m) => {
@@ -161,6 +169,19 @@ export default function Today() {
       if (ok) toast.show(`Skipped ${m.label.toLowerCase()}. The rest of today is rebalanced.`, { action: { label: 'Undo', onClick: () => actions.undo(m) } });
     },
     undo: (m) => void act(m.id, () => api.undo(m.id, isToday ? nowStr : undefined), (p) => withStatus(p, m.id, 'planned')),
+    pin: async (m: PlannedMeal, on: boolean) => {
+      const ok = await act(
+        m.id,
+        () => (on ? api.pin(m.id, nowHM()) : api.unpin(m.id, nowHM())),
+        (p) => ({ ...p, meals: p.meals.map((x) => (x.id === m.id ? { ...x, pinned: on } : x)) }),
+      );
+      if (ok)
+        toast.show(
+          on
+            ? `${m.label} will repeat every day. Portions still adapt to your targets.`
+            : `${m.label} will vary again from tomorrow.`,
+        );
+    },
     dislike: async (m: PlannedMeal, it: MealItem, never: boolean) => {
       const ok = await act(m.id, () => api.dislike(m.id, it.foodId, never, nowHM()));
       if (ok) toast.show(never ? `${it.name} won’t be suggested again. Manage this in Foods.` : `Swapped out ${it.name} for today.`);
@@ -172,7 +193,11 @@ export default function Today() {
     const { meal, portions } = adjust;
     setAdjust(null);
     const ok = await act(meal.id, () => api.eat(meal.id, { portions, time: eatTime(meal), now: isToday ? nowStr : undefined }), (p) => withStatus(p, meal.id, 'eaten'));
-    if (ok) toast.success(`${meal.label} logged`, { label: 'Undo', onClick: () => actions.undo(meal) });
+    if (ok) {
+      noteEngagement('eat');
+      setEngaged((n) => n + 1);
+      toast.success(`${meal.label} logged`, { label: 'Undo', onClick: () => actions.undo(meal) });
+    }
   }
 
   async function pickOption(opt: MealOption) {
@@ -185,6 +210,31 @@ export default function Today() {
       (p) => withItems(p, m.id, opt),
     );
     if (ok) toast.show(`${m.label} swapped`);
+  }
+
+  /** Planned meals whose time has passed without a tap (what POST /plan/confirm will mark eaten). */
+  const isPending = (m: PlannedMeal) => m.status === 'planned' && (date < today || (isToday && hmToMinutes(m.time) <= hmToMinutes(nowStr)));
+
+  async function confirmAll() {
+    const ok = await act(
+      'confirm',
+      () => api.confirmPlan(date, nowHM(), localDate()),
+      (p) => p.meals.filter(isPending).reduce((acc, m) => withStatus(acc, m.id, 'eaten'), { ...p, pendingConfirm: 0 }),
+    );
+    if (ok) {
+      noteEngagement('confirm');
+      setEngaged((n) => n + 1);
+      setCaughtUp(true);
+      window.setTimeout(() => setCaughtUp(false), 5000);
+    }
+  }
+
+  function reviewPending() {
+    const m = plan?.meals.find(isPending);
+    if (!m) return;
+    const el = document.getElementById(`meal-${m.id}`);
+    el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    el?.querySelector<HTMLElement>('.btn-eat')?.focus({ preventScroll: true });
   }
 
   async function regenerate() {
@@ -299,7 +349,47 @@ export default function Today() {
         </div>
       )}
 
-      <MacroSummary targets={plan.targets} eaten={plan.eaten} projected={plan.projected} />
+      {plan.pendingConfirm > 0 && date <= today && (
+        <section className="confirm-banner" aria-labelledby="pending-title">
+          <p id="pending-title" className="confirm-text">
+            <strong>
+              {plan.pendingConfirm} earlier {plan.pendingConfirm === 1 ? 'meal' : 'meals'} not checked off.
+            </strong>{' '}
+            Ate {plan.pendingConfirm === 1 ? 'it' : 'them'} as planned?
+          </p>
+          <div className="confirm-actions">
+            <button type="button" className="btn btn-primary" onClick={confirmAll} disabled={busy.has('confirm')}>
+              <Icon name="check" size={18} /> {busy.has('confirm') ? 'Saving…' : 'Yes, all eaten'}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={reviewPending}>
+              Review
+            </button>
+          </div>
+        </section>
+      )}
+      {isToday && hmToMinutes(nowStr) < 12 * 60 && (
+        <button type="button" className="link-btn finish-yesterday" onClick={() => goto(addDays(today, -1))}>
+          Finish yesterday →
+        </button>
+      )}
+      {caughtUp && plan.pendingConfirm === 0 && (
+        <p className="caught-up" role="status">
+          <span className="done-badge is-eaten" aria-hidden="true">
+            <Icon name="check" size={16} />
+          </span>
+          All caught up. Nice work.
+        </p>
+      )}
+
+      <PushAsk tick={engaged} />
+
+      <MacroSummary
+        targets={plan.targets}
+        eaten={plan.eaten}
+        projected={plan.projected}
+        mealsDone={plan.meals.filter((m) => m.status === 'eaten').length}
+        mealsTotal={plan.meals.filter((m) => m.status !== 'skipped').length}
+      />
 
       {timeline.length === 0 ? (
         <div className="card stack empty-state">
@@ -321,7 +411,7 @@ export default function Today() {
         <ol className={`timeline ${busy.has('regen') ? 'is-busy' : ''}`} aria-label="Meals">
           {timeline.map((e) =>
             e.kind === 'meal' ? (
-              <li key={e.meal.id} className={`tl-item tl-${e.meal.status} ${e.meal.id === nextId ? 'is-next' : ''}`}>
+              <li key={e.meal.id} id={`meal-${e.meal.id}`} className={`tl-item tl-${e.meal.status} ${e.meal.id === nextId ? 'is-next' : ''}`}>
                 <span className="tl-time">{formatTime(e.time)}</span>
                 <span className="tl-dot" aria-hidden="true" />
                 <MealCard meal={e.meal} past={isPast(e.meal)} busy={busy.has(e.meal.id)} actions={actions} />
@@ -339,7 +429,10 @@ export default function Today() {
 
       {timeline.length > 0 && plannedLeft === 0 && (
         <p className="day-done muted small">
-          <Icon name="check" size={16} /> That’s the day. Eaten {fmt0(plan.eaten.kcal)} of {fmt0(plan.targets.kcal)} kcal, {fmt0(plan.eaten.protein)} g protein.
+          <Icon name="check" size={16} />{' '}
+          {hide
+            ? 'That’s the day. Nicely done.'
+            : `That’s the day. Eaten ${fmt0(plan.eaten.kcal)} of ${fmt0(plan.targets.kcal)} kcal, ${fmt0(plan.eaten.protein)} g protein.`}
         </p>
       )}
 
@@ -354,8 +447,9 @@ export default function Today() {
         footer={
           adjust && (
             <button type="button" className="btn btn-primary grow" onClick={confirmAdjust}>
-              <Icon name="check" size={18} /> Log{' '}
-              {fmt0(adjust.meal.items.reduce((s, i) => s + (i.portion ? (i.kcal / i.portion) * (adjust.portions[i.foodId] ?? i.portion) : 0), 0))} kcal
+              <Icon name="check" size={18} /> Log
+              {!hide &&
+                ` ${fmt0(adjust.meal.items.reduce((s, i) => s + (i.portion ? (i.kcal / i.portion) * (adjust.portions[i.foodId] ?? i.portion) : 0), 0))} kcal`}
             </button>
           )
         }
@@ -370,7 +464,7 @@ export default function Today() {
                   <div>
                     <strong>{i.name}</strong>
                     <span className="muted small block">
-                      {p === 0 ? 'Didn’t eat' : `${portionServing(p, i.serving)} · ${fmt0(perServing * p)} kcal`}
+                      {p === 0 ? 'Didn’t eat' : hide ? portionServing(p, i.serving) : `${portionServing(p, i.serving)} · ${fmt0(perServing * p)} kcal`}
                     </span>
                   </div>
                   <Stepper

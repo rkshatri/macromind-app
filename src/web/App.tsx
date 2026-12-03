@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { FeedbackProvider, useFeedback } from './components/FeedbackSheet';
 import { Icon, type IconName } from './components/Icon';
@@ -9,6 +9,11 @@ import { MeProvider, useMe } from './hooks/useMe';
 import { ToastProvider } from './hooks/useToast';
 import { Landing } from './pages/Landing';
 import { Privacy } from './pages/Privacy';
+import { Terms } from './pages/Terms';
+import { CONSENT_VERSION } from '../shared/types';
+import { api } from './api';
+import { Sheet } from './components/Sheet';
+import { useToast } from './hooks/useToast';
 
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const Today = lazy(() => import('./pages/Today'));
@@ -58,6 +63,7 @@ function RequireOnboarded() {
       <Suspense fallback={<PageSkeleton />}>
         <Outlet />
       </Suspense>
+      {me.consent?.version !== CONSENT_VERSION && <ReconsentSheet />}
     </ShellFrame>
   );
 }
@@ -147,6 +153,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
               <Route element={<RequireSession />}>
                 <Route path="/start" element={<Onboarding />} />
               </Route>
@@ -162,5 +169,51 @@ export function App() {
         </MeProvider>
       </ToastProvider>
     </BrowserRouter>
+  );
+}
+
+/** Shown to existing users when the Terms/Privacy version changes (or consent is missing). */
+function ReconsentSheet() {
+  const { setMe } = useMe();
+  const toast = useToast();
+  const [agree, setAgree] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function accept() {
+    setBusy(true);
+    try {
+      setMe(await api.consent(CONSENT_VERSION));
+    } catch (e) {
+      toast.error(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Sheet
+      open
+      onClose={() => {}}
+      title="We’ve updated our terms"
+      footer={
+        <button type="button" className="btn btn-primary grow" disabled={!agree || busy} onClick={accept}>
+          {busy ? 'Saving…' : 'Continue'}
+        </button>
+      }
+    >
+      <p className="muted small">Please review and agree to keep using MacroMind.</p>
+      <label className="check-row">
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        <span>
+          I’m 18 or older, I agree to the{' '}
+          <NavLink to="/terms" target="_blank">
+            Terms
+          </NavLink>{' '}
+          and{' '}
+          <NavLink to="/privacy" target="_blank">
+            Privacy Policy
+          </NavLink>
+          , and I consent to MacroMind processing my health data (weight, food intake and health answers) to personalize my plans.
+        </span>
+      </label>
+    </Sheet>
   );
 }

@@ -1,4 +1,5 @@
 import type { Macros, Targets } from '../../shared/types';
+import { useHideNumbers } from '../hooks/useMe';
 import { fmt0 } from '../lib/format';
 
 const MACROS = [
@@ -33,7 +34,41 @@ function Ring({ eaten, projected, target }: { eaten: number; projected: number; 
   );
 }
 
-export function MacroSummary({ targets, eaten, projected }: { targets: Targets; eaten: Macros; projected: Macros }) {
+/** Number-free summary for eating-disorder-safe mode: how the day is going, never how much. */
+function QualitativeSummary({ targets, eaten, projected, mealsDone, mealsTotal }: SummaryProps) {
+  const ratio = targets.kcal > 0 ? projected.kcal / targets.kcal : 1;
+  const onTrack = ratio >= 0.85 && ratio <= 1.15;
+  const progress = targets.kcal > 0 ? Math.max(0, Math.min(1, eaten.kcal / targets.kcal)) : 0;
+  return (
+    <section className="card summary-q" aria-label="How today is going">
+      <div className="row between">
+        <strong>{onTrack ? 'On track' : 'Your plan will adjust as you go'}</strong>
+        {mealsTotal != null && mealsTotal > 0 && (
+          <span className="muted small">
+            {mealsDone ?? 0} of {mealsTotal} meals
+          </span>
+        )}
+      </div>
+      <div className="q-track" role="img" aria-label={onTrack ? 'Today is on track' : 'Today’s plan will adjust'}>
+        <span className="q-fill" style={{ width: `${progress * 100}%` }} />
+      </div>
+      <p className="muted small">Eat regular meals and listen to your hunger. MacroMind takes care of the rest.</p>
+    </section>
+  );
+}
+
+interface SummaryProps {
+  targets: Targets;
+  eaten: Macros;
+  projected: Macros;
+  mealsDone?: number;
+  mealsTotal?: number;
+}
+
+export function MacroSummary(props: SummaryProps) {
+  const hide = useHideNumbers();
+  if (hide) return <QualitativeSummary {...props} />;
+  const { targets, eaten, projected } = props;
   return (
     <section className="card summary" aria-label="Today's totals">
       <div className="summary-ring">
@@ -83,6 +118,8 @@ export function MacroSummary({ targets, eaten, projected }: { targets: Targets; 
 
 /** Inline "520 kcal · P 42 · C 55 · F 14" with colored macro dots (text stays in text color). */
 export function MacroLine({ m, compact }: { m: Macros; compact?: boolean }) {
+  const hide = useHideNumbers();
+  if (hide) return null;
   return (
     <span className={`macro-line ${compact ? 'is-compact' : ''}`}>
       <span className="ml-kcal">{fmt0(m.kcal)} kcal</span>

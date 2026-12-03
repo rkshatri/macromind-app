@@ -10,6 +10,12 @@ const { chromium } = require('playwright');
   await p.goto('' + (process.argv[2] || 'http://127.0.0.1:8787') + '/');
   await step('landing CTA', () => p.getByRole('link', { name: /plan my day/i }).first().click());
   await p.waitForTimeout(500);
+  await step('consent step', async () => {
+    const boxes = p.getByRole('checkbox');
+    for (let i = 0; i < await boxes.count(); i++) await boxes.nth(i).check();
+    await p.getByRole('button', { name: /continue|next/i }).click();
+    await p.waitForTimeout(600);
+  });
   // Wizard: click through with defaults, picking things as needed
   await step('goal step', async () => {
     await p.getByRole('button', { name: /lose/i }).first().click().catch(()=>p.getByRole('radio', { name: /lose/i }).first().click());
@@ -46,6 +52,16 @@ const { chromium } = require('playwright');
     await p.getByRole('button', { name: /^(log|confirm|add)/i }).last().click(); await p.waitForTimeout(1000);
   });
   await p.screenshot({ path: 'test-results/ui/taps-after.png', fullPage: true });
+  await step('pin a meal (meal prep)', async () => {
+    const menus = p.getByRole('button', { name: /more|options|menu/i });
+    for (let i = 0; i < await menus.count(); i++) {
+      await menus.nth(i).click();
+      const item = p.getByRole('menuitem', { name: /repeat this every day/i });
+      if (await item.count()) { await item.first().click(); break; }
+      await p.keyboard.press('Escape');
+    }
+    await p.getByText(/meal prep/i).first().waitFor({ timeout: 3000 });
+  });
   await step('feedback sheet', async () => {
     await p.getByRole('button', { name: /feedback/i }).first().click(); await p.waitForTimeout(400);
     await p.getByRole('dialog').locator('textarea').fill('UI test feedback');

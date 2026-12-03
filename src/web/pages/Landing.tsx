@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { LegalFooter } from '../components/LegalFooter';
 import { Logo } from '../components/Logo';
 import { MacroLine, MacroSummary } from '../components/MacroSummary';
 import { RestoreForm } from '../components/RestoreForm';
@@ -15,7 +16,7 @@ const PREVIEW = {
 
 const STEPS = [
   { n: 1, title: 'Tell us your day', body: 'When you wake, work, train and sleep. Meals land where they fit.' },
-  { n: 2, title: 'Pick foods you keep', body: 'Tap the staples already in your kitchen. No recipes, no shopping list.' },
+  { n: 2, title: 'Pick foods you keep', body: 'Tap the staples you already buy and prep. No recipes, no shopping list.' },
   { n: 3, title: 'Get a plan that learns', body: 'Tap Ate, Swap or Skip. It learns your tastes, timing, portions and real burn.' },
 ];
 
@@ -36,11 +37,11 @@ export function Landing() {
       <main id="main">
         <section className="hero">
           <div className="hero-copy">
-            <p className="eyebrow">Meal planning for people who hate logging</p>
-            <h1 className="hero-title">Your meals, planned in 10 seconds a day.</h1>
+            <p className="eyebrow">For lifters and meal-preppers</p>
+            <h1 className="hero-title">Hit your protein. Skip the logging.</h1>
             <p className="hero-sub">
-              MacroMind builds each day of meals from the foods you actually keep, hits your calories and protein, and fits around your work, workouts and
-              sleep. One tap to log. It learns from every tap.
+              MacroMind plans your day from the foods you already meal-prep and keep, timed around your training, and learns what you actually eat. One
+              tap at night and your day’s logged.
             </p>
             <div className="hero-cta">
               <Link to="/start" className="btn btn-primary btn-lg">
@@ -74,6 +75,9 @@ export function Landing() {
                 <div className="meal-head">
                   <h3 className="meal-title">
                     <span className="muted small">12:30 · </span>Lunch
+                    <span className="badge badge-pin">
+                      <Icon name="pin" size={12} /> Meal prep
+                    </span>
                   </h3>
                   <MacroLine m={{ kcal: 640, protein: 52, carbs: 62, fat: 18 }} compact />
                 </div>
@@ -125,32 +129,39 @@ export function Landing() {
           </ol>
         </section>
 
-        <section className="features">
+        <section className="features features-4">
           <div className="feature">
             <Icon name="clock" />
             <div>
-              <h3 className="h3">Around your schedule</h3>
-              <p className="muted">Pre- and post-workout meals, nothing during meetings, nothing right before bed.</p>
+              <h3 className="h3">Timed around training</h3>
+              <p className="muted">Pre-workout carbs when you need them, a protein-heavy meal after, nothing heavy right before you lift.</p>
             </div>
           </div>
           <div className="feature">
-            <Icon name="sparkle" />
+            <Icon name="pin" />
             <div>
-              <h3 className="h3">Learns your real burn</h3>
-              <p className="muted">Weigh in now and then. Your targets adjust to what your body actually does, not a formula.</p>
+              <h3 className="h3">Meal-prep repeats</h3>
+              <p className="muted">Pin the meal you batch-cooked and it repeats every day. Portions still adapt to hit your numbers.</p>
             </div>
           </div>
           <div className="feature">
             <Icon name="check" />
             <div>
-              <h3 className="h3">Logging in one tap</h3>
-              <p className="muted">Ate it. Or type “2 eggs and toast”. That’s it.</p>
+              <h3 className="h3">Protein first</h3>
+              <p className="muted">Every plan is built to land your protein target from foods you keep, then fills in carbs and fat.</p>
+            </div>
+          </div>
+          <div className="feature">
+            <Icon name="sparkle" />
+            <div>
+              <h3 className="h3">Targets that adapt</h3>
+              <p className="muted">Weigh in now and then. MacroMind learns your real burn from your logs and adjusts, instead of trusting a formula forever.</p>
             </div>
           </div>
         </section>
 
         <section className="cta-band">
-          <h2 className="h2">Plan tomorrow in less time than it takes to read this.</h2>
+          <h2 className="h2">Your protein, planned. Your day, logged in one tap.</h2>
           <Link to="/start" className="btn btn-primary btn-lg">
             Plan my day, free
           </Link>
@@ -159,12 +170,7 @@ export function Landing() {
           </button>
         </section>
       </main>
-      <footer className="landing-foot">
-        <span className="muted small">© {new Date().getFullYear()} MacroMind</span>
-        <nav className="row gap">
-          <Link to="/privacy">Privacy</Link>
-        </nav>
-      </footer>
+      <LegalFooter />
       <Sheet open={restoreOpen} onClose={() => setRestoreOpen(false)} title="Restore your account">
         <RestoreForm onDone={() => setRestoreOpen(false)} />
       </Sheet>

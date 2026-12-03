@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import type { Me, Profile, Targets } from '../../shared/types';
 import { api } from '../api';
 import { FeedbackForm } from '../components/FeedbackSheet';
 import { Icon } from '../components/Icon';
+import { LegalFooter } from '../components/LegalFooter';
 import { PageHeader } from '../components/PageHeader';
 import { draftFromProfile, defaultProfileDraft, ProfileFields, toProfileInput, validateProfile, type ProfileDraft } from '../components/ProfileForm';
+import { RemindersSection } from '../components/RemindersSection';
 import { RestoreForm } from '../components/RestoreForm';
 import { draftFromSchedule, ScheduleFields, toSchedule, validateSchedule, type ScheduleDraft } from '../components/ScheduleForm';
 import { ConfirmDialog, Sheet } from '../components/Sheet';
-import { ManualTargetsForm, TargetsExplainer, TargetTiles } from '../components/TargetsEditor';
+import { ManualTargetsForm, SafetyCallout, TargetsOrHidden } from '../components/TargetsEditor';
+import { Toggle } from '../components/Segmented';
 import { useMe } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
@@ -23,8 +26,10 @@ export default function Settings() {
     <div className="page">
       <PageHeader title="Settings" />
       {me.profile && <TargetsSection profile={me.profile} me={me} />}
+      {me.profile && <NumbersSection profile={me.profile} me={me} />}
       <ProfileSection me={me} />
       <ScheduleSection me={me} />
+      <RemindersSection />
       <AccountSection me={me} />
       <section className="card stack" aria-labelledby="fb-title">
         <h2 id="fb-title" className="h3">
@@ -32,9 +37,7 @@ export default function Settings() {
         </h2>
         <FeedbackForm compact />
       </section>
-      <p className="muted small center">
-        <Link to="/privacy">Privacy</Link> · MacroMind
-      </p>
+      <LegalFooter compact />
     </div>
   );
 }
@@ -67,9 +70,9 @@ function TargetsSection({ profile, me }: { profile: Profile; me: Me }) {
         </h2>
         <span className={`stat-tag ${profile.targetsMode === 'auto' ? 'is-learned' : ''}`}>{profile.targetsMode === 'auto' ? 'Automatic' : 'Manual'}</span>
       </div>
-      <TargetTiles t={profile.targets} />
-      <TargetsExplainer profile={profile} />
-      {editing ? (
+      <SafetyCallout profile={profile} />
+      <TargetsOrHidden profile={profile} />
+      {profile.safety?.hideNumbers ? null : editing ? (
         <ManualTargetsForm initial={profile.targets} busy={busy} onSave={save} onCancel={() => setEditing(false)} />
       ) : (
         <div className="row gap-sm wrap">
@@ -102,7 +105,8 @@ function ProfileSection({ me }: { me: Me }) {
     setBusy(true);
     try {
       const keepManual = me.profile?.targetsMode === 'manual' ? me.profile.targets : null;
-      const p = await api.putProfile(toProfileInput(draft, keepManual));
+      // hideNumbers is edited in its own toggle; always send the latest saved value.
+      const p = await api.putProfile({ ...toProfileInput(draft, keepManual), hideNumbers: me.profile?.hideNumbers ?? null });
       setMe({ ...me, profile: p });
       toast.success('Profile saved');
     } catch (e2) {
@@ -364,6 +368,41 @@ function AccountSection({ me }: { me: Me }) {
         busy={busy === 'delete'}
         onConfirm={del}
         onClose={() => setConfirm(null)}
+      />
+    </section>
+  );
+}
+
+function NumbersSection({ profile, me }: { profile: Profile; me: Me }) {
+  const { setMe } = useMe();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const on = !!profile.safety?.hideNumbers;
+
+  async function set(v: boolean) {
+    setBusy(true);
+    try {
+      const manual = profile.targetsMode === 'manual' ? profile.targets : null;
+      const p = await api.putProfile({ ...toProfileInput(draftFromProfile(profile), manual), hideNumbers: v });
+      setMe({ ...me, profile: p });
+      toast.show(p.safety?.hideNumbers ? 'Numbers hidden. You’ll see foods and portions only.' : 'Numbers are visible again.');
+    } catch (e) {
+      toast.error(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card stack-sm" aria-labelledby="numbers-title" aria-busy={busy}>
+      <h2 id="numbers-title" className="h3">
+        Display
+      </h2>
+      <Toggle
+        label="Hide calorie and macro numbers"
+        checked={on}
+        onChange={(v) => !busy && set(v)}
+        hint="Show foods and portions only. MacroMind still balances your meals in the background."
       />
     </section>
   );

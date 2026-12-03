@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Profile, Targets } from '../../shared/types';
 import { fmt0 } from '../lib/format';
+import { Icon } from './Icon';
 
 export function TargetTiles({ t }: { t: Targets }) {
   return (
@@ -48,7 +49,7 @@ export function TargetTiles({ t }: { t: Targets }) {
 
 export function TargetsExplainer({ profile }: { profile: Profile }) {
   const goalText =
-    profile.goal === 'lose' ? 'minus a steady deficit for your chosen pace' : profile.goal === 'gain' ? 'plus a small surplus for lean gain' : 'to hold your weight steady';
+    (profile.effectiveGoal ?? profile.goal) === 'lose' ? 'minus a steady deficit for your chosen pace' : (profile.effectiveGoal ?? profile.goal) === 'gain' ? 'plus a small surplus for lean gain' : 'to hold your weight steady';
   return (
     <p className="muted small">
       {profile.targetsMode === 'manual' ? (
@@ -135,5 +136,50 @@ export function ManualTargetsForm({
         </button>
       </div>
     </form>
+  );
+}
+
+const GOAL_NAME: Record<Profile['goal'], string> = { lose: 'losing weight', maintain: 'maintaining', gain: 'gaining weight' };
+
+/** Calm explanation of any safety adjustment the server made to the user's plan. */
+export function SafetyCallout({ profile }: { profile: Profile }) {
+  const s = profile.safety;
+  if (!s) return null;
+  const overridden = profile.effectiveGoal !== profile.goal;
+  const ed = !!profile.health?.eatingDisorder;
+  if (!s.notes.length && !s.seeClinician && !overridden && !ed) return null;
+  return (
+    <aside className="callout" aria-label="About your plan">
+      <Icon name="info" />
+      <div className="stack-sm">
+        {overridden && (
+          <p>
+            You asked for {GOAL_NAME[profile.goal]}. Based on your health answers, we’ve set your plan to <strong>maintain</strong> for now, so you get
+            steady, regular meals without a deficit or surplus.
+          </p>
+        )}
+        {s.notes.map((n, i) => (
+          <p key={i}>{n}</p>
+        ))}
+        {s.seeClinician && <p>MacroMind isn’t medical advice. Please check these targets with your doctor or a registered dietitian.</p>}
+        {ed && <p>If food or body image feels hard right now, you deserve support. A doctor or an eating-disorder helpline can help.</p>}
+      </div>
+    </aside>
+  );
+}
+
+/** Targets tiles, or a gentle note when numbers are hidden. */
+export function TargetsOrHidden({ profile }: { profile: Profile }) {
+  if (profile.safety?.hideNumbers)
+    return (
+      <p className="subcard muted small">
+        Numbers are hidden. MacroMind still balances your meals in the background; you’ll just see foods and portions. You can change this in Settings.
+      </p>
+    );
+  return (
+    <>
+      <TargetTiles t={profile.targets} />
+      <TargetsExplainer profile={profile} />
+    </>
   );
 }

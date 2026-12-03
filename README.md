@@ -29,6 +29,7 @@ For frontend hot reload, run `npm run dev:web` in a second terminal and open htt
 ```bash
 npm test                       # unit tests: nutrition, schedule, planner, learner (simulated user), parser
 npx tsx scripts/smoke.ts       # end-to-end API walkthrough against a running dev server
+npx tsx scripts/push-test.ts   # web push e2e with a fake push service (needs .dev.vars from scripts/vapid.ts + PUSH_ALLOW_LOCAL=1, wrangler dev --test-scheduled)
 npm run validate:foods         # food catalog sanity checks
 npx tsx scripts/debug-plan.ts vegan   # print a plan + candidate options for a synthetic user
 node scripts/ui-check.mjs             # screenshots of every screen (light/dark) + console errors
