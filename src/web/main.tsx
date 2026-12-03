@@ -2,7 +2,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { setPendingOpen } from './api';
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/nunito';
+import '@fontsource/caveat/600.css';
+import '@fontsource/caveat/700.css';
 import './styles.css';
+import './kitchen.css';
 
 // Opened from a reminder notification: record it once (after the session starts) and clean the URL.
 {

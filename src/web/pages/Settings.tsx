@@ -24,7 +24,7 @@ export default function Settings() {
   if (!me) return null;
   return (
     <div className="page">
-      <PageHeader title="Settings" />
+      <PageHeader title="Settings" sub={<span className="hand-sub">the kitchen drawer: targets, schedule, account</span>} />
       {me.profile && <TargetsSection profile={me.profile} me={me} />}
       {me.profile && <NumbersSection profile={me.profile} me={me} />}
       <ProfileSection me={me} />

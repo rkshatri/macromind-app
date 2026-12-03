@@ -39,8 +39,10 @@ export default function ProgressPage() {
   const lastWeight = [...(data?.days ?? [])].reverse().find((d) => d.weightKg != null)?.weightKg ?? me?.profile?.weightKg ?? null;
 
   return (
-    <div className="page">
-      <PageHeader title="Progress" sub="Last 30 days" />
+    <div className="page page-fridge">
+      <PageHeader title="Progress" sub={<span className="hand-sub">stuck to the fridge · last 30 days</span>} />
+      <div className="fridge-door">
+      <span className="fridge-handle" aria-hidden="true" />
 
       <WeightEntry
         units={units}
@@ -118,6 +120,7 @@ export default function ProgressPage() {
           </section>
         </>
       )}
+      </div>
     </div>
   );
 }

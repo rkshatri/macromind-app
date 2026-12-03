@@ -39,6 +39,9 @@ export function MealCard({
     const eaten = meal.status === 'eaten';
     return (
       <article className={`card meal is-${meal.status}`} aria-label={`${meal.label}, ${eaten ? 'eaten' : 'skipped'}`}>
+        <span className={`stamp ${eaten ? 'stamp-eaten' : 'stamp-skipped'}`} aria-hidden="true">
+          {eaten ? 'Eaten' : 'Skipped'}
+        </span>
         <div className="meal-done">
           <span className={`done-badge ${eaten ? 'is-eaten' : 'is-skipped'}`} aria-hidden="true">
             <Icon name={eaten ? 'check' : 'skip'} size={16} />
@@ -60,7 +63,8 @@ export function MealCard({
   }
 
   return (
-    <article className={`card meal ${past ? 'is-past' : ''}`} aria-label={`${meal.label} at ${formatTime(meal.time)}`} aria-busy={busy}>
+    <article className={`card meal meal-${slotKind(meal.label)} ${past ? 'is-past' : ''}`} aria-label={`${meal.label} at ${formatTime(meal.time)}`} aria-busy={busy}>
+      <span className="tape" aria-hidden="true" />
       <header className="meal-head">
         <div className="meal-head-row">
           <h3 className="meal-title">
@@ -144,6 +148,15 @@ export function LogCard({ entry, onRemove, busy }: { entry: LogEntry; onRemove: 
       </div>
     </article>
   );
+}
+
+/** Tape color per kind of meal (breakfast butter, lunch sage, dinner terracotta, snacks enamel). */
+function slotKind(label: string): string {
+  const l = label.toLowerCase();
+  if (l.includes('breakfast')) return 'breakfast';
+  if (l.includes('lunch')) return 'lunch';
+  if (l.includes('dinner')) return 'dinner';
+  return 'snack';
 }
 
 /** Marks an eyeballed amount. */

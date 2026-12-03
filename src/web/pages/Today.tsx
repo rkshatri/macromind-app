@@ -62,6 +62,17 @@ function withItems(plan: DayPlan, id: string, opt: MealOption): DayPlan {
   return { ...plan, meals, projected };
 }
 
+/** A small hello, like a note on the counter. */
+function greeting(d: Date) {
+  const h = d.getHours();
+  if (h < 5) return 'Late-night kitchen.';
+  if (h < 11) return 'Morning! Here’s what’s cooking.';
+  if (h < 14) return 'Lunch is on the stove.';
+  if (h < 17) return 'Afternoon. Kettle’s on.';
+  if (h < 21) return 'Dinner’s nearly ready.';
+  return 'Kitchen’s closing up.';
+}
+
 function noticeKey(plan: DayPlan) {
   return `mm_notice_${plan.date}_${plan.notice ?? ''}`.slice(0, 200);
 }
@@ -285,6 +296,7 @@ export default function Today() {
           <Icon name="chevronLeft" />
         </button>
         <div className="day-nav-title">
+          {isToday && <p className="hand-greet">{greeting(now)}</p>}
           <h1 className="page-title">{relativeDayLabel(date, today)}</h1>
           {relativeDayLabel(date, today) !== longDate(date) && <p className="page-sub">{longDate(date)}</p>}
         </div>
