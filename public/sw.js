@@ -32,7 +32,9 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || '/today', self.location.origin).href;
+  const target = new URL((event.notification.data && event.notification.data.url) || '/today', self.location.origin);
+  target.searchParams.set('src', 'push'); // lets the app count reminder opens
+  const url = target.href;
   event.waitUntil(
     (async () => {
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

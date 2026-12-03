@@ -16,7 +16,16 @@ import type {
   ReminderSettings,
   ReminderState,
   Schedule,
+  AdminMetrics,
+  RecipeInput,
 } from '../shared/types';
+
+export interface LogItem {
+  foodId: string;
+  portion: number;
+  /** User eyeballed the amount. */
+  estimated?: boolean;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -92,6 +101,36 @@ export function friendlyError(e: unknown, fallback = 'Something went wrong. Plea
 // concurrent cookie-less calls would create two anonymous users).
 let sessionPromise: Promise<Me> | null = null;
 
+async function adminFetch(token: string, path: string): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch('/api' + path, { headers: { Authorization: `Bearer ${token}` }, credentials: 'omit', cache: 'no-store' });
+  } catch {
+    throw new ApiError(0, 'network', 'Network request failed');
+  }
+  if (!res.ok) {
+    let data: Partial<ApiErrorBody> = {};
+    try {
+      data = (await res.json()) as Partial<ApiErrorBody>;
+    } catch {
+      /* ignore */
+    }
+    throw new ApiError(res.status, data.error || `http_${res.status}`, data.detail);
+  }
+  return res;
+}
+
+// "App opened from a reminder" tracking: main.tsx strips ?src=push and parks it here until a session exists.
+let pendingOpenSrc: string | null = null;
+export function setPendingOpen(src: string) {
+  pendingOpenSrc = src;
+}
+export function flushPendingOpen() {
+  const src = pendingOpenSrc;
+  pendingOpenSrc = null;
+  if (src) api.openEvent(src).catch(() => {});
+}
+
 export const api = {
   session(force = false): Promise<Me> {
     if (!sessionPromise || force) {
@@ -112,6 +151,8 @@ export const api = {
   searchFoods: (q: string, signal?: AbortSignal) => req<{ foods: Food[] }>('GET', `/foods/search?q=${enc(q)}`, undefined, signal),
   barcode: (code: string) => req<{ food: Food | null }>('GET', `/foods/barcode/${enc(code)}`),
   createFood: (f: Partial<Food>) => req<{ food: Food }>('POST', '/foods', f),
+  createRecipe: (r: RecipeInput) => req<{ food: Food }>('POST', '/recipes', r),
+  updateRecipe: (id: string, r: RecipeInput) => req<{ food: Food }>('PUT', `/recipes/${enc(id)}`, r),
 
   myFoods: () => req<{ foods: MyFood[] }>('GET', '/my-foods'),
   setFoodStatus: (foodId: string, status: FoodStatus | null) => req<{ ok: true }>('PUT', `/my-foods/${enc(foodId)}`, { status }),
@@ -121,7 +162,7 @@ export const api = {
     req<DayPlan>('GET', `/plan?date=${enc(date)}&now=${enc(now)}${today ? `&today=${enc(today)}` : ''}`),
   confirmPlan: (date: string, now: string, today?: string) => req<DayPlan>('POST', '/plan/confirm', { date, now, today }),
   regenerate: (date: string, now: string) => req<DayPlan>('POST', '/plan/regenerate', { date, now }),
-  eat: (mealId: string, body: { portions?: Record<string, number>; time?: string; now?: string } = {}) =>
+  eat: (mealId: string, body: { portions?: Record<string, number>; time?: string; now?: string; estimated?: boolean } = {}) =>
     req<DayPlan>('POST', `/meals/${enc(mealId)}/eat`, body),
   skip: (mealId: string, now?: string) => req<DayPlan>('POST', `/meals/${enc(mealId)}/skip`, { now }),
   undo: (mealId: string, now?: string) => req<DayPlan>('POST', `/meals/${enc(mealId)}/undo`, { now }),
@@ -141,7 +182,7 @@ export const api = {
   putReminders: (r: ReminderSettings) => req<ReminderState>('PUT', '/reminders', r),
 
   parseLog: (text: string) => req<{ items: ParsedItem[] }>('POST', '/log/parse', { text }),
-  log: (body: { date: string; time: string; items: { foodId: string; portion: number }[]; now?: string }) =>
+  log: (body: { date: string; time: string; items: LogItem[]; now?: string }) =>
     req<DayPlan>('POST', '/log', body),
   deleteLog: (id: string, now: string) => req<DayPlan>('DELETE', `/log/${enc(id)}?now=${enc(now)}`),
 
@@ -153,6 +194,15 @@ export const api = {
   recovery: () => req<{ code: string }>('POST', '/account/recovery', {}),
   restore: (code: string) => req<Me>('POST', '/account/restore', { code }),
   logout: () => req<{ ok: true }>('POST', '/account/logout', {}),
+  openEvent: (src: string) => req<{ ok: true }>('POST', '/events/open', { src }),
+
+  async adminMetrics(token: string): Promise<AdminMetrics> {
+    return adminFetch(token, '/admin/metrics').then((r) => r.json() as Promise<AdminMetrics>);
+  },
+  async adminEventsCsv(token: string): Promise<Blob> {
+    return adminFetch(token, '/admin/events.csv').then((r) => r.blob());
+  },
+
   async exportData(): Promise<Blob> {
     const res = await raw('GET', '/account/export');
     return res.blob();

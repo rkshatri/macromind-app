@@ -13,7 +13,7 @@ import { foodAllowed, validatePlan, type Constraints } from '../core/validate';
 
 interface PlanRow { id: string; user_id: string; date: string; targets: string; excluded: string; seed: number }
 interface MealRow { id: string; plan_id: string; idx: number; kind: SlotKind; time: string; label: string; status: MealStatus; items: string; why: string; meta: string | null }
-interface LogRow { id: string; date: string; time: string; food_id: string; portion: number; kcal: number; protein: number; carbs: number; fat: number; name: string; serving: string; source: LogEntry['source']; meal_id: string | null }
+interface LogRow { estimated?: number; id: string; date: string; time: string; food_id: string; portion: number; kcal: number; protein: number; carbs: number; fat: number; name: string; serving: string; source: LogEntry['source']; meal_id: string | null }
 
 type SlotMeta = Pick<Slot, 'mealType' | 'share' | 'proteinBias' | 'isMeal' | 'onTheGo' | 'minutes'>;
 interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string; pinned?: boolean }
@@ -211,7 +211,7 @@ export async function hydrate(env: Env, userId: string, date: string, rows?: Awa
 
   const logs: LogEntry[] = rows.logs.map((l) => ({
     id: l.id, date: l.date, time: l.time, foodId: l.food_id, name: l.name, serving: l.serving, portion: l.portion,
-    kcal: Math.round(l.kcal), protein: Math.round(l.protein), carbs: Math.round(l.carbs), fat: Math.round(l.fat), mealId: l.meal_id, source: l.source,
+    kcal: Math.round(l.kcal), protein: Math.round(l.protein), carbs: Math.round(l.carbs), fat: Math.round(l.fat), mealId: l.meal_id, source: l.source, estimated: !!l.estimated,
   }));
   const eaten = roundM(sumM(logs));
   const projected = roundM(meals.filter((m) => m.status === 'planned').reduce((a, m) => addM(a, m.totals), eaten));

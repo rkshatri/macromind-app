@@ -58,7 +58,7 @@ export async function parseLog(env: Env, userId: string, text: string): Promise<
           serving: item.grams ? `${Math.round(item.grams)} g (estimated)` : `${item.quantity ?? 1} ${item.unit ?? 'serving'} (estimated)`,
           grams: item.grams ?? null, kcal: Math.round(item.kcal), protein: r1(item.protein), carbs: r1(item.carbs), fat: r1(item.fat), fiber: null,
           mealTypes: ['breakfast', 'lunch', 'dinner', 'snack'], role: 'snack', prep: 0, diet: [],
-          portion: { min: 0.5, max: 3, step: 0.5 }, source: 'ai',
+          portion: { min: 0.5, max: 3, step: 0.5 }, source: 'ai', quality: 'ai_estimate', allergens: null,
         };
         await saveFood(env, food, userId);
         out.push({ text: item.name, food, portion: 1, confidence: 0.5, alternatives: matches.map((m) => m.food) });

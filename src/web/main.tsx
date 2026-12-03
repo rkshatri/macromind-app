@@ -1,7 +1,19 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { setPendingOpen } from './api';
 import './styles.css';
+
+// Opened from a reminder notification: record it once (after the session starts) and clean the URL.
+{
+  const url = new URL(location.href);
+  const src = url.searchParams.get('src');
+  if (src === 'push') {
+    setPendingOpen(src);
+    url.searchParams.delete('src');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -16,7 +16,19 @@ export interface MealActions {
   pin: (meal: PlannedMeal, on: boolean) => void;
 }
 
-export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; past: boolean; busy: boolean; actions: MealActions }) {
+export function MealCard({
+  meal,
+  past,
+  busy,
+  actions,
+  estimated,
+}: {
+  meal: PlannedMeal;
+  past: boolean;
+  busy: boolean;
+  actions: MealActions;
+  estimated?: boolean;
+}) {
   const hide = useHideNumbers();
   const press = useLongPress(
     () => actions.adjust(meal),
@@ -35,6 +47,7 @@ export function MealCard({ meal, past, busy, actions }: { meal: PlannedMeal; pas
             <p className="meal-done-title">
               {meal.label}
               <span className="muted"> · {eaten ? (hide ? 'Eaten' : `${fmt0(meal.totals.kcal)} kcal`) : 'Skipped'}</span>
+              {eaten && estimated && <Approx />}
             </p>
             <p className="meal-done-items muted">{meal.items.map((i) => i.name).join(', ')}</p>
           </div>
@@ -121,6 +134,7 @@ export function LogCard({ entry, onRemove, busy }: { entry: LogEntry; onRemove: 
           <p className="meal-done-title">
             {entry.name}
             {!hide && <span className="muted"> · {fmt0(entry.kcal)} kcal</span>}
+            {entry.estimated && <Approx />}
           </p>
           <p className="meal-done-items muted">{portionServing(entry.portion, entry.serving)} · quick log</p>
         </div>
@@ -129,5 +143,14 @@ export function LogCard({ entry, onRemove, busy }: { entry: LogEntry; onRemove: 
         </button>
       </div>
     </article>
+  );
+}
+
+/** Marks an eyeballed amount. */
+function Approx() {
+  return (
+    <span className="approx" title="Estimated amount">
+      ≈<span className="sr-only"> estimated amount</span>
+    </span>
   );
 }

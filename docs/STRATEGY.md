@@ -47,8 +47,46 @@ and the plan-from-your-foods model fits them best. Weak fit: people who mostly e
    violations, 98% within tolerance. Known gap: vegan + no wheat + no soy (needs pea-protein foods).
 3. **Learning simulation:** a synthetic user with fixed tastes; loved foods must dominate within ~2 weeks.
 4. **Outcomes in production:** acceptance rate, one-tap confirms, D1/D7 retention, weight-trend vs goal.
-5. **Still TODO before scale:** verify catalog values against USDA FDC (needs network access + free key), and
-   have a registered dietitian review the safety rules and targets (paid; ~a few hours of consulting).
+5. **Nutrient data provenance:** every food carries a `quality` label shown in the UI: `usda_verified`,
+   `reference` (curated from USDA-typical values, not yet machine-checked), `recipe_estimate` (mixed dishes and
+   user recipes, summed from ingredients), `label` (Open Food Facts barcode/package data), `ai_estimate`, `user`.
+   `scripts/verify-usda.ts` + the manual "Verify nutrients" workflow compare the catalog against USDA SR Legacy
+   (public domain, no key) and can correct confident matches. **Not yet run**: needs one manual trigger.
+6. **Still TODO before scale:** run the USDA verification and review its report; have a registered dietitian
+   review the safety rules and targets (paid; a few hours of consulting).
+
+## Why not just an LLM chat that remembers my preferences?
+
+A chat model can write a plausible meal plan. It's the wrong tool for the *daily loop*:
+
+- **Arithmetic and constraints.** LLMs approximate totals and occasionally drop an allergen rule. Our optimizer
+  hits targets exactly (benchmark: 98% within ±10% kcal, 0 hard violations over 120 personas) and a validator
+  checks every plan before it's shown.
+- **State, not memory.** "Remembers my preferences" means a few lines of text. We keep a structured record of
+  every plan vs what was eaten, weight trend, timing and portion habits, and adapt calorie targets from real data.
+- **Zero prompting.** The plan is already there each morning; one tap confirms the day. Chat needs you to ask,
+  read, and re-type what you ate.
+- **Cost.** A plan costs milliseconds of CPU (free tier), not an LLM call per user per day.
+- **Where an LLM does help:** parsing messy text ("2 eggs and half a bagel"), which we use it for, grounded
+  against our food DB. **Honest threat:** a general assistant with tools and memory could copy this loop; our
+  defence is the planned-vs-eaten dataset and the one-tap habit, not the algorithm.
+
+## Real-world logging: barcodes, home cooking, uncertain portions
+
+- **Barcode:** camera scan (native BarcodeDetector, lazy-loaded fallback) → Open Food Facts → `label` quality, with
+  allergens and 6 extra nutrients when the label has them.
+- **Home cooking:** recipe builder. Add ingredients for the whole pot and the number of servings; per-serving
+  macros, allergens (union) and diet tags (intersection) are computed. Optional cooked weight enables "I ate 350 g".
+- **Portions:** every item has a stepper (½ to 3×); typed "2 servings / half a…" is parsed; "Not sure?" quick picks
+  (¾, 1, 1½, 2) with a hand-size guide mark the log as `estimated`. Estimated logs don't teach portion habits,
+  and adaptive TDEE (intake vs weight trend) absorbs consistent under/over-logging over time.
+
+## Admin, analytics, eval
+
+`/admin` (bearer token, `ADMIN_TOKEN` secret): activation funnel, D1/D7/D30 cohort retention, daily actives,
+plan quality (violations, soft misses, swap rate), **learner calibration** (predicted preference bucket vs actual
+eaten share: if the bandit is learning, higher buckets get eaten more), acceptance by user-week, reminder
+open rates, data quality mix, recent feedback. De-identified events CSV (hashed ids, no payloads) for offline eval.
 
 ## Safety and legal posture
 

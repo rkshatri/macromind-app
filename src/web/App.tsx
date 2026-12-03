@@ -20,6 +20,7 @@ const Today = lazy(() => import('./pages/Today'));
 const Foods = lazy(() => import('./pages/Foods'));
 const ProgressPage = lazy(() => import('./pages/Progress'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Admin = lazy(() => import('./pages/Admin'));
 
 const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: '/today', label: 'Today', icon: 'today' },
@@ -154,6 +155,14 @@ export function App() {
               <Route path="/" element={<Home />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
+              <Route
+                path="/admin"
+                element={
+                  <Suspense fallback={<PageSkeleton />}>
+                    <Admin />
+                  </Suspense>
+                }
+              />
               <Route element={<RequireSession />}>
                 <Route path="/start" element={<Onboarding />} />
               </Route>

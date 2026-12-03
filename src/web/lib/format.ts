@@ -241,3 +241,38 @@ export function allergenConflict(food: Pick<Food, 'allergens'>, allergies: Aller
   const hit = food.allergens.filter((a) => allergies.includes(a));
   return hit.length ? hit : null;
 }
+
+export const QUALITY_LABEL: Record<import('../../shared/types').DataQuality, string> = {
+  usda_verified: 'USDA verified',
+  reference: 'Typical values',
+  recipe_estimate: 'Estimate',
+  label: 'From label',
+  ai_estimate: 'AI estimate',
+  user: 'Your entry',
+};
+
+export const QUALITY_HINT: Record<import('../../shared/types').DataQuality, string> = {
+  usda_verified: 'Checked against USDA FoodData Central.',
+  reference: 'Typical values for this food; not yet checked against USDA.',
+  recipe_estimate: 'Mixed dish or packaged product: estimated from typical ingredients or a recipe. Can vary by brand or cook.',
+  label: 'From the product’s nutrition label (Open Food Facts).',
+  ai_estimate: 'Estimated by AI from a description. Treat as a rough guide.',
+  user: 'Entered by you.',
+};
+
+/** Per-serving extra nutrients for display; nulls are skipped. */
+export function nutrientRows(food: Pick<Food, 'nutrients' | 'fiber'>): { label: string; value: string }[] {
+  const n = food.nutrients ?? {};
+  const rows: [string, number | null | undefined, string][] = [
+    ['Sodium', n.sodium_mg, 'mg'],
+    ['Sugar', n.sugar_g, 'g'],
+    ['Saturated fat', n.satfat_g, 'g'],
+    ['Fiber', food.fiber, 'g'],
+    ['Potassium', n.potassium_mg, 'mg'],
+    ['Calcium', n.calcium_mg, 'mg'],
+    ['Iron', n.iron_mg, 'mg'],
+  ];
+  return rows
+    .filter(([, v]) => v != null && Number.isFinite(v))
+    .map(([label, v, unit]) => ({ label, value: `${unit === 'mg' || (v as number) >= 10 ? fmt0(v as number) : fmt1(v as number)} ${unit}` }));
+}

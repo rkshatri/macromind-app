@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Me } from '../../shared/types';
-import { api, ApiError } from '../api';
+import { api, ApiError, flushPendingOpen } from '../api';
 
 type Status = 'loading' | 'ready' | 'error';
 
@@ -37,7 +37,9 @@ export function MeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void load(() => api.session());
+    void load(() => api.session()).then((m) => {
+      if (m) flushPendingOpen();
+    });
   }, [load]);
 
   const refresh = useCallback(

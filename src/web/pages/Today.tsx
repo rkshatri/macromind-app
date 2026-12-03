@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { DayPlan, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal } from '../../shared/types';
-import { api } from '../api';
+import { api, type LogItem } from '../api';
+import { HandGuide, PortionPicks } from '../components/PortionPicks';
 import { Icon } from '../components/Icon';
 import { LogCard, MealCard, type MealActions } from '../components/MealCard';
 import { MacroLine, MacroSummary } from '../components/MacroSummary';
@@ -85,7 +86,7 @@ export default function Today() {
   const [caughtUp, setCaughtUp] = useState(false);
   const [engaged, setEngaged] = useState(0);
   const hide = useHideNumbers();
-  const [adjust, setAdjust] = useState<{ meal: PlannedMeal; portions: Record<string, number> } | null>(null);
+  const [adjust, setAdjust] = useState<{ meal: PlannedMeal; portions: Record<string, number>; estimated: Record<string, boolean> } | null>(null);
   const [swap, setSwap] = useState<{ meal: PlannedMeal; options: MealOption[] | null; failed?: boolean } | null>(null);
   const dateRef = useRef(date);
   dateRef.current = date;
@@ -153,7 +154,7 @@ export default function Today() {
         toast.success(`${m.label} logged`, { label: 'Undo', onClick: () => actions.undo(m) });
       }
     },
-    adjust: (m) => setAdjust({ meal: m, portions: Object.fromEntries(m.items.map((i) => [i.foodId, i.portion])) }),
+    adjust: (m) => setAdjust({ meal: m, portions: Object.fromEntries(m.items.map((i) => [i.foodId, i.portion])), estimated: {} }),
     swap: (m) => {
       setSwap({ meal: m, options: null });
       api
@@ -191,8 +192,9 @@ export default function Today() {
   async function confirmAdjust() {
     if (!adjust) return;
     const { meal, portions } = adjust;
+    const estimated = Object.values(adjust.estimated).some(Boolean);
     setAdjust(null);
-    const ok = await act(meal.id, () => api.eat(meal.id, { portions, time: eatTime(meal), now: isToday ? nowStr : undefined }), (p) => withStatus(p, meal.id, 'eaten'));
+    const ok = await act(meal.id, () => api.eat(meal.id, { portions, time: eatTime(meal), now: isToday ? nowStr : undefined, ...(estimated ? { estimated: true } : {}) }), (p) => withStatus(p, meal.id, 'eaten'));
     if (ok) {
       noteEngagement('eat');
       setEngaged((n) => n + 1);
@@ -242,7 +244,7 @@ export default function Today() {
     if (ok) toast.success('Fresh plan ready');
   }
 
-  async function quickLog(items: { foodId: string; portion: number }[], time: string) {
+  async function quickLog(items: LogItem[], time: string) {
     const ok = await act('log', () => api.log({ date, time, items, now: nowHM() }));
     if (ok) toast.success(items.length === 1 ? 'Logged' : `Logged ${items.length} foods`);
     return ok;
@@ -414,7 +416,13 @@ export default function Today() {
               <li key={e.meal.id} id={`meal-${e.meal.id}`} className={`tl-item tl-${e.meal.status} ${e.meal.id === nextId ? 'is-next' : ''}`}>
                 <span className="tl-time">{formatTime(e.time)}</span>
                 <span className="tl-dot" aria-hidden="true" />
-                <MealCard meal={e.meal} past={isPast(e.meal)} busy={busy.has(e.meal.id)} actions={actions} />
+                <MealCard
+                  meal={e.meal}
+                  past={isPast(e.meal)}
+                  busy={busy.has(e.meal.id)}
+                  actions={actions}
+                  estimated={plan.logs.some((l) => l.mealId === e.meal.id && l.estimated)}
+                />
               </li>
             ) : (
               <li key={e.log.id} className="tl-item tl-eaten">
@@ -461,6 +469,7 @@ export default function Today() {
               const perServing = i.portion ? i.kcal / i.portion : 0;
               return (
                 <li key={i.foodId} className="adjust-item">
+                  <div className="adjust-row">
                   <div>
                     <strong>{i.name}</strong>
                     <span className="muted small block">
@@ -475,11 +484,20 @@ export default function Today() {
                     step={0.25}
                     onChange={(v) => setAdjust((a) => a && { ...a, portions: { ...a.portions, [i.foodId]: v } })}
                   />
+                  </div>
+                  <PortionPicks
+                    value={p}
+                    base={i.portion || 1}
+                    estimated={!!adjust.estimated[i.foodId]}
+                    onPick={(v) => setAdjust((a) => a && { ...a, portions: { ...a.portions, [i.foodId]: v } })}
+                    onEstimated={(on) => setAdjust((a) => a && { ...a, estimated: { ...a.estimated, [i.foodId]: on } })}
+                  />
                 </li>
               );
             })}
           </ul>
         )}
+        {adjust && <HandGuide />}
       </Sheet>
 
       <Sheet open={!!swap} onClose={() => setSwap(null)} title={swap ? `Swap ${swap.meal.label.toLowerCase()}` : ''}>

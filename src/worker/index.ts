@@ -11,7 +11,8 @@ import { getProfile, getSchedule, myFoods, myFoodStatuses, recordEvent, recordSi
 import { getOrCreatePlan, hydrate, loadRows, mealAlternatives, mealRow, replan, slotForTime } from './plan';
 import { parseLog } from './parse';
 import { getProgress, refreshAdaptive } from './progress';
-import { adminMetrics } from './admin';
+import { adminMetrics, eventsCsv } from './admin';
+import { buildRecipeFood } from '../core/recipe';
 import { eveningMessage, getReminders, localNow, morningMessage, pushConfigured, runReminders, saveReminders, saveSubscription, validEndpoint, validTimeZone } from './push';
 
 const app = new Hono<AppEnv>().basePath('/api');
@@ -160,11 +161,48 @@ app.post('/foods', async (c) => {
   const input = await body(c, customFood);
   const food: Food = {
     ...input, id: 'c_' + randomId(10), brand: input.brand ?? null, grams: input.grams ?? null, fiber: input.fiber ?? null,
-    diet: [], portion: { min: 0.5, max: 3, step: 0.5 }, source: 'user', barcode: input.barcode ?? null,
+    diet: [], portion: { min: 0.5, max: 3, step: 0.5 }, source: 'user', barcode: input.barcode ?? null, quality: 'user', allergens: null,
   };
   await saveFood(c.env, food, c.var.userId);
   await setFoodStatus(c.env, c.var.userId, food.id, 'keep');
   return c.json({ food });
+});
+
+const recipeSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  servings: z.number().min(1).max(50),
+  cookedGrams: z.number().min(1).max(20000).nullable().optional(),
+  ingredients: z.array(z.object({ foodId: z.string().max(80), portion: z.number().min(0.05).max(100) })).min(1).max(40),
+  mealTypes: z.array(z.enum(['breakfast', 'lunch', 'dinner', 'snack'])).max(4).optional(),
+});
+
+async function saveRecipe(c: { env: AppEnv['Bindings']; var: { userId: string } }, id: string, input: z.infer<typeof recipeSchema>) {
+  const foods = await getFoods(c.env, input.ingredients.map((i) => i.foodId));
+  if (input.ingredients.some((i) => !foods.has(i.foodId))) throw new HttpError(400, 'Unknown ingredient');
+  if (input.ingredients.some((i) => foods.get(i.foodId)!.source === 'recipe')) throw new HttpError(400, 'Recipes can\'t contain other recipes yet');
+  const food = buildRecipeFood(id, input, [...foods.values()]);
+  await saveFood(c.env, food, c.var.userId);
+  await setFoodStatus(c.env, c.var.userId, food.id, 'keep');
+  return food;
+}
+
+app.post('/recipes', async (c) => {
+  const food = await saveRecipe(c, 'r_' + randomId(10), await body(c, recipeSchema));
+  await recordEvent(c.env, c.var.userId, 'recipe_created', { ingredients: food.recipe?.ingredients.length });
+  return c.json({ food });
+});
+
+app.put('/recipes/:id', async (c) => {
+  const id = c.req.param('id');
+  const own = await c.env.DB.prepare("SELECT 1 FROM foods WHERE id = ? AND owner_id = ? AND source = 'recipe'").bind(id, c.var.userId).first();
+  if (!own) throw new HttpError(404, 'Recipe not found');
+  return c.json({ food: await saveRecipe(c, id, await body(c, recipeSchema)) });
+});
+
+app.post('/events/open', async (c) => {
+  const { src } = await body(c, z.object({ src: z.enum(['push']) }));
+  await recordEvent(c.env, c.var.userId, 'open', { src });
+  return c.json({ ok: true });
 });
 
 app.get('/my-foods', async (c) => c.json({ foods: await myFoods(c.env, c.var.userId) }));
@@ -243,7 +281,7 @@ app.post('/plan/confirm', async (c) => {
 function nowOr(now: string | undefined, fallback: string) { return now && isHHMM(now) ? now : fallback; }
 
 app.post('/meals/:id/eat', async (c) => {
-  const input = await body(c, z.object({ portions: z.record(z.string(), z.number().min(0).max(20)).optional(), time: hhmm.optional(), now: optNow }));
+  const input = await body(c, z.object({ portions: z.record(z.string(), z.number().min(0).max(20)).optional(), time: hhmm.optional(), now: optNow, estimated: z.boolean().optional() }));
   const meal = await mealRow(c.env, c.var.userId, c.req.param('id'));
   if (meal.status === 'eaten') return c.json(await hydrate(c.env, c.var.userId, meal.date, undefined, input.now));
   const items = JSON.parse(meal.items) as ItemRef[];
@@ -259,10 +297,11 @@ app.post('/meals/:id/eat', async (c) => {
     if (Math.abs(actual - it.portion) > 1e-6) changed = true;
     if (actual > 0) {
       const m = itemMacros(f, actual);
-      logStmts.push(c.env.DB.prepare('INSERT INTO logs (id, user_id, date, time, food_id, portion, kcal, protein, carbs, fat, name, serving, source, meal_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-        .bind('l_' + randomId(10), c.var.userId, meal.date, time, f.id, actual, m.kcal, m.protein, m.carbs, m.fat, f.name, f.serving, 'plan', meal.id));
+      logStmts.push(c.env.DB.prepare('INSERT INTO logs (id, user_id, date, time, food_id, portion, kcal, protein, carbs, fat, name, serving, source, meal_id, estimated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind('l_' + randomId(10), c.var.userId, meal.date, time, f.id, actual, m.kcal, m.protein, m.carbs, m.fat, f.name, f.serving, 'plan', meal.id, input.estimated ? 1 : 0));
     }
-    signals.push({ foodId: f.id, slot: meal.kind, signal: actual <= 0 ? 'skip' : Math.abs(actual - it.portion) > 1e-6 ? 'ate_adjusted' : 'ate', portion: { suggested: it.portion, actual } });
+    // Eyeballed amounts still count as "ate", but don't teach the portion model.
+    signals.push({ foodId: f.id, slot: meal.kind, signal: actual <= 0 ? 'skip' : Math.abs(actual - it.portion) > 1e-6 ? 'ate_adjusted' : 'ate', portion: input.estimated ? undefined : { suggested: it.portion, actual } });
   }
   logStmts.push(c.env.DB.prepare("UPDATE plan_meals SET status = 'eaten', updated_at = datetime('now') WHERE id = ?").bind(meal.id));
   await c.env.DB.batch(logStmts);
@@ -296,7 +335,7 @@ app.post('/meals/:id/undo', async (c) => {
 
 app.get('/meals/:id/alternatives', async (c) => c.json({ options: await mealAlternatives(c.env, c.var.userId, c.req.param('id')) }));
 
-const itemsSchema = z.array(z.object({ foodId: z.string().max(80), portion: z.number().min(0.1).max(20) })).min(1).max(6);
+const itemsSchema = z.array(z.object({ foodId: z.string().max(80), portion: z.number().min(0.1).max(20), estimated: z.boolean().optional() })).min(1).max(6);
 
 app.post('/meals/:id/swap', async (c) => {
   const input = await body(c, z.object({ items: itemsSchema, now: optNow }));
@@ -431,8 +470,8 @@ app.post('/log', async (c) => {
   const stmts: D1PreparedStatement[] = input.items.map((i) => {
     const f = foods.get(i.foodId)!;
     const m = itemMacros(f, i.portion);
-    return c.env.DB.prepare('INSERT INTO logs (id, user_id, date, time, food_id, portion, kcal, protein, carbs, fat, name, serving, source, meal_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .bind('l_' + randomId(10), userId, input.date, input.time, f.id, i.portion, m.kcal, m.protein, m.carbs, m.fat, f.name, f.serving, 'quick', replaced);
+    return c.env.DB.prepare('INSERT INTO logs (id, user_id, date, time, food_id, portion, kcal, protein, carbs, fat, name, serving, source, meal_id, estimated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind('l_' + randomId(10), userId, input.date, input.time, f.id, i.portion, m.kcal, m.protein, m.carbs, m.fat, f.name, f.serving, 'quick', replaced, i.estimated ? 1 : 0);
   });
   for (const i of input.items) if (!statuses.has(i.foodId)) stmts.push(c.env.DB.prepare("INSERT OR IGNORE INTO user_foods (user_id, food_id, status) VALUES (?,?,'keep')").bind(userId, i.foodId));
   if (replaced) stmts.push(c.env.DB.prepare("UPDATE plan_meals SET status = 'skipped', updated_at = datetime('now') WHERE id = ?").bind(replaced));
@@ -537,12 +576,24 @@ app.delete('/account', async (c) => {
 });
 
 // ---------- admin ----------
-app.get('/admin/metrics', async (c) => {
+async function requireAdmin(c: { env: AppEnv['Bindings']; req: { header: (n: string) => string | undefined } }) {
   const token = c.env.ADMIN_TOKEN;
   const auth = c.req.header('authorization') ?? '';
   if (!token || token.length < 16) throw new HttpError(404, 'Not found');
+  // Compare hashes so the check takes the same time regardless of where the strings differ.
   if ((await sha256(auth)) !== (await sha256(`Bearer ${token}`))) throw new HttpError(401, 'Unauthorized');
+}
+
+app.get('/admin/metrics', async (c) => {
+  await requireAdmin(c);
   return c.json(await adminMetrics(c.env));
+});
+
+app.get('/admin/events.csv', async (c) => {
+  await requireAdmin(c);
+  c.header('Content-Type', 'text/csv; charset=utf-8');
+  c.header('Content-Disposition', 'attachment; filename="macromind-events.csv"');
+  return c.body(await eventsCsv(c.env, Math.min(90, Number(c.req.query('days') ?? 30) || 30)));
 });
 
 app.all('*', () => { throw new HttpError(404, 'Not found'); });

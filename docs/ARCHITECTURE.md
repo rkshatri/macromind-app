@@ -37,6 +37,8 @@ src/
     planner.ts         combo search + portion fitting + day-level coordinate descent
     learner.ts         hierarchical Thompson-sampling bandit, portion and timing learning
     parser.ts          rule-based NL food parser (fallback + LLM grounding)
+    validate.ts        hard/soft plan validator (allergens, diet, never-list, portions; kcal/protein tolerance)
+    recipe.ts          home-cooked recipes → per-serving food (macros, allergen union, diet intersection)
   worker/              Cloudflare Worker (Hono)
     index.ts           routes, validation (zod), CSRF and size guards
     auth.ts            anonymous sessions (httpOnly cookie, hashed tokens), recovery codes
@@ -45,7 +47,7 @@ src/
     foods.ts           bundled catalog, custom foods, Open Food Facts search + barcode
     parse.ts           Workers AI (optional) + rule parser
     progress.ts        daily totals, streaks, adherence, adaptive TDEE refresh
-    admin.ts           founder metrics (acceptance rate, retention, rejected foods, feedback)
+    admin.ts           founder metrics: funnel, cohorts, learner calibration, data quality; de-identified CSV
   web/                 React SPA (PWA), served as static assets by the same Worker
 data/foods.json        curated 268-food catalog (USDA-derived), bundled into the Worker
 migrations/            D1 schema

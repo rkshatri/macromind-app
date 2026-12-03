@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Food, FoodCategory, FoodRole, MealType, MyFood } from '../../shared/types';
+import type { Food, MyFood } from '../../shared/types';
 import { api } from '../api';
+import { BarcodeLookup } from '../components/BarcodeLookup';
+import { CustomFoodForm } from '../components/CustomFoodForm';
+import { RecipeForm } from '../components/RecipeForm';
 import { FoodRow, FoodSearch } from '../components/FoodSearch';
 import { Icon } from '../components/Icon';
 import { Menu } from '../components/Menu';
@@ -10,9 +13,9 @@ import { CardSkeleton } from '../components/Skeleton';
 import { useMe } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
-import { CATEGORY_LABEL, CATEGORY_ORDER, groupByCategory } from '../lib/format';
+import { CATEGORY_LABEL, groupByCategory, localDate, nowHM } from '../lib/format';
 
-type Tab = 'search' | 'barcode' | 'custom';
+type Tab = 'search' | 'barcode' | 'recipe' | 'custom';
 
 export default function Foods() {
   useTitle('My foods');
@@ -23,7 +26,7 @@ export default function Foods() {
   const [q, setQ] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('search');
-  const [customName, setCustomName] = useState('');
+  const [editRecipe, setEditRecipe] = useState<Food | null>(null);
 
   async function load() {
     setFailed(false);
@@ -63,6 +66,25 @@ export default function Foods() {
       if (msg) toast.show(msg);
     } catch (e) {
       setFoods(before);
+      toast.error(e);
+    }
+  }
+
+  /** Custom foods and recipes come back already kept. */
+  function addCreated(f: Food) {
+    const next = [...(foods ?? []).filter((x) => x.id !== f.id), { ...f, status: 'keep' as const }];
+    setFoods(next);
+    syncCount(next);
+    toast.success(`Added ${f.name}`);
+    setAddOpen(false);
+    setEditRecipe(null);
+  }
+
+  async function logNow(f: Food, portion: number) {
+    try {
+      await api.log({ date: localDate(), time: nowHM(), items: [{ foodId: f.id, portion }], now: nowHM() });
+      toast.success(`Logged ${f.name} for today`);
+    } catch (e) {
       toast.error(e);
     }
   }
@@ -139,6 +161,7 @@ export default function Foods() {
                           label={`Options for ${f.name}`}
                           trigger={<Icon name="more" size={18} />}
                           items={[
+                            ...(f.source === 'recipe' ? [{ label: 'Edit recipe', hint: 'Ingredients and servings', onSelect: () => setEditRecipe(f) }] : []),
                             { label: 'Remove', hint: 'Stop planning with it', onSelect: () => setStatus(f, null, `Removed ${f.name}`) },
                             { label: 'Never suggest', hint: 'Ban it from plans', danger: true, onSelect: () => setStatus(f, 'ban', `${f.name} banned`) },
                           ]}
@@ -152,7 +175,10 @@ export default function Foods() {
 
           <div className="row gap-sm wrap">
             <button type="button" className="btn btn-ghost" onClick={() => openAdd('barcode')}>
-              <Icon name="barcode" size={18} /> Barcode
+              <Icon name="barcode" size={18} /> Scan barcode
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => openAdd('recipe')}>
+              <Icon name="foods" size={18} /> Recipe
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => openAdd('custom')}>
               <Icon name="edit" size={18} /> Custom food
@@ -183,12 +209,17 @@ export default function Foods() {
         </>
       )}
 
+      <Sheet open={!!editRecipe} onClose={() => setEditRecipe(null)} title="Edit recipe" size="lg">
+        {editRecipe && <RecipeForm key={editRecipe.id} initial={editRecipe} onSaved={addCreated} />}
+      </Sheet>
+
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add food" size="lg">
         <div className="tabs" role="tablist" aria-label="Ways to add a food">
           {(
             [
               ['search', 'Search'],
               ['barcode', 'Barcode'],
+              ['recipe', 'Recipe'],
               ['custom', 'Custom'],
             ] as const
           ).map(([k, label]) => (
@@ -202,228 +233,21 @@ export default function Foods() {
             <FoodSearch autoFocus pickedIds={keptIds} onPick={(f) => setStatus(f, 'keep', `Added ${f.name}`)} />
           )}
           {tab === 'barcode' && (
-            <BarcodeTab
-              keptIds={keptIds}
-              onKeep={(f) => setStatus(f, 'keep', `Added ${f.name}`)}
-              onNotFound={() => {
-                setCustomName('');
-                setTab('custom');
+            <BarcodeLookup
+              primary={{
+                label: 'Keep in my foods',
+                disabled: (f) => keptIds.has(f.id),
+                onClick: (f) => void setStatus(f, 'keep', `Added ${f.name}`),
               }}
+              secondary={{ label: 'Log it now', onClick: (f, portion) => void logNow(f, portion) }}
+              onCreated={addCreated}
             />
           )}
-          {tab === 'custom' && (
-            <CustomFoodForm
-              initialName={customName}
-              onCreated={(f) => {
-                const next = [...(foods ?? []).filter((x) => x.id !== f.id), { ...f, status: 'keep' as const }];
-                setFoods(next);
-                syncCount(next);
-                toast.success(`Added ${f.name}`);
-                setAddOpen(false);
-              }}
-            />
-          )}
+          {tab === 'recipe' && <RecipeForm onSaved={addCreated} />}
+          {tab === 'custom' && <CustomFoodForm onCreated={addCreated} />}
         </div>
       </Sheet>
     </div>
   );
 }
 
-function BarcodeTab({ keptIds, onKeep, onNotFound }: { keptIds: Set<string>; onKeep: (f: Food) => void; onNotFound: () => void }) {
-  const toast = useToast();
-  const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Food | null | undefined>(undefined);
-  const valid = /^\d{8,14}$/.test(code);
-
-  async function lookup(e: React.FormEvent) {
-    e.preventDefault();
-    if (!valid) return;
-    setBusy(true);
-    setResult(undefined);
-    try {
-      const r = await api.barcode(code);
-      setResult(r.food);
-    } catch (err) {
-      toast.error(err);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="stack">
-      <form className="row gap-sm" onSubmit={lookup}>
-        <label className="sr-only" htmlFor="barcode">
-          Barcode number
-        </label>
-        <input
-          id="barcode"
-          className="input mono grow"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          autoComplete="off"
-          placeholder="Digits under the barcode"
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 14))}
-          autoFocus
-        />
-        <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-          {busy ? 'Looking…' : 'Look up'}
-        </button>
-      </form>
-      <p className="hint">Type the 8–14 digit number printed under the barcode.</p>
-      {result === null && (
-        <div className="card stack">
-          <p>We couldn’t find that barcode.</p>
-          <button type="button" className="btn btn-secondary" onClick={onNotFound}>
-            Add it as a custom food
-          </button>
-        </div>
-      )}
-      {result && (
-        <ul className="food-list">
-          <FoodRow
-            food={result}
-            action={
-              keptIds.has(result.id) ? (
-                <span className="added" aria-label="Added">
-                  <Icon name="check" />
-                </span>
-              ) : (
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => onKeep(result)}>
-                  Keep
-                </button>
-              )
-            }
-          />
-        </ul>
-      )}
-    </div>
-  );
-}
-
-const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
-
-function CustomFoodForm({ initialName, onCreated }: { initialName: string; onCreated: (f: Food) => void }) {
-  const toast = useToast();
-  const [f, setF] = useState({
-    name: initialName,
-    brand: '',
-    serving: '',
-    kcal: '',
-    protein: '',
-    carbs: '',
-    fat: '',
-    category: 'other' as FoodCategory,
-    role: 'main' as FoodRole,
-    mealTypes: ['breakfast', 'lunch', 'dinner'] as MealType[],
-  });
-  const [busy, setBusy] = useState(false);
-  const num = (s: string) => parseFloat(s);
-  const macrosOk = [f.kcal, f.protein, f.carbs, f.fat].every((s) => s !== '' && num(s) >= 0);
-  const ok = f.name.trim() && f.serving.trim() && macrosOk && f.mealTypes.length > 0;
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!ok) return;
-    setBusy(true);
-    try {
-      const { food } = await api.createFood({
-        name: f.name.trim(),
-        brand: f.brand.trim() || null,
-        serving: f.serving.trim(),
-        kcal: num(f.kcal),
-        protein: num(f.protein),
-        carbs: num(f.carbs),
-        fat: num(f.fat),
-        category: f.category,
-        role: f.role,
-        mealTypes: f.mealTypes,
-      });
-      onCreated(food);
-    } catch (err) {
-      toast.error(err);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const text = (key: 'name' | 'brand' | 'serving', label: string, placeholder: string, required = true) => (
-    <label className="field">
-      <span className="field-label">
-        {label}
-        {!required && <span className="muted"> (optional)</span>}
-      </span>
-      <input className="input" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} placeholder={placeholder} required={required} />
-    </label>
-  );
-  const macro = (key: 'kcal' | 'protein' | 'carbs' | 'fat', label: string, suffix: string) => (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      <span className="input-suffix">
-        <input className="input" type="number" inputMode="decimal" min={0} step="any" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} required />
-        <span className="suffix">{suffix}</span>
-      </span>
-    </label>
-  );
-
-  return (
-    <form className="stack" onSubmit={submit}>
-      {text('name', 'Name', 'e.g. Mum’s lentil soup')}
-      <div className="grid-2">
-        {text('serving', 'One serving is', 'e.g. 1 bowl (350 g)')}
-        {text('brand', 'Brand', 'e.g. Fage', false)}
-      </div>
-      <p className="hint">Nutrition for one serving, from the label.</p>
-      <div className="grid-2">
-        {macro('kcal', 'Calories', 'kcal')}
-        {macro('protein', 'Protein', 'g')}
-        {macro('carbs', 'Carbs', 'g')}
-        {macro('fat', 'Fat', 'g')}
-      </div>
-      <fieldset className="field">
-        <legend className="field-label">Good for</legend>
-        <div className="chips">
-          {MEAL_TYPES.map((m) => {
-            const on = f.mealTypes.includes(m);
-            return (
-              <button
-                key={m}
-                type="button"
-                className={`chip ${on ? 'is-on' : ''}`}
-                aria-pressed={on}
-                onClick={() => setF({ ...f, mealTypes: on ? f.mealTypes.filter((x) => x !== m) : [...f.mealTypes, m] })}
-              >
-                {m[0].toUpperCase() + m.slice(1)}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-      <div className="grid-2">
-        <label className="field">
-          <span className="field-label">Type</span>
-          <select className="input select" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as FoodCategory })}>
-            {CATEGORY_ORDER.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_LABEL[c]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span className="field-label">Role in a meal</span>
-          <select className="input select" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as FoodRole })}>
-            <option value="main">Main (the core of a meal)</option>
-            <option value="side">Side (goes with a main)</option>
-            <option value="snack">Snack (on its own)</option>
-          </select>
-        </label>
-      </div>
-      <button type="submit" className="btn btn-primary" disabled={!ok || busy}>
-        {busy ? 'Saving…' : 'Save and keep'}
-      </button>
-    </form>
-  );
-}

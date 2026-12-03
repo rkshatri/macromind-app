@@ -1,0 +1,31 @@
+name: Verify nutrients
+# Manual only. Downloads USDA FoodData Central SR Legacy (public domain) and compares the catalog.
+# "apply" corrects confident matches and opens nothing automatically: the report and updated catalog are uploaded as artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Correct confident matches with USDA values'
+        type: boolean
+        default: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Download SR Legacy
+        run: |
+          curl -fsSL -o sr.zip https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
+          mkdir -p usda && unzip -q sr.zip -d usda
+          echo "USDA_DIR=$(dirname $(find usda -name food.csv | head -1))" >> $GITHUB_ENV
+      - run: npx tsx scripts/verify-usda.ts "$USDA_DIR" ${{ inputs.apply && '--apply' || '' }} --report nutrient-report.md
+      - run: cat nutrient-report.md >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nutrient-verification
+          path: |
+            nutrient-report.md
+            data/foods.json

@@ -1,10 +1,10 @@
 import { useEffect, useId, useState } from 'react';
-import type { Food } from '../../shared/types';
+import type { DataQuality, Food } from '../../shared/types';
 import { api, isAbort } from '../api';
 import { useDebounced } from '../hooks/misc';
 import { useAllergies, useHideNumbers } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
-import { ALLERGEN_SHORT, allergenConflict, fmt0 } from '../lib/format';
+import { ALLERGEN_SHORT, allergenConflict, fmt0, nutrientRows, portionServing, QUALITY_HINT, QUALITY_LABEL } from '../lib/format';
 import { Icon } from './Icon';
 import { Skel } from './Skeleton';
 
@@ -101,38 +101,107 @@ export function FoodSearch({
   );
 }
 
-/** Source attribution + allergy warnings for a food. Renders nothing when there's nothing to say. */
-export function FoodBadges({ food }: { food: Pick<Food, 'source' | 'allergens'> }) {
-  const allergies = useAllergies();
-  const conflict = allergenConflict(food, allergies);
-  if (!conflict && food.source !== 'openfoodfacts' && food.source !== 'ai') return null;
+export function QualityChip({ quality }: { quality: DataQuality }) {
   return (
-    <span className="food-badges">
-      {conflict === 'unknown' && <span className="badge badge-warn">Allergens unknown</span>}
-      {Array.isArray(conflict) && <span className="badge badge-danger">Contains: {conflict.map((a) => ALLERGEN_SHORT[a]).join(', ')}</span>}
-      {food.source === 'openfoodfacts' && <span className="src-tag">Open Food Facts</span>}
-      {food.source === 'ai' && <span className="src-tag">AI estimate</span>}
+    <span className={`q-chip q-${quality}`} title={QUALITY_HINT[quality]}>
+      {quality === 'usda_verified' && <Icon name="check" size={12} />}
+      {QUALITY_LABEL[quality]}
     </span>
   );
 }
 
+/** Data quality, source attribution and allergy warnings for a food. */
+export function FoodBadges({ food }: { food: Pick<Food, 'source' | 'allergens' | 'quality'> }) {
+  const allergies = useAllergies();
+  const conflict = allergenConflict(food, allergies);
+  const aiTag = food.source === 'ai' && food.quality !== 'ai_estimate';
+  if (!conflict && !food.quality && food.source !== 'openfoodfacts' && !aiTag) return null;
+  return (
+    <span className="food-badges">
+      {conflict === 'unknown' && <span className="badge badge-warn">Allergens unknown</span>}
+      {Array.isArray(conflict) && <span className="badge badge-danger">Contains: {conflict.map((a) => ALLERGEN_SHORT[a]).join(', ')}</span>}
+      {food.quality && <QualityChip quality={food.quality} />}
+      {food.source === 'openfoodfacts' && <span className="src-tag">Open Food Facts</span>}
+      {aiTag && <span className="src-tag">AI estimate</span>}
+    </span>
+  );
+}
+
+/** Expanded detail: extra nutrients, allergens, recipe and data source. */
+export function FoodDetail({ food }: { food: Food }) {
+  const hide = useHideNumbers();
+  const rows = hide ? [] : nutrientRows(food);
+  return (
+    <div className="food-detail">
+      {rows.length > 0 && (
+        <dl className="nutrients">
+          {rows.map((r) => (
+            <div key={r.label}>
+              <dt>{r.label}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {food.recipe && (
+        <p className="small">
+          <strong>Makes {food.recipe.servings} {food.recipe.servings === 1 ? 'serving' : 'servings'}</strong>
+          {food.recipe.cookedGrams ? ` · ${fmt0(food.recipe.cookedGrams)} g cooked` : ''}:{' '}
+          <span className="muted">{food.recipe.ingredients.map((i) => `${portionServing(i.portion, i.serving)} ${i.name}`).join(', ')}</span>
+        </p>
+      )}
+      <p className="small muted">
+        {food.allergens == null
+          ? 'Allergens: unknown. Check the label.'
+          : food.allergens.length
+            ? `Contains: ${food.allergens.map((a) => ALLERGEN_SHORT[a]).join(', ')}.`
+            : 'No major allergens listed.'}
+      </p>
+      {food.quality && <p className="small muted">{QUALITY_HINT[food.quality]}{food.usda ? ` (${food.usda})` : ''}</p>}
+    </div>
+  );
+}
+
+const hasDetail = (f: Food) => !!(f.nutrients || f.fiber != null || f.recipe || f.quality || f.allergens !== undefined);
+
 export function FoodRow({ food, action, sub }: { food: Food; action?: React.ReactNode; sub?: React.ReactNode }) {
   const hide = useHideNumbers();
+  const [open, setOpen] = useState(false);
+  const detailId = useId();
+  const expandable = hasDetail(food);
+  const text = (
+    <>
+      <span className="fr-name">
+        {food.name}
+        {food.brand && <span className="muted"> · {food.brand}</span>}
+      </span>
+      <span className="fr-sub muted">
+        {food.serving}
+        {!hide && ` · ${fmt0(food.kcal)} kcal · P ${fmt0(food.protein)} · C ${fmt0(food.carbs)} · F ${fmt0(food.fat)}`}
+        {sub}
+      </span>
+    </>
+  );
   return (
-    <li className="food-row">
-      <div className="fr-text">
-        <span className="fr-name">
-          {food.name}
-          {food.brand && <span className="muted"> · {food.brand}</span>}
-        </span>
-        <span className="fr-sub muted">
-          {food.serving}
-          {!hide && ` · ${fmt0(food.kcal)} kcal · P ${fmt0(food.protein)} · C ${fmt0(food.carbs)} · F ${fmt0(food.fat)}`}
-          {sub}
-        </span>
-        <FoodBadges food={food} />
+    <li className={`food-row ${open ? 'is-open' : ''}`}>
+      <div className="fr-main">
+        <div className="fr-text">
+          {expandable ? (
+            <button type="button" className="fr-toggle" aria-expanded={open} aria-controls={detailId} onClick={() => setOpen((o) => !o)}>
+              {text}
+            </button>
+          ) : (
+            text
+          )}
+          <FoodBadges food={food} />
+        </div>
+        {action}
       </div>
-      {action}
+      {open && (
+        <div id={detailId}>
+          <FoodDetail food={food} />
+        </div>
+      )}
     </li>
   );
 }

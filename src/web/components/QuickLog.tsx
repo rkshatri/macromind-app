@@ -1,6 +1,9 @@
 import { useId, useState } from 'react';
 import type { Food, ParsedItem } from '../../shared/types';
-import { api } from '../api';
+import { api, type LogItem } from '../api';
+import { BarcodeLookup } from './BarcodeLookup';
+import { HandGuide, PortionPicks } from './PortionPicks';
+import { RecipeForm } from './RecipeForm';
 import { useHideNumbers } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { clamp, fmt0, nowHM } from '../lib/format';
@@ -16,7 +19,14 @@ interface Draft {
   portion: number;
   confidence: number;
   options: Food[];
+  estimated: boolean;
+  /** Recipes with a cooked weight can be logged by grams. */
+  grams: string | null;
 }
+
+/** Grams of one serving for a recipe with a known cooked weight. */
+const gramsPerServing = (f: Food | null) =>
+  f?.recipe?.cookedGrams && f.recipe.servings ? f.recipe.cookedGrams / f.recipe.servings : null;
 
 const portionCfg = (f: Food | null) => f?.portion ?? { min: 0.25, max: 10, step: 0.25 };
 
@@ -26,7 +36,7 @@ export function QuickLog({
   onLog,
 }: {
   isToday: boolean;
-  onLog: (items: { foodId: string; portion: number }[], time: string) => Promise<boolean>;
+  onLog: (items: LogItem[], time: string) => Promise<boolean>;
 }) {
   const toast = useToast();
   const hide = useHideNumbers();
@@ -38,11 +48,20 @@ export function QuickLog({
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(false);
   const [seq, setSeq] = useState(0);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [recipeOpen, setRecipeOpen] = useState(false);
+
+  /** Add a resolved food (from search, scan or a new recipe) to the review list, opening it if needed. */
+  const addFoodDraft = (f: Food, portion = 1) => {
+    setDrafts((d) => [...(d ?? []), { key: 10_000 + seq, text: f.name, food: f, portion, confidence: 1, options: [f], estimated: false, grams: null }]);
+    setSeq((n) => n + 1);
+    if (drafts === null) setTime(isToday ? nowHM() : '12:00');
+  };
 
   const toDraft = (p: ParsedItem, i: number): Draft => {
     const options = [...(p.food ? [p.food] : []), ...p.alternatives.filter((a) => a.id !== p.food?.id)];
     const cfg = portionCfg(p.food);
-    return { key: seq + i, text: p.text, food: p.food, portion: clamp(p.portion || 1, cfg.min, cfg.max), confidence: p.confidence, options };
+    return { key: seq + i, text: p.text, food: p.food, portion: clamp(p.portion || 1, cfg.min, cfg.max), confidence: p.confidence, options, estimated: false, grams: null };
   };
 
   async function parse(e: React.FormEvent) {
@@ -78,7 +97,7 @@ export function QuickLog({
     if (!ready.length) return;
     setSaving(true);
     const ok = await onLog(
-      ready.map((d) => ({ foodId: d.food!.id, portion: d.portion })),
+      ready.map((d) => ({ foodId: d.food!.id, portion: d.portion, ...(d.estimated ? { estimated: true } : {}) })),
       time,
     );
     setSaving(false);
@@ -104,6 +123,9 @@ export function QuickLog({
           enterKeyHint="send"
           maxLength={300}
         />
+        <button type="button" className="icon-btn quicklog-scan" aria-label="Scan a barcode" onClick={() => setScanOpen(true)}>
+          <Icon name="barcode" />
+        </button>
         <button type="submit" className="btn btn-primary quicklog-go" disabled={!text.trim() || parsing} aria-label="Log it">
           {parsing ? <span className="dots" aria-label="Reading">…</span> : <Icon name="plus" />}
         </button>
@@ -125,7 +147,7 @@ export function QuickLog({
           </div>
         }
       >
-        <p className="muted small">“{text.trim()}”</p>
+        {text.trim() && <p className="muted small">“{text.trim()}”</p>}
         <ul className="ql-items">
           {(drafts ?? []).map((d) => {
             const cfg = portionCfg(d.food);
@@ -154,8 +176,41 @@ export function QuickLog({
                     <Icon name="x" />
                   </button>
                 </div>
+                {d.food && gramsPerServing(d.food) && (
+                  <div className="segmented seg-sm" role="group" aria-label="Log by">
+                    <button type="button" className={`seg ${d.grams === null ? 'is-on' : ''}`} aria-pressed={d.grams === null} onClick={() => update(d.key, { grams: null })}>
+                      Servings
+                    </button>
+                    <button
+                      type="button"
+                      className={`seg ${d.grams !== null ? 'is-on' : ''}`}
+                      aria-pressed={d.grams !== null}
+                      onClick={() => update(d.key, { grams: String(Math.round(d.portion * gramsPerServing(d.food)!)) })}
+                    >
+                      Grams
+                    </button>
+                  </div>
+                )}
                 <div className="ql-row">
-                  {d.food && (
+                  {d.food && d.grams !== null && (
+                    <label className="input-suffix ql-grams">
+                      <span className="sr-only">Grams of {d.food.name}</span>
+                      <input
+                        className="input"
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        value={d.grams}
+                        onChange={(e) => {
+                          const g = parseFloat(e.target.value);
+                          const per = gramsPerServing(d.food)!;
+                          update(d.key, { grams: e.target.value, portion: Number.isFinite(g) && g > 0 ? Math.round((g / per) * 100) / 100 : 0 });
+                        }}
+                      />
+                      <span className="suffix">g</span>
+                    </label>
+                  )}
+                  {d.food && d.grams === null && (
                     <Stepper
                       label={`portion of ${d.food.name}`}
                       value={d.portion}
@@ -189,24 +244,73 @@ export function QuickLog({
                     </label>
                   )}
                 </div>
+                {d.food && d.grams === null && (
+                  <PortionPicks
+                    value={d.portion}
+                    estimated={d.estimated}
+                    min={cfg.min}
+                    max={cfg.max}
+                    onPick={(v) => update(d.key, { portion: v })}
+                    onEstimated={(on) => update(d.key, { estimated: on })}
+                  />
+                )}
               </li>
             );
           })}
         </ul>
+        <HandGuide />
         {adding ? (
           <FoodSearch
             autoFocus
             placeholder="Add another food"
             onPick={(f) => {
-              setDrafts((d) => [...(d ?? []), { key: seq, text: f.name, food: f, portion: 1, confidence: 1, options: [f] }]);
-              setSeq((s) => s + 1);
+              addFoodDraft(f);
               setAdding(false);
             }}
           />
         ) : (
-          <button type="button" className="link-btn" onClick={() => setAdding(true)}>
-            <Icon name="plus" size={16} /> Add another food
-          </button>
+          <div className="row gap wrap">
+            <button type="button" className="link-btn" onClick={() => setAdding(true)}>
+              <Icon name="plus" size={16} /> Add another food
+            </button>
+            <button type="button" className="link-btn" onClick={() => setScanOpen(true)}>
+              <Icon name="barcode" size={16} /> Scan
+            </button>
+            <button type="button" className="link-btn" onClick={() => setRecipeOpen(true)}>
+              Cooked it myself?
+            </button>
+          </div>
+        )}
+      </Sheet>
+
+      <Sheet open={scanOpen} onClose={() => setScanOpen(false)} title="Scan a barcode">
+        {scanOpen && (
+          <BarcodeLookup
+            autoScan
+            primary={{
+              label: 'Add to log',
+              onClick: (f, portion) => {
+                addFoodDraft(f, portion);
+                setScanOpen(false);
+              },
+            }}
+            onCreated={(f) => {
+              addFoodDraft(f);
+              setScanOpen(false);
+            }}
+          />
+        )}
+      </Sheet>
+
+      <Sheet open={recipeOpen} onClose={() => setRecipeOpen(false)} title="Home-cooked recipe" size="lg">
+        {recipeOpen && (
+          <RecipeForm
+            onSaved={(f) => {
+              toast.success(`Saved ${f.name}. It’s in your foods now.`);
+              addFoodDraft(f);
+              setRecipeOpen(false);
+            }}
+          />
         )}
       </Sheet>
     </>

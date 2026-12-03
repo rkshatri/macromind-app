@@ -8,18 +8,24 @@
  *   |kcal - expected| <= max(12% of kcal, 15 kcal)
  * Allergens: valid, no duplicates, and consistent with diet tags (vegan: no dairy/egg/fish/shellfish;
  * vegetarian: no fish/shellfish; dairy_free: no dairy; gluten_free: no wheat).
+ * Provenance: quality is 'reference' (usda = SR Legacy/Foundation description string) or
+ * 'recipe_estimate' (usda = null). Nutrients: object with NUTRIENT_KEYS, each a number >= 0 or null,
+ * satfat <= fat + 0.5 and sugar <= carbs + 0.5.
  * Alcoholic drinks are exempt from the energy check (alcohol supplies ~7 kcal/g).
  */
 import foodsJson from '../data/foods.json';
-import { ALLERGENS } from '../src/shared/types';
-import type { Allergen, DietTag, Food, FoodCategory, FoodRole, MealType } from '../src/shared/types';
+import { ALLERGENS, NUTRIENT_KEYS } from '../src/shared/types';
+import type { Allergen, DataQuality, DietTag, Food, FoodCategory, FoodRole, MealType } from '../src/shared/types';
 
 type CatalogFood = Omit<Food, 'source'>;
 // Declared locally so the project's tsconfig (no @types/node) still typechecks this script.
 declare const process: { exit(code: number): never };
 
 const KEYS = ['id', 'name', 'brand', 'category', 'serving', 'grams', 'kcal', 'protein', 'carbs', 'fat', 'fiber',
-  'mealTypes', 'role', 'prep', 'diet', 'allergens', 'portion', 'starter'];
+  'mealTypes', 'role', 'prep', 'diet', 'allergens', 'quality', 'usda', 'nutrients', 'portion', 'starter'];
+const DATA_QUALITIES: DataQuality[] = ['usda_verified', 'reference', 'recipe_estimate', 'label', 'ai_estimate', 'user'];
+/** The shipped catalog may only hold recalled reference values or recipe estimates (verification upgrades later). */
+const CATALOG_QUALITIES: DataQuality[] = ['reference', 'recipe_estimate'];
 const CATEGORIES: FoodCategory[] = ['protein', 'grain', 'dairy', 'fruit', 'vegetable', 'snack', 'meal', 'drink', 'fat', 'legume', 'other'];
 const ROLES: FoodRole[] = ['main', 'side', 'snack'];
 const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -89,6 +95,25 @@ for (const [i, f] of foods.entries()) {
       }
     }
   }
+  if (!DATA_QUALITIES.includes(f.quality as DataQuality)) err(id, `bad quality ${f.quality}`);
+  else if (!CATALOG_QUALITIES.includes(f.quality as DataQuality)) err(id, `quality ${f.quality} not allowed in catalog`);
+  if (f.quality === 'reference' && (typeof f.usda !== 'string' || f.usda.trim().length < 3)) err(id, 'reference foods need a usda description');
+  if (f.quality === 'recipe_estimate' && f.usda !== null) err(id, 'recipe_estimate foods must have usda: null');
+  const n = f.nutrients;
+  if (!n || typeof n !== 'object' || Array.isArray(n)) err(id, 'nutrients must be an object');
+  else {
+    const nk = Object.keys(n);
+    const badKeys = nk.filter((k) => !(NUTRIENT_KEYS as string[]).includes(k));
+    if (badKeys.length) err(id, `unexpected nutrient keys ${badKeys.join(',')}`);
+    const missingKeys = NUTRIENT_KEYS.filter((k) => !nk.includes(k));
+    if (missingKeys.length) err(id, `missing nutrient keys ${missingKeys.join(',')}`);
+    for (const k of NUTRIENT_KEYS) {
+      const v = n[k];
+      if (v !== null && v !== undefined && (typeof v !== 'number' || !Number.isFinite(v) || v < 0)) err(id, `nutrients.${k} must be a number >= 0 or null`);
+    }
+    if (typeof n.satfat_g === 'number' && n.satfat_g > f.fat + 0.5) err(id, `satfat ${n.satfat_g} > fat ${f.fat}`);
+    if (typeof n.sugar_g === 'number' && n.sugar_g > f.carbs + 0.5) err(id, `sugar ${n.sugar_g} > carbs ${f.carbs}`);
+  }
   const p = f.portion;
   if (!p || typeof p !== 'object') err(id, 'portion required');
   else {
@@ -124,6 +149,8 @@ console.log('category:', count(foods.map((f) => f.category)));
 console.log('role:', count(foods.map((f) => f.role)));
 console.log('diet:', count(foods.flatMap((f) => f.diet)));
 console.log('allergens:', count(foods.flatMap((f) => f.allergens ?? [])), `(none: ${foods.filter((f) => !f.allergens?.length).length})`);
+console.log('quality:', count(foods.map((f) => String(f.quality))));
+console.log('nutrient nulls:', count(foods.flatMap((f) => NUTRIENT_KEYS.filter((k) => f.nutrients?.[k] == null))));
 console.log('starter diet:', count(starters.flatMap((f) => f.diet)));
 
 if (errors.length) {

@@ -4,7 +4,7 @@ import { bestMatches } from '../core/parser';
 import type { Env } from './env';
 
 /** The curated catalog ships inside the Worker bundle: zero DB reads, instant search. */
-export const CATALOG: Food[] = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ ...f, source: 'catalog' as const }));
+export const CATALOG: Food[] = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ quality: 'reference' as const, ...f, source: 'catalog' as const }));
 const CATALOG_BY_ID = new Map(CATALOG.map((f) => [f.id, f]));
 
 export function catalogFood(id: string): Food | undefined {
@@ -98,6 +98,15 @@ export function offToFood(p: OffProduct): Food | null {
     portion: { min: 0.5, max: 3, step: 0.5 },
     source: 'openfoodfacts', barcode: p.code ?? null,
     allergens: offAllergens(p),
+    quality: 'label',
+    nutrients: {
+      sodium_mg: Number.isFinite(num('sodium' + per)) ? Math.round(num('sodium' + per) * 1000) : null,
+      sugar_g: Number.isFinite(num('sugars' + per)) ? val('sugars') : null,
+      satfat_g: Number.isFinite(num('saturated-fat' + per)) ? val('saturated-fat') : null,
+      potassium_mg: Number.isFinite(num('potassium' + per)) ? Math.round(num('potassium' + per) * 1000) : null,
+      calcium_mg: Number.isFinite(num('calcium' + per)) ? Math.round(num('calcium' + per) * 1000) : null,
+      iron_mg: Number.isFinite(num('iron' + per)) ? +(num('iron' + per) * 1000).toFixed(1) : null,
+    },
   };
 }
 

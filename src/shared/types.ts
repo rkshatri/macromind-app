@@ -7,7 +7,7 @@ export type DietTag = 'vegetarian' | 'vegan' | 'gluten_free' | 'dairy_free' | 'p
 export type FoodCategory =
   | 'protein' | 'grain' | 'dairy' | 'fruit' | 'vegetable'
   | 'snack' | 'meal' | 'drink' | 'fat' | 'legume' | 'other';
-export type FoodSource = 'catalog' | 'user' | 'openfoodfacts' | 'ai';
+export type FoodSource = 'catalog' | 'user' | 'openfoodfacts' | 'ai' | 'recipe';
 /** The 9 major allergens (US FALCPA + sesame). */
 export type Allergen = 'peanut' | 'tree_nut' | 'dairy' | 'egg' | 'soy' | 'wheat' | 'fish' | 'shellfish' | 'sesame';
 export const ALLERGENS: Allergen[] = ['peanut', 'tree_nut', 'dairy', 'egg', 'soy', 'wheat', 'fish', 'shellfish', 'sesame'];
@@ -42,6 +42,49 @@ export interface Food extends Macros {
   barcode?: string | null;
   /** Allergens present (incl. typical cross-contact). null/undefined = UNKNOWN, treated as unsafe for allergic users. */
   allergens?: Allergen[] | null;
+  /** Extra nutrients per serving, when known (label data, USDA, or summed from recipe ingredients). */
+  nutrients?: Nutrients | null;
+  /** Where the numbers come from, so users (and we) know how much to trust them. */
+  quality?: DataQuality;
+  /** SR Legacy / Foundation description used to verify this food against USDA FoodData Central. */
+  usda?: string | null;
+  /** Present when source === 'recipe' (home-cooked). */
+  recipe?: Recipe | null;
+}
+
+export interface Nutrients {
+  sodium_mg?: number | null;
+  sugar_g?: number | null;
+  satfat_g?: number | null;
+  potassium_mg?: number | null;
+  calcium_mg?: number | null;
+  iron_mg?: number | null;
+}
+export const NUTRIENT_KEYS: (keyof Nutrients)[] = ['sodium_mg', 'sugar_g', 'satfat_g', 'potassium_mg', 'calcium_mg', 'iron_mg'];
+
+/**
+ * usda_verified: matched to USDA FoodData Central by scripts/verify-usda.ts.
+ * reference: typical values recalled from USDA, not yet verified (initial catalog).
+ * recipe_estimate: summed from ingredients (home-cooked or mixed dishes).
+ * label: from a product's nutrition label (Open Food Facts).
+ * ai_estimate: estimated by an LLM from a description.
+ * user: entered by the user.
+ */
+export type DataQuality = 'usda_verified' | 'reference' | 'recipe_estimate' | 'label' | 'ai_estimate' | 'user';
+
+/** Home-cooked recipe: ingredients for the WHOLE batch; the Food's macros are per serving. */
+export interface Recipe {
+  servings: number;
+  /** Total cooked weight of the batch in grams (optional). Enables "I ate 350 g of it". */
+  cookedGrams?: number | null;
+  ingredients: { foodId: string; name: string; portion: number; serving: string }[];
+}
+export interface RecipeInput {
+  name: string;
+  servings: number;
+  cookedGrams?: number | null;
+  ingredients: { foodId: string; portion: number }[];
+  mealTypes?: MealType[];
 }
 
 export type FoodStatus = 'keep' | 'ban';
@@ -165,6 +208,8 @@ export interface LogEntry extends Macros {
   portion: number;
   mealId?: string | null;
   source: 'plan' | 'quick' | 'manual';
+  /** User wasn't sure of the amount (eyeballed). Not used to learn portion habits. */
+  estimated?: boolean;
 }
 
 export interface DayPlan {
@@ -240,6 +285,37 @@ export interface ReminderState extends ReminderSettings { devices: number }
 export interface PushSubscriptionJSON { endpoint: string; keys: { p256dh: string; auth: string } }
 export interface PushMessage { title: string; body: string; url: string; tag: string }
 
+// ---------- Admin (founder dashboard) ----------
+/** Aggregate-only: no individual user's health data is exposed to the admin. */
+export interface AdminMetrics {
+  generatedAt: string;
+  totals: { users: number; onboarded: number; plans: number; mealsLogged: number; feedback: number };
+  active: { dau: number; wau: number; mau: number };
+  /** Last 30 days, one row per day. */
+  daily: { date: string; signups: number; activeUsers: number; mealsEaten: number; quickLogs: number; confirms: number }[];
+  /** Activation funnel over users who signed up in the last 30 days. */
+  funnel: { step: string; users: number }[];
+  /** Weekly signup cohorts; d1/d7/d30 are fractions (0–1) of the cohort active on that day. */
+  retention: { cohort: string; size: number; d1: number; d7: number; d30: number }[];
+  planQuality7d: {
+    meals: number; acceptance: number | null; skipRate: number | null; swapRate: number | null;
+    plans: number; softMisses: number; hardViolations: number; oneTapConfirms: number;
+  };
+  /**
+   * Learner evaluation: planned meals bucketed by the learner's predicted preference score at plan time,
+   * with the share actually eaten. If the learner works, acceptance rises with predicted score.
+   */
+  learnerCalibration: { bucket: string; meals: number; acceptance: number | null }[];
+  /** Acceptance by week since signup: does the plan get better as it learns each user? */
+  acceptanceByUserWeek: { week: number; meals: number; acceptance: number | null }[];
+  signals7d: { type: string; n: number }[];
+  mostRejectedFoods: { food: string; n: number }[];
+  mostEatenFoods: { food: string; n: number }[];
+  reminders: { subscribedUsers: number; sent7d: number; opened7d: number };
+  data: { catalogFoods: number; byQuality: { quality: string; n: number }[]; customFoods: number; recipes: number; estimatedLogShare: number | null };
+  feedback: { ts: string; kind: string; message: string; rating: number | null; page: string | null }[];
+}
+
 export interface ApiError { error: string; detail?: string }
 
 export interface FeedbackInput {
@@ -267,7 +343,7 @@ export interface FeedbackInput {
  * GET    /plan?date=YYYY-MM-DD&now=HH:MM&today=YYYY-MM-DD -> DayPlan       (generates if missing; today lets past days count all meals as pending)
  * POST   /plan/regenerate {date, now}   -> DayPlan
  * POST   /plan/confirm   {date, now, today?} -> DayPlan                        (mark every past, untapped meal as eaten)
- * POST   /meals/:id/eat  {portions?: Record<foodId, number>, time?} -> DayPlan
+ * POST   /meals/:id/eat  {portions?: Record<foodId, number>, time?, estimated?} -> DayPlan
  * POST   /meals/:id/skip {now?}         -> DayPlan
  * POST   /meals/:id/undo                -> DayPlan                          (back to planned)
  * GET    /meals/:id/alternatives        -> { options: MealOption[] }
@@ -281,8 +357,13 @@ export interface FeedbackInput {
  * GET    /reminders                     -> ReminderState
  * PUT    /reminders      ReminderSettings -> ReminderState
  * GET    /push/message                  -> PushMessage                      (service worker fetches this on an empty push)
+ * POST   /recipes        RecipeInput    -> { food: Food }                   (home-cooked; macros/allergens/diet computed from ingredients)
+ * PUT    /recipes/:id    RecipeInput    -> { food: Food }
+ * POST   /events/open    {src}          -> { ok: true }                     (app opened from a reminder: src='push')
+ * GET    /admin/metrics  (Bearer ADMIN_TOKEN) -> AdminMetrics
+ * GET    /admin/events.csv (Bearer)     -> de-identified event export for offline analysis
  * POST   /log/parse      {text}         -> { items: ParsedItem[] }
- * POST   /log            {date, time, items:{foodId,portion}[], now?} -> DayPlan
+ * POST   /log            {date, time, items:{foodId,portion,estimated?}[], now?} -> DayPlan
  * DELETE /log/:id?now=                  -> DayPlan
  * GET    /progress?days=30&today=       -> Progress
  * PUT    /weight         {date, kg}     -> { ok: true }
@@ -292,6 +373,5 @@ export interface FeedbackInput {
  * POST   /account/logout                -> { ok: true }
  * GET    /account/export                -> JSON download
  * DELETE /account                       -> { ok: true }
- * GET    /admin/metrics  (Authorization: Bearer ADMIN_TOKEN) -> metrics JSON
  */
 export const API_VERSION = 1;

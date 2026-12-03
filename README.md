@@ -42,4 +42,8 @@ See [docs/LAUNCH.md](docs/LAUNCH.md). In short: `npx wrangler login`, `npx wrang
 
 ## Founder metrics
 
-`GET /api/admin/metrics` with `Authorization: Bearer $ADMIN_TOKEN` returns users, DAU/WAU/MAU, plan acceptance rate, D1/D7 retention, most-rejected and most-eaten foods, and user feedback.
+Open `/admin` and paste `ADMIN_TOKEN` (16+ chars): funnel, cohort retention, plan quality, learner calibration, reminder opens, data-quality mix, feedback, and a de-identified events CSV. The same data is at `GET /api/admin/metrics` with `Authorization: Bearer $ADMIN_TOKEN`.
+
+### Nutrient verification
+
+`npx tsx scripts/verify-usda.ts <sr-legacy-csv-dir> [--apply]` compares the catalog with USDA FoodData Central and writes `docs/nutrient-report.md`. Or run the manual **Verify nutrients** GitHub Action, which downloads the dataset itself.

@@ -123,6 +123,19 @@ async function main() {
   const custom = await api<{ food: { id: string } }>('POST', '/foods', { name: "Mom's lentil soup", serving: '1 bowl', kcal: 320, protein: 18, carbs: 45, fat: 7, role: 'main', mealTypes: ['lunch', 'dinner'] });
   check(custom.food.id.startsWith('c_'), 'custom food created');
 
+  // Home-cooked recipe: whole pot in, per-serving food out.
+  const rec = await api<{ food: { id: string; kcal: number; protein: number; allergens: string[] | null; diet: string[]; quality: string; recipe: { servings: number } } }>('POST', '/recipes', {
+    name: 'Chicken pasta bake', servings: 4, ingredients: [{ foodId: 'chicken-breast', portion: 4 }, { foodId: 'pasta', portion: 4 }, { foodId: 'milk-whole', portion: 1 }],
+  });
+  check(rec.food.id.startsWith('r_') && Math.abs(rec.food.kcal - 423) <= 1, `recipe per serving: ${rec.food.kcal} kcal / ${rec.food.protein} P`);
+  check(JSON.stringify([...(rec.food.allergens ?? [])].sort()) === '["dairy","wheat"]' && rec.food.diet.length === 0, `recipe allergens = union (${rec.food.allergens}), diet = intersection`);
+  check(rec.food.quality === 'recipe_estimate', 'recipe labelled as estimate');
+  const rec2 = await api<{ food: { kcal: number } }>('PUT', `/recipes/${rec.food.id}`, { name: 'Chicken pasta bake', servings: 5, ingredients: [{ foodId: 'chicken-breast', portion: 4 }, { foodId: 'pasta', portion: 4 }, { foodId: 'milk-whole', portion: 1 }] });
+  check(rec2.food.kcal < rec.food.kcal, 'recipe edited (5 servings → smaller portions)');
+  const est = await api<DayPlan>('POST', '/log', { date: today, time: '21:00', items: [{ foodId: rec.food.id, portion: 1.5, estimated: true }], now: '23:45' });
+  check(est.logs.some((l) => l.foodId === rec.food.id && l.estimated && l.portion === 1.5), 'logged 1.5 servings, flagged as an estimate');
+  await api('POST', '/events/open', { src: 'push' });
+
   await api('PUT', '/weight', { date: today, kg: 70 });
   const prog = await api<{ days: unknown[]; streak: number; tdeeNote: string }>('GET', `/progress?days=30&today=${today}`);
   check(prog.days.length === 30 && prog.streak >= 1, `progress: streak ${prog.streak}; ${prog.tdeeNote}`);
@@ -135,6 +148,17 @@ async function main() {
   const restored = await api<Me>('POST', '/account/restore', { code: code.toLowerCase().replace(/-/g, ' ') });
   check(restored.user.id === me0.user.id, 'restored account on a "new device" with the code');
   cookie = oldCookie;
+
+  const ADMIN = process.env.ADMIN_TOKEN ?? 'dev-admin-token-0123456789';
+  const noAdmin = await fetch(BASE + '/api/admin/metrics');
+  check(noAdmin.status === 401, 'admin metrics need the token');
+  const am = await fetch(BASE + '/api/admin/metrics', { headers: { authorization: `Bearer ${ADMIN}` } });
+  const metrics = (await am.json()) as { totals: { users: number }; funnel: { step: string; users: number }[]; data: { recipes: number; estimatedLogShare: number } };
+  check(am.ok && metrics.totals.users >= 1 && metrics.funnel.length >= 6, `admin metrics: ${metrics.totals?.users} users; funnel ${metrics.funnel?.map((f) => f.users).join('→')}`);
+  check(metrics.data?.recipes >= 1, `admin data quality: ${metrics.data?.recipes} recipes, ${Math.round((metrics.data?.estimatedLogShare ?? 0) * 100)}% estimated logs`);
+  const csv = await fetch(BASE + '/api/admin/events.csv?days=7', { headers: { authorization: `Bearer ${ADMIN}` } });
+  const csvText = await csv.text();
+  check(csv.ok && csvText.split('\n').length > 2 && !csvText.includes(me0.user.id), 'events CSV export is de-identified');
 
   const csrf = await fetch(BASE + '/api/feedback', { method: 'POST', headers: { 'content-type': 'text/plain', cookie }, body: 'x' });
   check(csrf.status === 415, 'non-JSON POST rejected (CSRF guard)');

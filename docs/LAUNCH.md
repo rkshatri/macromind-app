@@ -36,6 +36,7 @@ MacroMind is free to use. Possible premium features later: grocery lists, a week
 ## Before inviting real users
 
 - [ ] Deploy and set `ADMIN_TOKEN`
+- [ ] Run the **Verify nutrients** workflow (Actions tab → Run workflow, apply = true), review `nutrient-report.md`, commit the corrected `data/foods.json`
 - [ ] Add a custom domain (optional)
 - [ ] Fill the placeholders in `/terms` ([State]) and `/privacy` ([privacy@yourdomain])
 - [ ] Run a USPTO trademark search for "MacroMind" (free: tmsearch.uspto.gov) before buying a domain
