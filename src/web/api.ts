@@ -4,6 +4,7 @@ import type {
   DayPlan,
   FeedbackInput,
   Food,
+  MealType,
   FoodStatus,
   Me,
   MealOption,
@@ -150,6 +151,7 @@ export const api = {
   putSchedule: (s: Schedule) => req<Schedule>('PUT', '/schedule', s),
 
   starterFoods: () => req<{ foods: Food[] }>('GET', '/foods/starter'),
+  adoptFood: (id: string, mealTypes: MealType[]) => req<{ food: Food }>('POST', `/foods/${enc(id)}/adopt`, { mealTypes }),
   packagedFoods: (q: string, signal?: AbortSignal) => req<{ foods: Food[] }>('GET', `/foods/packaged?q=${enc(q)}`, undefined, signal),
   browseFoods: (shelf: 'breakfast' | 'main' | 'snack', filter: string | null, offset = 0) =>
     req<{ foods: Food[]; total: number; filters: string[] }>('GET', `/foods/browse?shelf=${shelf}${filter ? `&filter=${enc(filter)}` : ''}&offset=${offset}`),

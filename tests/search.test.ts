@@ -42,3 +42,14 @@ describe('browse', () => {
     expect(browseCatalog({ shelf: 'breakfast' }).total).toBeGreaterThan(90);
   });
 });
+
+import { estimateDish } from '../src/worker/parse';
+describe('describe a dish', () => {
+  it('matches plain foods, not snacks that contain them', async () => {
+    const r = await estimateDish({} as never, '2 eggs and toast');
+    expect(r.parts.map((p) => p.foodId)).toEqual(['egg', 'white-bread']);
+    expect(r.parts[0].portion).toBe(2);
+    const s = await estimateDish({} as never, 'a cup of rice, a chicken breast and broccoli');
+    expect(s.parts.map((p) => p.foodId)).toContain('white-rice');
+  });
+});

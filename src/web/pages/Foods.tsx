@@ -6,6 +6,7 @@ import { CustomFoodForm } from '../components/CustomFoodForm';
 import { DishDescriber } from '../components/DishDescriber';
 import { RecipeForm } from '../components/RecipeForm';
 import { FoodRow, FoodSearch } from '../components/FoodSearch';
+import { EatItFor, needsEatItFor } from '../components/AddOwnFood';
 import { Icon } from '../components/Icon';
 import { Menu } from '../components/Menu';
 import { PageHeader } from '../components/PageHeader';
@@ -44,6 +45,7 @@ export default function Foods() {
   const [shelf, setShelf] = useState<string>('all');
   const [editRecipe, setEditRecipe] = useState<Food | null>(null);
   const [describing, setDescribing] = useState(false);
+  const [choosing, setChoosing] = useState<Food | null>(null);
 
   async function load() {
     setFailed(false);
@@ -264,7 +266,8 @@ export default function Foods() {
         onAdvanced={() => openAdd('recipe')}
       />
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add to your pantry" size="lg">
+      <Sheet open={addOpen} onClose={() => { setAddOpen(false); setChoosing(null); }} title={choosing ? 'How do you eat it?' : 'Add to your pantry'} size="lg">
+        {!choosing && (
         <div className="tabs" role="tablist" aria-label="Ways to add">
           {(
             [
@@ -279,6 +282,19 @@ export default function Foods() {
             </button>
           ))}
         </div>
+        )}
+        {choosing ? (
+          <EatItFor
+            food={choosing}
+            defaultTypes={choosing.role === 'snack' ? ['snack'] : ['lunch', 'dinner']}
+            hideNumbers={!!me?.profile?.safety?.hideNumbers}
+            onBack={() => setChoosing(null)}
+            onDone={(f) => {
+              setChoosing(null);
+              addCreated(f);
+            }}
+          />
+        ) : (
         <div role="tabpanel" className="tabpanel">
           {tab === 'search' && (
             <div className="stack">
@@ -289,7 +305,7 @@ export default function Foods() {
                 browse
                 pickedIds={keptIds}
                 filter={(f) => isMealFood(f) || f.role === 'snack'}
-                onPick={(f) => setStatus(f, 'keep', `Added ${f.name}`)}
+                onPick={(f) => (needsEatItFor(f) ? setChoosing(f) : setStatus(f, 'keep', `Added ${f.name}`))}
               />
               <button type="button" className="link-btn" onClick={() => { setAddOpen(false); setDescribing(true); }}>
                 <Icon name="sparkle" size={16} /> Not here? Describe a dish you make
@@ -301,7 +317,7 @@ export default function Foods() {
               primary={{
                 label: 'Keep in my pantry',
                 disabled: (f) => keptIds.has(f.id),
-                onClick: (f) => void setStatus(f, 'keep', `Added ${f.name}`),
+                onClick: (f) => (needsEatItFor(f) ? setChoosing(f) : void setStatus(f, 'keep', `Added ${f.name}`)),
               }}
               secondary={{ label: 'Log it now', onClick: (f, portion) => void logNow(f, portion) }}
               onCreated={addCreated}
@@ -310,6 +326,7 @@ export default function Foods() {
           {tab === 'recipe' && <RecipeForm onSaved={addCreated} />}
           {tab === 'custom' && <CustomFoodForm onCreated={addCreated} />}
         </div>
+        )}
       </Sheet>
     </div>
   );

@@ -825,3 +825,9 @@ input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin
 .browse-chips .chip { flex: 0 0 auto; }
 .browse-tabs .tab-btn { white-space: nowrap; padding-inline: 6px; font-size: 0.92rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 360px) { .browse-tabs .tab-btn { white-space: normal; text-overflow: clip; line-height: 1.15; } }
+
+/* Add your own */
+.chip-add { border-style: dashed; color: var(--accent-strong); }
+.eat-it-for { padding: 12px 14px; }
+.eat-it-for .fr-name { margin: 0 0 2px; font-weight: 600; }
+.eat-it-for p { margin: 0; }

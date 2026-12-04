@@ -191,16 +191,29 @@ function offAllergens(p: OffProduct): Allergen[] | null {
 
 const OFF_FIELDS = 'code,product_name,brands,serving_size,serving_quantity,nutriments,allergens_tags,traces_tags,ingredients_text';
 
-async function offFetch(url: string): Promise<unknown> {
-  const res = await fetch(url, { headers: { 'User-Agent': OFF_UA }, signal: AbortSignal.timeout(3000) });
+async function offFetch(url: string, ms = 3000): Promise<unknown> {
+  const res = await fetch(url, { headers: { 'User-Agent': OFF_UA }, signal: AbortSignal.timeout(ms) });
   if (!res.ok) throw new Error(`OFF ${res.status}`);
   return res.json();
 }
 
+/**
+ * Packaged foods by name. Open Food Facts' newer search service is much faster than the classic one
+ * (which often takes 5+ seconds), so try it first and fall back.
+ */
 export async function openFoodFactsSearch(env: Env, q: string): Promise<Food[]> {
-  const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=8&fields=${OFF_FIELDS}`;
-  const data = (await offFetch(url)) as { products?: OffProduct[] };
-  const foods = (data.products ?? []).map(offToFood).filter((f): f is Food => !!f);
+  let products: OffProduct[] = [];
+  try {
+    const data = (await offFetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=12&fields=${OFF_FIELDS}`, 4000)) as { hits?: OffProduct[] };
+    products = data.hits ?? [];
+  } catch {
+    /* fall back below */
+  }
+  if (!products.length) {
+    const data = (await offFetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=12&fields=${OFF_FIELDS}`, 7000)) as { products?: OffProduct[] };
+    products = data.products ?? [];
+  }
+  const foods = products.map(offToFood).filter((f): f is Food => !!f);
   await Promise.all(foods.map((f) => saveFood(env, f, null).catch(() => undefined)));
   return foods;
 }

@@ -185,6 +185,32 @@ app.post('/foods', async (c) => {
   return c.json({ food });
 });
 
+/**
+ * Make a found food (packaged, scanned, or any catalog food) one of the user's own, eaten the way they
+ * say: as breakfast/lunch/dinner (a whole meal the planner can use) or as a snack. Label data,
+ * allergens and barcode carry over.
+ */
+app.post('/foods/:id/adopt', async (c) => {
+  const input = await body(c, z.object({ mealTypes: z.array(z.enum(['breakfast', 'lunch', 'dinner', 'snack'])).min(1).max(4) }));
+  const src = (await getFoods(c.env, [c.req.param('id')])).get(c.req.param('id'));
+  if (!src) throw new HttpError(404, 'Food not found');
+  const asMeal = input.mealTypes.some((t) => t !== 'snack');
+  const food: Food = {
+    ...src,
+    id: 'c_' + randomId(10),
+    role: asMeal ? 'meal' : 'snack',
+    category: asMeal ? 'meal' : src.category,
+    mealTypes: asMeal ? input.mealTypes.filter((t) => t !== 'snack') : ['snack'],
+    source: 'user',
+    portion: asMeal ? { min: 0.5, max: 2, step: 0.25 } : src.portion,
+    starter: false,
+  };
+  await saveFood(c.env, food, c.var.userId);
+  await setFoodStatus(c.env, c.var.userId, food.id, 'keep');
+  await recordEvent(c.env, c.var.userId, 'food_adopted', { from: src.source, asMeal });
+  return c.json({ food });
+});
+
 const recipeSchema = z.object({
   name: z.string().trim().min(1).max(80),
   servings: z.number().min(1).max(50),

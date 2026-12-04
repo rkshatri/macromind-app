@@ -73,8 +73,13 @@ export function matchScore(query: string, food: Pick<Food, 'name' | 'brand'>): n
     if (nameSet.has(t)) hit += 1;
     else if (name.some((n) => n.length >= 4 && (n.startsWith(t) || t.startsWith(n)))) hit += 0.6;
   }
+  // Specificity is judged on the food's main words ("Egg" in "Egg, whole, cooked"), so a plain
+  // "eggs" prefers the egg itself over "Deviled eggs".
+  const head = tokens(food.name.split(/[,(]/)[0] + ' ' + (food.brand ?? '')).filter((t) => !STOP.has(t));
+  const headSet = new Set(head);
+  const headHits = q.filter((t) => headSet.has(t)).length;
   const recall = hit / q.length;          // how much of the query matched
-  const precision = hit / name.length;     // how specific the match is
+  const precision = head.length ? Math.max(headHits / head.length, hit / name.length) : hit / name.length; // how specific the match is
   return +(0.7 * recall + 0.3 * Math.min(1, precision)).toFixed(3);
 }
 
@@ -111,7 +116,9 @@ export interface RuleParsed { text: string; matches: { food: Food; score: number
 export function ruleParse(text: string, foods: Food[], preferIds?: Set<string>): RuleParsed[] {
   return splitChunks(text).slice(0, 12).map((chunk) => {
     const q = parseQuantity(chunk);
-    const matches = q.rest ? bestMatches(q.rest, foods, preferIds) : [];
+    // Plain "toast" is a slice of bread ("avocado toast" or "french toast" stay as they are).
+    const rest = q.rest.replace(/^(?:(white|wheat|whole wheat|sourdough|rye|multigrain)\s+)?toast$/, (_m, b?: string) => `${b ?? ''} bread`.trim());
+    const matches = rest ? bestMatches(rest, foods, preferIds) : [];
     return { text: chunk, matches, qty: q.qty, grams: q.grams };
   });
 }

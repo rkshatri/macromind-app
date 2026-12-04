@@ -81,11 +81,14 @@ export async function parseLog(env: Env, userId: string, text: string): Promise<
 
 /**
  * "Describe your dish": estimate one plate of a home-cooked meal. The AI only splits the dish into
- * ingredients and amounts; numbers come from our (mostly USDA-verified) catalog wherever an ingredient
+ * ingredients and amounts; numbers come from our catalog wherever an ingredient
  * matches, and the AI's own estimate is used only for parts we can't match. Nothing is saved here.
  */
 export async function estimateDish(env: Env, text: string): Promise<DishEstimate> {
   const ingredients = CATALOG.filter((f) => f.role !== 'meal');
+  // Basic, label-checked foods win ties against mixed snacks ("egg" over "deviled eggs", "white rice" over "coconut rice").
+  const basic = new Set(ingredients.filter((f) => f.quality === 'usda_verified').map((f) => f.id));
+  const match = (q: string) => bestMatches(q, ingredients, basic, 1)[0];
   const meals = CATALOG.filter((f) => f.role === 'meal');
   const sim = bestMatches(text, meals, undefined, 1)[0];
   const parts: DishPart[] = [];
@@ -96,12 +99,14 @@ export async function estimateDish(env: Env, text: string): Promise<DishEstimate
   };
   if (ai?.length) {
     for (const item of ai) {
-      const top = bestMatches(item.name, ingredients, undefined, 1)[0];
+      const top = match(item.name);
       if (top && top.score >= 0.55) push(item.name, top.food, toPortion(top.food, { qty: item.grams ? null : item.quantity ?? 1, grams: item.grams ?? null }));
       else if (item.kcal && item.kcal > 0) parts.push({ text: item.name, foodId: null, name: capitalize(item.name), portion: 1, kcal: Math.round(item.kcal), protein: r1(item.protein), carbs: r1(item.carbs), fat: r1(item.fat) });
     }
-  } else {
-    for (const p of ruleParse(text, ingredients)) {
+  }
+  // No AI, or nothing usable from it: read the description ourselves.
+  if (!parts.length) {
+    for (const p of ruleParse(text, ingredients, basic)) {
       const top = p.matches[0];
       if (top && top.score >= 0.55) push(p.text, top.food, toPortion(top.food, { qty: p.qty, grams: p.grams }));
     }

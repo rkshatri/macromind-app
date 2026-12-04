@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { CONSENT_VERSION, type Food, type MealType, type Profile } from '../../shared/types';
 import { api, ApiError } from '../api';
 import { DishDescriber } from '../components/DishDescriber';
+import { AddOwnSheet } from '../components/AddOwnFood';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import {
@@ -298,6 +299,11 @@ function MealPicker({
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
   const [describe, setDescribe] = useState<MealType[] | null>(null);
+  const [adding, setAdding] = useState<MealType[] | null>(null);
+  const addOwn = (f: Food) => {
+    addExtra(f);
+    setPicks((p) => (p.includes(f.id) ? p : [...p, f.id]));
+  };
 
   useEffect(() => {
     setFailed(false);
@@ -366,7 +372,7 @@ function MealPicker({
           return (
             <details key={sec.key} className="meal-section">
               <summary className="section-label">Snacks (optional)</summary>
-              <SnackChips list={list} picked={picked} toggle={toggle} />
+              <SnackChips list={list} picked={picked} toggle={toggle} onAdd={() => setAdding(['snack'])} />
             </details>
           );
         }
@@ -377,20 +383,20 @@ function MealPicker({
               {sec.title} <span className="muted">· {n} picked</span>
             </h2>
             {sec.key === 'snack' ? (
-              <SnackChips list={list} picked={picked} toggle={toggle} />
+              <SnackChips list={list} picked={picked} toggle={toggle} onAdd={() => setAdding(['snack'])} />
             ) : (
               <div className="meal-picks">
                 {list.map((f) => (
                   <MealPickCard key={f.id} food={f} on={picked.has(f.id)} onToggle={() => toggle(f.id)} hideNumbers={hideNumbers} showTypes={sec.key === 'main'} />
                 ))}
-                <button type="button" className="meal-pick meal-pick-add" onClick={() => setDescribe(sec.key === 'breakfast' ? ['breakfast'] : ['lunch', 'dinner'])}>
+                <button type="button" className="meal-pick meal-pick-add" onClick={() => setAdding(sec.key === 'breakfast' ? ['breakfast'] : ['lunch', 'dinner'])}>
                   <Icon name="plus" size={20} />
-                  <span className="meal-pick-name">Add a dish you make</span>
-                  <span className="meal-pick-meta">Describe it, we’ll do the numbers</span>
+                  <span className="meal-pick-name">Add your own</span>
+                  <span className="meal-pick-meta">A brand you buy or a dish you make</span>
                 </button>
               </div>
             )}
-            {sec.key !== 'snack' && list.length === 0 && <p className="empty-inline">Nothing here fits your diet yet. Add the dishes you make.</p>}
+            {sec.key !== 'snack' && list.length === 0 && <p className="empty-inline">Nothing here fits your diet yet. Add your own.</p>}
           </section>
         );
       })}
@@ -411,6 +417,15 @@ function MealPicker({
             : 'Great for meal prep: your favourites come back often (never twice in one day).'}
         </p>
       </section>
+
+      <AddOwnSheet
+        open={!!adding}
+        defaultTypes={adding ?? ['lunch', 'dinner']}
+        hideNumbers={hideNumbers}
+        onClose={() => setAdding(null)}
+        onAdded={addOwn}
+        onDescribe={() => setDescribe(adding?.includes('snack') ? ['lunch', 'dinner'] : adding)}
+      />
 
       <DishDescriber
         open={!!describe}
@@ -449,7 +464,7 @@ function MealPickCard({ food, on, onToggle, hideNumbers, showTypes }: { food: Fo
   );
 }
 
-function SnackChips({ list, picked, toggle }: { list: Food[]; picked: Set<string>; toggle: (id: string) => void }) {
+function SnackChips({ list, picked, toggle, onAdd }: { list: Food[]; picked: Set<string>; toggle: (id: string) => void; onAdd: () => void }) {
   return (
     <div className="chips">
       {list.map((f) => (
@@ -458,6 +473,9 @@ function SnackChips({ list, picked, toggle }: { list: Food[]; picked: Set<string
           {f.name}
         </button>
       ))}
+      <button type="button" className="chip chip-add" onClick={onAdd}>
+        <Icon name="plus" size={16} /> Add your own
+      </button>
     </div>
   );
 }

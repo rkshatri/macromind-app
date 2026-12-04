@@ -107,6 +107,16 @@ export function FoodSearch({
   const seen = new Set(local.map((f) => f.id));
   const brands = [...local.filter((f) => f.source === 'openfoodfacts'), ...(packaged ?? []).filter((f) => !seen.has(f.id))].slice(0, 10);
   const searching = dq.length >= 2;
+  // Typed a brand name ("kodiak oatmeal")? Then packaged foods are what they want: show them first.
+  const qWords = dq.toLowerCase().split(/\s+/).filter((w) => w.length >= 3);
+  const brandFirst = brands.some((f) => f.brand && qWords.some((w) => f.brand!.toLowerCase().includes(w)));
+  const brandSection = (brands.length > 0 || packagedLoading) && (
+    <section>
+      <h3 className="search-group-title">Packaged foods</h3>
+      {brands.length > 0 && list(brands, 'Packaged foods')}
+      {packagedLoading && <p className="empty-inline">Looking up brands…</p>}
+    </section>
+  );
   const nothing = searching && !loading && results && !local.length && !packagedLoading && !brands.length;
 
   return (
@@ -138,6 +148,7 @@ export function FoodSearch({
       )}
       {searching && !loading && (
         <div className="search-groups">
+          {brandFirst && brandSection}
           {mine.length > 0 && (
             <section>
               <h3 className="search-group-title">Your foods</h3>
@@ -156,13 +167,7 @@ export function FoodSearch({
               {list(other, 'Foods')}
             </section>
           )}
-          {(brands.length > 0 || packagedLoading) && (
-            <section>
-              <h3 className="search-group-title">Packaged foods</h3>
-              {brands.length > 0 && list(brands, 'Packaged foods')}
-              {packagedLoading && <p className="empty-inline">Looking up brands…</p>}
-            </section>
-          )}
+          {!brandFirst && brandSection}
           {nothing && <p className="empty-inline">No matches for “{dq}”. Try a simpler word, or add it as your own food.</p>}
         </div>
       )}
