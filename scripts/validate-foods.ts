@@ -8,7 +8,7 @@
  *   |kcal - expected| <= max(12% of kcal, 15 kcal)
  * Allergens: valid, no duplicates, and consistent with diet tags (vegan: no dairy/egg/fish/shellfish;
  * vegetarian: no fish/shellfish; dairy_free: no dairy; gluten_free: no wheat).
- * Provenance: quality is 'usda_verified' or 'reference' (usda = SR Legacy/Foundation description string) or
+ * Provenance: quality is 'usda_verified' (usda = SR Legacy/Foundation description string), 'reference' (typical values; usda optional) or
  * 'recipe_estimate' (usda = null). Nutrients: object with NUTRIENT_KEYS, each a number >= 0 or null,
  * satfat <= fat + 0.5 and sugar <= carbs + 0.5.
  * Alcoholic drinks are exempt from the energy check (alcohol supplies ~7 kcal/g).
@@ -105,7 +105,9 @@ for (const [i, f] of foods.entries()) {
   }
   if (!DATA_QUALITIES.includes(f.quality as DataQuality)) err(id, `bad quality ${f.quality}`);
   else if (!CATALOG_QUALITIES.includes(f.quality as DataQuality)) err(id, `quality ${f.quality} not allowed in catalog`);
-  if ((f.quality === 'reference' || f.quality === 'usda_verified') && (typeof f.usda !== 'string' || f.usda.trim().length < 3)) err(id, 'reference foods need a usda description');
+  // Typical values are fine for casual planning; a USDA description is only needed to claim 'usda_verified'.
+  if (f.quality === 'usda_verified' && (typeof f.usda !== 'string' || f.usda.trim().length < 3)) err(id, 'usda_verified foods need a usda description');
+  if (f.quality === 'reference' && f.usda !== null && (typeof f.usda !== 'string' || f.usda.trim().length < 3)) err(id, 'usda must be a description or null');
   if (f.quality === 'recipe_estimate' && f.usda !== null) err(id, 'recipe_estimate foods must have usda: null');
   const n = f.nutrients;
   if (!n || typeof n !== 'object' || Array.isArray(n)) err(id, 'nutrients must be an object');

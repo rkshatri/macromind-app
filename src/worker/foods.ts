@@ -1,7 +1,7 @@
 import type { Allergen, DietTag, Food, MealType } from '../shared/types';
 import catalogJson from '../../data/foods.json';
 import mealsJson from '../../data/meals.json';
-import { bestMatches } from '../core/parser';
+import { rankFoods } from '../core/search';
 import { buildRecipeFood } from '../core/recipe';
 import type { Env } from './env';
 
@@ -13,11 +13,11 @@ export interface MealDef {
 /** Ingredients: used for typed logs, barcode matches and the recipe builder, never planned on their own. */
 const INGREDIENTS: Food[] = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ quality: 'reference' as const, ...f, source: 'catalog' as const }));
 
-/** Whole meals, built from catalog ingredients so their macros inherit the ingredients' (mostly USDA-verified) values. */
+/** Whole meals, built from catalog ingredients so their macros come from the ingredients' typical values. */
 export function buildMeals(defs: MealDef[], ingredients: Food[]): Food[] {
   return defs.map((m) => ({
     ...buildRecipeFood(m.id, { name: m.name, servings: 1, ingredients: m.ingredients, mealTypes: m.mealTypes }, ingredients),
-    serving: '1 plate', grams: null, prep: m.prep, starter: !!m.starter, source: 'catalog' as const, role: 'meal' as const,
+    serving: '1 plate', grams: null, prep: m.prep, starter: !!m.starter, source: 'catalog' as const, role: 'meal' as const, cuisine: m.cuisine ?? null,
     portion: { min: 0.5, max: 2, step: 0.25 },
   }));
 }
@@ -63,25 +63,73 @@ export async function saveFood(env: Env, food: Food, ownerId: string | null): Pr
     .run();
 }
 
+const isPlannable = (f: Food) => f.role === 'meal' || f.role === 'snack' || (f.role === 'main' && f.category === 'meal');
+
+/**
+ * Local search: the catalog plus the user's own foods and packaged foods others already looked up.
+ * Forgiving (typos, plurals, other names). Packaged-food lookups on Open Food Facts are a separate,
+ * slower call so these results show instantly.
+ */
 export async function searchFoods(env: Env, userId: string, q: string, limit = 25, plannable = false): Promise<Food[]> {
   const query = q.trim().toLowerCase().slice(0, 80);
   if (!query) return [];
+  const first = query.split(/\s+/)[0].slice(0, 4).replace(/[%_]/g, '');
   const own = await env.DB.prepare(
-    `SELECT data FROM foods WHERE (owner_id = ? OR owner_id IS NULL) AND search LIKE ? LIMIT 40`,
-  ).bind(userId, `%${query.replace(/[%_]/g, '')}%`).all<{ data: string }>();
-  const keep = (f: Food) => !plannable || f.role === 'meal' || f.role === 'snack' || (f.role === 'main' && f.category === 'meal');
+    `SELECT data FROM foods WHERE (owner_id = ? OR owner_id IS NULL) AND search LIKE ? LIMIT 60`,
+  ).bind(userId, `%${first}%`).all<{ data: string }>();
+  const keep = (f: Food) => !plannable || isPlannable(f);
   const dbFoods = own.results.map((r) => JSON.parse(r.data) as Food).filter(keep);
-  const ranked = bestMatches(query, [...CATALOG.filter(keep), ...dbFoods], undefined, limit).map((m) => m.food);
-  // Substring hits the token matcher may have missed (e.g. partial words while typing).
-  for (const f of [...CATALOG.filter(keep), ...dbFoods]) {
-    if (ranked.length >= limit) break;
-    if (!ranked.includes(f) && f.name.toLowerCase().includes(query)) ranked.push(f);
-  }
-  if (ranked.length < 5 && query.length >= 3) {
-    const off = await openFoodFactsSearch(env, query).catch(() => []);
-    for (const f of off) if (!ranked.some((r) => r.name.toLowerCase() === f.name.toLowerCase())) ranked.push(f);
-  }
-  return ranked.slice(0, limit);
+  // Your own foods first, then whole meals and snacks, then ingredients.
+  const boost = (f: Food) => (f.source === 'user' || f.source === 'recipe' ? 0.12 : 0) + (isPlannable(f) ? 0.03 : 0);
+  return rankFoods(query, [...dbFoods, ...CATALOG.filter(keep)], limit, boost);
+}
+
+/** Packaged and branded foods from Open Food Facts (only when asked: it's a network call). */
+export async function searchPackaged(env: Env, q: string): Promise<Food[]> {
+  const query = q.trim().slice(0, 80);
+  if (query.length < 3) return [];
+  const off = await openFoodFactsSearch(env, query).catch(() => [] as Food[]);
+  const ranked = rankFoods(query, off, 8);
+  return [...ranked, ...off.filter((f) => !ranked.includes(f))].slice(0, 8);
+}
+
+export type Shelf = 'breakfast' | 'main' | 'snack';
+/** Snack shelf filters (meals filter by cuisine or "quick"). */
+const SNACK_FILTERS: Record<string, (f: Food) => boolean> = {
+  protein: (f) => f.protein >= 10,
+  fruit: (f) => f.category === 'fruit' || f.category === 'vegetable',
+  drink: (f) => f.category === 'drink',
+  baked: (f) => f.category === 'grain' || (f.category === 'snack' && f.carbs > f.fat * 2),
+  nuts: (f) => f.category === 'fat' || /nut|almond|seed|trail/i.test(f.name),
+};
+
+/** Browse the catalog without typing: by shelf, then cuisine / quick / snack type. */
+export function browseCatalog(opts: { shelf: Shelf; filter?: string; offset?: number; limit?: number }): { foods: Food[]; total: number; filters: string[] } {
+  const inShelf = (f: Food) =>
+    opts.shelf === 'snack' ? f.role === 'snack'
+      : f.role === 'meal' && (opts.shelf === 'breakfast' ? f.mealTypes.includes('breakfast') : f.mealTypes.some((t) => t === 'lunch' || t === 'dinner'));
+  const shelf = CATALOG.filter(inShelf);
+  const f = opts.filter;
+  const match = !f ? () => true : f === 'quick' ? (x: Food) => x.prep <= 10 : SNACK_FILTERS[f] ?? ((x: Food) => x.cuisine === f);
+  // Familiar picks first (onboarding starters), then alphabetical.
+  const list = shelf.filter(match).sort((a, b) => Number(!!b.starter) - Number(!!a.starter) || a.name.localeCompare(b.name));
+  const cuisines = [...new Set(shelf.map((x) => x.cuisine).filter((c): c is string => !!c))];
+  // Most common cuisines first; tiny groups aren't worth a chip.
+  const counts = new Map(cuisines.map((c) => [c, shelf.filter((x) => x.cuisine === c).length]));
+  const filters = opts.shelf === 'snack'
+    ? Object.keys(SNACK_FILTERS)
+    : ['quick', ...cuisines.filter((c) => (counts.get(c) ?? 0) >= 4).sort((a, b) => counts.get(b)! - counts.get(a)!)];
+  const offset = opts.offset ?? 0, limit = opts.limit ?? 40;
+  return { foods: list.slice(offset, offset + limit), total: list.length, filters };
+}
+
+/** Foods the user logged recently, newest first (for one-tap repeats). */
+export async function recentFoods(env: Env, userId: string, plannable = false, limit = 12): Promise<Food[]> {
+  const rows = await env.DB.prepare(
+    'SELECT food_id, MAX(created_at) AS t FROM logs WHERE user_id = ? GROUP BY food_id ORDER BY t DESC LIMIT 40',
+  ).bind(userId).all<{ food_id: string }>();
+  const foods = await getFoods(env, rows.results.map((r) => r.food_id));
+  return rows.results.map((r) => foods.get(r.food_id)).filter((f): f is Food => !!f && (!plannable || isPlannable(f))).slice(0, limit);
 }
 
 // ---------- Open Food Facts (free, no key, ODbL) ----------

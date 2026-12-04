@@ -271,15 +271,15 @@ export const QUALITY_LABEL: Record<import('../../shared/types').DataQuality, str
   reference: 'Typical values',
   recipe_estimate: 'Estimate',
   label: 'From label',
-  ai_estimate: 'AI estimate',
+  ai_estimate: 'Rough estimate',
   user: 'Your entry',
 };
 
 export const QUALITY_HINT: Record<import('../../shared/types').DataQuality, string> = {
   usda_verified: 'Checked against USDA FoodData Central.',
-  reference: 'Typical values for this food; not yet checked against USDA.',
+  reference: 'Typical values for this food.',
   recipe_estimate: 'Mixed dish or packaged product: estimated from typical ingredients or a recipe. Can vary by brand or cook.',
-  label: 'From the product’s nutrition label (Open Food Facts).',
+  label: 'From the product’s nutrition label (via Open Food Facts).',
   ai_estimate: 'Estimated by AI from a description. Treat as a rough guide.',
   user: 'Entered by you.',
 };

@@ -6,7 +6,7 @@ import { itemMacros, type ItemRef } from '../core/planner';
 import type { Signal } from '../core/learner';
 import { type AppEnv, HttpError } from './env';
 import { createSession, createUser, endSession, normalizeCode, randomId, recoveryCode, requireUser, sha256, userFromCookie } from './auth';
-import { barcodeLookup, CATALOG, getFoods, saveFood, searchFoods } from './foods';
+import { barcodeLookup, browseCatalog, CATALOG, getFoods, recentFoods, saveFood, searchFoods, searchPackaged, type Shelf } from './foods';
 import { getProfile, getSchedule, myFoods, myFoodStatuses, recordEvent, recordSignals, recordTiming, saveProfile, saveSchedule, setFoodStatus, type SignalInput } from './userdata';
 import { applyTopUp, getOrCreatePlan, hydrate, loadRows, mealAlternatives, mealRow, replan, slotForTime } from './plan';
 import { estimateDish, parseLog } from './parse';
@@ -138,6 +138,18 @@ app.get('/foods/search', async (c) => {
   const q = c.req.query('q') ?? '';
   return c.json({ foods: await searchFoods(c.env, c.var.userId, q, 25, c.req.query('kind') === 'plannable') });
 });
+
+app.get('/foods/packaged', async (c) => c.json({ foods: await searchPackaged(c.env, c.req.query('q') ?? '') }));
+
+app.get('/foods/browse', (c) => {
+  const shelf = c.req.query('shelf') as Shelf;
+  if (!['breakfast', 'main', 'snack'].includes(shelf)) throw new HttpError(400, 'shelf must be breakfast, main or snack');
+  const filter = (c.req.query('filter') || '').slice(0, 30) || undefined;
+  const offset = Math.max(0, Math.min(2000, Number(c.req.query('offset') ?? 0) || 0));
+  return c.json(browseCatalog({ shelf, filter, offset }));
+});
+
+app.get('/foods/recent', async (c) => c.json({ foods: await recentFoods(c.env, c.var.userId, c.req.query('kind') === 'plannable') }));
 
 app.get('/foods/barcode/:code', async (c) => {
   const code = c.req.param('code');

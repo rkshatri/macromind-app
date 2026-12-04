@@ -10204,5 +10204,5994 @@
       "step": 0.5
     },
     "starter": false
+  },
+  {
+    "id": "ground-pork",
+    "name": "Ground pork, cooked",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz cooked (85 g)",
+    "grams": 85,
+    "kcal": 246,
+    "protein": 22,
+    "carbs": 0,
+    "fat": 17.5,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 15,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "pork-carnitas",
+    "name": "Pork carnitas (shredded pork)",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz (85 g)",
+    "grams": 85,
+    "kcal": 196,
+    "protein": 22,
+    "carbs": 0,
+    "fat": 12,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 10,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "chorizo",
+    "name": "Chorizo, cooked",
+    "brand": null,
+    "category": "protein",
+    "serving": "2 oz (56 g)",
+    "grams": 56,
+    "kcal": 227,
+    "protein": 13,
+    "carbs": 1,
+    "fat": 19,
+    "fiber": 0,
+    "mealTypes": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "ground-lamb",
+    "name": "Ground lamb, cooked",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz cooked (85 g)",
+    "grams": 85,
+    "kcal": 237,
+    "protein": 21,
+    "carbs": 0,
+    "fat": 17,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 15,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "beef-stew-meat",
+    "name": "Beef chuck, stewed",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz cooked (85 g)",
+    "grams": 85,
+    "kcal": 186,
+    "protein": 24,
+    "carbs": 0,
+    "fat": 10,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 60,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "flank-steak",
+    "name": "Flank steak, cooked",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz cooked (85 g)",
+    "grams": 85,
+    "kcal": 159,
+    "protein": 24,
+    "carbs": 0,
+    "fat": 7,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 15,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "chicken-tenders",
+    "name": "Breaded chicken tenders",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 pieces (100 g)",
+    "grams": 100,
+    "kcal": 243,
+    "protein": 17,
+    "carbs": 15,
+    "fat": 13,
+    "fiber": 1,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 15,
+    "diet": [
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "turkey-bacon",
+    "name": "Turkey bacon",
+    "brand": null,
+    "category": "protein",
+    "serving": "2 slices (28 g)",
+    "grams": 28,
+    "kcal": 90,
+    "protein": 8,
+    "carbs": 1,
+    "fat": 6,
+    "fiber": 0,
+    "mealTypes": [
+      "breakfast",
+      "lunch"
+    ],
+    "role": "side",
+    "prep": 5,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "deli-roast-beef",
+    "name": "Deli roast beef",
+    "brand": null,
+    "category": "protein",
+    "serving": "2 oz (56 g)",
+    "grams": 56,
+    "kcal": 70,
+    "protein": 11,
+    "carbs": 1,
+    "fat": 2.5,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "salami",
+    "name": "Salami",
+    "brand": null,
+    "category": "protein",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 112,
+    "protein": 6,
+    "carbs": 0.5,
+    "fat": 9.5,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "baked-tofu",
+    "name": "Baked marinated tofu",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz (85 g)",
+    "grams": 85,
+    "kcal": 146,
+    "protein": 15,
+    "carbs": 4,
+    "fat": 8,
+    "fiber": 1,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "soy",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "crab-meat",
+    "name": "Crab meat, cooked",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz (85 g)",
+    "grams": 85,
+    "kcal": 73,
+    "protein": 16,
+    "carbs": 0,
+    "fat": 1,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 5,
+    "diet": [
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "shellfish"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "scallops",
+    "name": "Scallops, seared",
+    "brand": null,
+    "category": "protein",
+    "serving": "3 oz (85 g)",
+    "grams": 85,
+    "kcal": 95,
+    "protein": 17,
+    "carbs": 4.5,
+    "fat": 1,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 10,
+    "diet": [
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "shellfish"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "canned-salmon",
+    "name": "Canned salmon, drained",
+    "brand": null,
+    "category": "protein",
+    "serving": "1/2 can (85 g)",
+    "grams": 85,
+    "kcal": 134,
+    "protein": 20,
+    "carbs": 0,
+    "fat": 6,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 0,
+    "diet": [
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "udon-noodles",
+    "name": "Udon noodles, cooked",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup cooked (200 g)",
+    "grams": 200,
+    "kcal": 194,
+    "protein": 6,
+    "carbs": 42,
+    "fat": 0.5,
+    "fiber": 1.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "egg-noodles",
+    "name": "Egg noodles, cooked",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup cooked (160 g)",
+    "grams": 160,
+    "kcal": 214,
+    "protein": 7,
+    "carbs": 40,
+    "fat": 3.3,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "egg"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "gnocchi",
+    "name": "Potato gnocchi",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup (150 g)",
+    "grams": 150,
+    "kcal": 230,
+    "protein": 5,
+    "carbs": 50,
+    "fat": 1.5,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cheese-tortellini",
+    "name": "Cheese tortellini, cooked",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup cooked (120 g)",
+    "grams": 120,
+    "kcal": 268,
+    "protein": 12,
+    "carbs": 38,
+    "fat": 8,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "farro",
+    "name": "Farro, cooked",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup cooked (170 g)",
+    "grams": 170,
+    "kcal": 212,
+    "protein": 7.5,
+    "carbs": 45,
+    "fat": 1.3,
+    "fiber": 5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 30,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "bulgur",
+    "name": "Bulgur, cooked",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup cooked (180 g)",
+    "grams": 180,
+    "kcal": 146,
+    "protein": 5.6,
+    "carbs": 34,
+    "fat": 0.4,
+    "fiber": 8,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 15,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "fried-rice",
+    "name": "Fried rice (takeout style)",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup (160 g)",
+    "grams": 160,
+    "kcal": 252,
+    "protein": 6,
+    "carbs": 42,
+    "fat": 7,
+    "fiber": 1.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "egg",
+      "soy",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "coconut-rice",
+    "name": "Coconut rice",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup (180 g)",
+    "grams": 180,
+    "kcal": 275,
+    "protein": 4,
+    "carbs": 45,
+    "fat": 9,
+    "fiber": 1,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 25,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "taco-shells",
+    "name": "Hard taco shells",
+    "brand": null,
+    "category": "grain",
+    "serving": "2 shells (26 g)",
+    "grams": 26,
+    "kcal": 118,
+    "protein": 1.8,
+    "carbs": 16,
+    "fat": 5.6,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "hoagie-roll",
+    "name": "Hoagie roll",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 roll (85 g)",
+    "grams": 85,
+    "kcal": 235,
+    "protein": 8,
+    "carbs": 45,
+    "fat": 3,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "baguette",
+    "name": "Baguette",
+    "brand": null,
+    "category": "grain",
+    "serving": "2 oz piece (57 g)",
+    "grams": 57,
+    "kcal": 146,
+    "protein": 5,
+    "carbs": 30,
+    "fat": 1,
+    "fiber": 1.5,
+    "mealTypes": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "ciabatta",
+    "name": "Ciabatta roll",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 roll (70 g)",
+    "grams": 70,
+    "kcal": 185,
+    "protein": 6.5,
+    "carbs": 36,
+    "fat": 2,
+    "fiber": 1.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "waffles",
+    "name": "Waffles (toaster)",
+    "brand": null,
+    "category": "grain",
+    "serving": "2 waffles (70 g)",
+    "grams": 70,
+    "kcal": 194,
+    "protein": 4.5,
+    "carbs": 30,
+    "fat": 6.5,
+    "fiber": 1,
+    "mealTypes": [
+      "breakfast"
+    ],
+    "role": "side",
+    "prep": 5,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "biscuit",
+    "name": "Buttermilk biscuit",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 biscuit (60 g)",
+    "grams": 60,
+    "kcal": 212,
+    "protein": 4,
+    "carbs": 27,
+    "fat": 10,
+    "fiber": 1,
+    "mealTypes": [
+      "breakfast"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "croissant-plain",
+    "name": "Butter croissant (for sandwiches)",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 croissant (57 g)",
+    "grams": 57,
+    "kcal": 228,
+    "protein": 4.7,
+    "carbs": 26,
+    "fat": 12,
+    "fiber": 1.5,
+    "mealTypes": [
+      "breakfast",
+      "lunch"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy",
+      "egg"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "arepa",
+    "name": "Corn arepa",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 arepa (90 g)",
+    "grams": 90,
+    "kcal": 179,
+    "protein": 4,
+    "carbs": 35,
+    "fat": 3,
+    "fiber": 2,
+    "mealTypes": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 15,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "sweet-plantains",
+    "name": "Sweet plantains, fried",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup (150 g)",
+    "grams": 150,
+    "kcal": 232,
+    "protein": 1.5,
+    "carbs": 48,
+    "fat": 4.5,
+    "fiber": 3.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 15,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "grits",
+    "name": "Grits, cooked",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup cooked (240 g)",
+    "grams": 240,
+    "kcal": 146,
+    "protein": 3.5,
+    "carbs": 31,
+    "fat": 1,
+    "fiber": 0.7,
+    "mealTypes": [
+      "breakfast"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "potstickers",
+    "name": "Pork potstickers",
+    "brand": null,
+    "category": "protein",
+    "serving": "6 pieces (130 g)",
+    "grams": 130,
+    "kcal": 262,
+    "protein": 12,
+    "carbs": 32,
+    "fat": 10,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "main",
+    "prep": 10,
+    "diet": [
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "veggie-dumplings",
+    "name": "Vegetable dumplings",
+    "brand": null,
+    "category": "grain",
+    "serving": "6 pieces (130 g)",
+    "grams": 130,
+    "kcal": 212,
+    "protein": 7,
+    "carbs": 34,
+    "fat": 6,
+    "fiber": 3,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "peanut-sauce",
+    "name": "Peanut sauce",
+    "brand": null,
+    "category": "fat",
+    "serving": "2 tbsp (32 g)",
+    "grams": 32,
+    "kcal": 106,
+    "protein": 3,
+    "carbs": 6,
+    "fat": 8,
+    "fiber": 0.8,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "peanut",
+      "soy",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "hoisin-sauce",
+    "name": "Hoisin sauce",
+    "brand": null,
+    "category": "other",
+    "serving": "1 tbsp (16 g)",
+    "grams": 16,
+    "kcal": 34,
+    "protein": 0.5,
+    "carbs": 7,
+    "fat": 0.5,
+    "fiber": 0.4,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "soy",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "sweet-chili-sauce",
+    "name": "Sweet chili sauce",
+    "brand": null,
+    "category": "other",
+    "serving": "1 tbsp (19 g)",
+    "grams": 19,
+    "kcal": 34,
+    "protein": 0,
+    "carbs": 8.5,
+    "fat": 0,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "gochujang",
+    "name": "Gochujang",
+    "brand": null,
+    "category": "other",
+    "serving": "1 tbsp (20 g)",
+    "grams": 20,
+    "kcal": 42,
+    "protein": 1,
+    "carbs": 9,
+    "fat": 0.3,
+    "fiber": 0.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "soy",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "curry-sauce",
+    "name": "Coconut curry sauce",
+    "brand": null,
+    "category": "other",
+    "serving": "1/2 cup (120 g)",
+    "grams": 120,
+    "kcal": 164,
+    "protein": 2,
+    "carbs": 8,
+    "fat": 14,
+    "fiber": 1,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "enchilada-sauce",
+    "name": "Enchilada sauce",
+    "brand": null,
+    "category": "other",
+    "serving": "1/2 cup (120 g)",
+    "grams": 120,
+    "kcal": 61,
+    "protein": 1.5,
+    "carbs": 8,
+    "fat": 3,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "alfredo-sauce",
+    "name": "Alfredo sauce",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1/4 cup (60 g)",
+    "grams": 60,
+    "kcal": 110,
+    "protein": 2,
+    "carbs": 3,
+    "fat": 10,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "buffalo-sauce",
+    "name": "Buffalo sauce",
+    "brand": null,
+    "category": "other",
+    "serving": "2 tbsp (30 g)",
+    "grams": 30,
+    "kcal": 49,
+    "protein": 0,
+    "carbs": 1,
+    "fat": 5,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "ketchup",
+    "name": "Ketchup",
+    "brand": null,
+    "category": "other",
+    "serving": "1 tbsp (17 g)",
+    "grams": 17,
+    "kcal": 19,
+    "protein": 0.2,
+    "carbs": 4.5,
+    "fat": 0,
+    "fiber": 0,
+    "mealTypes": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "sweet-sour-sauce",
+    "name": "Sweet and sour sauce",
+    "brand": null,
+    "category": "other",
+    "serving": "2 tbsp (35 g)",
+    "grams": 35,
+    "kcal": 60,
+    "protein": 0,
+    "carbs": 15,
+    "fat": 0,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "queso",
+    "name": "Queso dip",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1/4 cup (60 g)",
+    "grams": 60,
+    "kcal": 117,
+    "protein": 4,
+    "carbs": 5,
+    "fat": 9,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "gravy",
+    "name": "Brown gravy",
+    "brand": null,
+    "category": "other",
+    "serving": "1/4 cup (60 g)",
+    "grams": 60,
+    "kcal": 34,
+    "protein": 1,
+    "carbs": 4,
+    "fat": 1.5,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "carrots",
+    "name": "Carrots",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "1 cup chopped (128 g)",
+    "grams": 128,
+    "kcal": 48,
+    "protein": 1.2,
+    "carbs": 12,
+    "fat": 0.3,
+    "fiber": 3.6,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "eggplant",
+    "name": "Eggplant, cooked",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "1 cup (100 g)",
+    "grams": 100,
+    "kcal": 35,
+    "protein": 0.8,
+    "carbs": 8.7,
+    "fat": 0.2,
+    "fiber": 2.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 15,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "bean-sprouts",
+    "name": "Bean sprouts",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "1 cup (104 g)",
+    "grams": 104,
+    "kcal": 34,
+    "protein": 3,
+    "carbs": 6,
+    "fat": 0.2,
+    "fiber": 1.9,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "swiss-cheese",
+    "name": "Swiss cheese",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 slice (28 g)",
+    "grams": 28,
+    "kcal": 110,
+    "protein": 7.5,
+    "carbs": 0.4,
+    "fat": 8.7,
+    "fiber": 0,
+    "mealTypes": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "provolone",
+    "name": "Provolone",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 slice (28 g)",
+    "grams": 28,
+    "kcal": 98,
+    "protein": 7,
+    "carbs": 0.6,
+    "fat": 7.5,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "goat-cheese",
+    "name": "Goat cheese",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 97,
+    "protein": 5.3,
+    "carbs": 0,
+    "fat": 8.4,
+    "fiber": 0,
+    "mealTypes": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "coleslaw",
+    "name": "Coleslaw",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "1/2 cup (90 g)",
+    "grams": 90,
+    "kcal": 130,
+    "protein": 1,
+    "carbs": 12,
+    "fat": 9,
+    "fiber": 1.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "tomato-soup",
+    "name": "Tomato soup",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "1 cup (250 g)",
+    "grams": 250,
+    "kcal": 94,
+    "protein": 2,
+    "carbs": 18,
+    "fat": 2,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 5,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "black-bean-soup",
+    "name": "Black bean soup",
+    "brand": null,
+    "category": "legume",
+    "serving": "1 cup (250 g)",
+    "grams": 250,
+    "kcal": 160,
+    "protein": 10,
+    "carbs": 30,
+    "fat": 2,
+    "fiber": 9,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 5,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cornbread",
+    "name": "Cornbread",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 piece (60 g)",
+    "grams": 60,
+    "kcal": 179,
+    "protein": 4,
+    "carbs": 28,
+    "fat": 6,
+    "fiber": 1.5,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "mac-and-cheese",
+    "name": "Mac and cheese",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 cup (200 g)",
+    "grams": 200,
+    "kcal": 376,
+    "protein": 13,
+    "carbs": 46,
+    "fat": 16,
+    "fiber": 2,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 10,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "edamame-shelled",
+    "name": "Shelled edamame",
+    "brand": null,
+    "category": "legume",
+    "serving": "1/2 cup (75 g)",
+    "grams": 75,
+    "kcal": 90,
+    "protein": 8.5,
+    "carbs": 7,
+    "fat": 4,
+    "fiber": 4,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 5,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "acai-base",
+    "name": "Acai smoothie base",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1 cup blended (200 g)",
+    "grams": 200,
+    "kcal": 163,
+    "protein": 2,
+    "carbs": 30,
+    "fat": 5,
+    "fiber": 5,
+    "mealTypes": [
+      "breakfast"
+    ],
+    "role": "side",
+    "prep": 5,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cream",
+    "name": "Heavy cream",
+    "brand": null,
+    "category": "dairy",
+    "serving": "2 tbsp (30 g)",
+    "grams": 30,
+    "kcal": 106,
+    "protein": 0.9,
+    "carbs": 0.9,
+    "fat": 11,
+    "fiber": 0,
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "role": "side",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "turkey-cheese-roll-ups",
+    "name": "Turkey and cheese roll-ups",
+    "brand": null,
+    "category": "protein",
+    "serving": "2 oz turkey + 1 slice cheese (84 g)",
+    "grams": 84,
+    "kcal": 131,
+    "protein": 15,
+    "carbs": 2,
+    "fat": 7,
+    "fiber": 0,
+    "mealTypes": [
+      "snack",
+      "lunch"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cottage-cheese-pineapple",
+    "name": "Cottage cheese with pineapple",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1/2 cup each (195 g)",
+    "grams": 195,
+    "kcal": 143,
+    "protein": 12,
+    "carbs": 19,
+    "fat": 2.3,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "greek-yogurt-honey",
+    "name": "Greek yogurt with honey",
+    "brand": null,
+    "category": "dairy",
+    "serving": "3/4 cup + 1 tbsp honey (191 g)",
+    "grams": 191,
+    "kcal": 166,
+    "protein": 17,
+    "carbs": 23,
+    "fat": 0.7,
+    "fiber": 0,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": true
+  },
+  {
+    "id": "peanut-butter-toast",
+    "name": "Peanut butter toast",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 slice + 1 tbsp peanut butter (48 g)",
+    "grams": 48,
+    "kcal": 164,
+    "protein": 7,
+    "carbs": 14,
+    "fat": 9.5,
+    "fiber": 3,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "peanut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "avocado-toast-snack",
+    "name": "Avocado toast (1 slice)",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 slice + 1/4 avocado (66 g)",
+    "grams": 66,
+    "kcal": 134,
+    "protein": 4,
+    "carbs": 15,
+    "fat": 7.5,
+    "fiber": 5,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "banana-peanut-butter",
+    "name": "Banana with peanut butter",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1 banana + 1 tbsp peanut butter (134 g)",
+    "grams": 134,
+    "kcal": 208,
+    "protein": 5,
+    "carbs": 30,
+    "fat": 8.5,
+    "fiber": 4,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "peanut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": true
+  },
+  {
+    "id": "celery-peanut-butter",
+    "name": "Celery with peanut butter",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "2 stalks + 2 tbsp peanut butter (112 g)",
+    "grams": 112,
+    "kcal": 204,
+    "protein": 7.5,
+    "carbs": 9,
+    "fat": 16,
+    "fiber": 3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "peanut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "hummus-pita",
+    "name": "Hummus with pita",
+    "brand": null,
+    "category": "legume",
+    "serving": "1/4 cup hummus + 1/2 pita (92 g)",
+    "grams": 92,
+    "kcal": 176,
+    "protein": 6.5,
+    "carbs": 25,
+    "fat": 6.5,
+    "fiber": 4.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "sesame"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "guacamole-chips",
+    "name": "Guacamole and tortilla chips",
+    "brand": null,
+    "category": "snack",
+    "serving": "1/4 cup guac + 1 oz chips (88 g)",
+    "grams": 88,
+    "kcal": 225,
+    "protein": 3,
+    "carbs": 22,
+    "fat": 15,
+    "fiber": 5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "chips-salsa",
+    "name": "Tortilla chips and salsa",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 oz chips + 1/4 cup salsa (93 g)",
+    "grams": 93,
+    "kcal": 156,
+    "protein": 2.5,
+    "carbs": 22,
+    "fat": 7,
+    "fiber": 2.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "caprese-bites",
+    "name": "Mozzarella and cherry tomatoes",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 oz mozzarella + 1/2 cup tomatoes (103 g)",
+    "grams": 103,
+    "kcal": 94,
+    "protein": 6.5,
+    "carbs": 4,
+    "fat": 6,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "deviled-eggs",
+    "name": "Deviled eggs",
+    "brand": null,
+    "category": "protein",
+    "serving": "2 halves (60 g)",
+    "grams": 60,
+    "kcal": 116,
+    "protein": 6,
+    "carbs": 0.5,
+    "fat": 10,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "egg"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "tuna-crackers",
+    "name": "Tuna with crackers",
+    "brand": null,
+    "category": "protein",
+    "serving": "1 pouch tuna + 6 crackers (102 g)",
+    "grams": 102,
+    "kcal": 173,
+    "protein": 17,
+    "carbs": 16,
+    "fat": 5,
+    "fiber": 2,
+    "mealTypes": [
+      "snack",
+      "lunch"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "fish",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "protein-pudding",
+    "name": "High-protein pudding cup",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 cup (140 g)",
+    "grams": 140,
+    "kcal": 126,
+    "protein": 20,
+    "carbs": 8,
+    "fat": 1.5,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "protein-cookie",
+    "name": "Protein cookie",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 cookie (57 g)",
+    "grams": 57,
+    "kcal": 232,
+    "protein": 16,
+    "carbs": 27,
+    "fat": 8,
+    "fiber": 6,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "protein-chips",
+    "name": "Protein chips",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 bag (32 g)",
+    "grams": 32,
+    "kcal": 119,
+    "protein": 15,
+    "carbs": 4,
+    "fat": 5,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "overnight-oats-cup",
+    "name": "Overnight oats cup",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 jar (200 g)",
+    "grams": 200,
+    "kcal": 253,
+    "protein": 10,
+    "carbs": 40,
+    "fat": 7,
+    "fiber": 5,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "chia-pudding",
+    "name": "Chia pudding",
+    "brand": null,
+    "category": "other",
+    "serving": "1/2 cup (120 g)",
+    "grams": 120,
+    "kcal": 155,
+    "protein": 5,
+    "carbs": 18,
+    "fat": 9,
+    "fiber": 9,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "tree_nut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "energy-balls",
+    "name": "Peanut butter oat energy balls",
+    "brand": null,
+    "category": "snack",
+    "serving": "2 balls (40 g)",
+    "grams": 40,
+    "kcal": 162,
+    "protein": 4,
+    "carbs": 20,
+    "fat": 8,
+    "fiber": 3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "peanut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "fig-bars",
+    "name": "Fig bars",
+    "brand": null,
+    "category": "snack",
+    "serving": "2 bars (40 g)",
+    "grams": 40,
+    "kcal": 131,
+    "protein": 1.5,
+    "carbs": 30,
+    "fat": 1,
+    "fiber": 2,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "graham-crackers",
+    "name": "Graham crackers",
+    "brand": null,
+    "category": "snack",
+    "serving": "2 sheets (28 g)",
+    "grams": 28,
+    "kcal": 121,
+    "protein": 2,
+    "carbs": 22,
+    "fat": 3,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "banana-bread",
+    "name": "Banana bread",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 slice (60 g)",
+    "grams": 60,
+    "kcal": 219,
+    "protein": 3,
+    "carbs": 32,
+    "fat": 9,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "frozen-yogurt",
+    "name": "Frozen yogurt",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 cup (140 g)",
+    "grams": 140,
+    "kcal": 184,
+    "protein": 4,
+    "carbs": 33,
+    "fat": 4,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "fruit-popsicle",
+    "name": "Fruit popsicle",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1 bar (77 g)",
+    "grams": 77,
+    "kcal": 71,
+    "protein": 0,
+    "carbs": 18,
+    "fat": 0,
+    "fiber": 0.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "dried-mango",
+    "name": "Dried mango",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1/4 cup (40 g)",
+    "grams": 40,
+    "kcal": 130,
+    "protein": 1,
+    "carbs": 31,
+    "fat": 0.5,
+    "fiber": 1.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "dried-apricots",
+    "name": "Dried apricots",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1/4 cup (33 g)",
+    "grams": 33,
+    "kcal": 81,
+    "protein": 1.1,
+    "carbs": 20,
+    "fat": 0.2,
+    "fiber": 2.4,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "apple-chips",
+    "name": "Baked apple chips",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 95,
+    "protein": 0.5,
+    "carbs": 24,
+    "fat": 0.3,
+    "fiber": 3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "veggie-straws",
+    "name": "Veggie straws",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 134,
+    "protein": 1,
+    "carbs": 17,
+    "fat": 7,
+    "fiber": 0.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "pita-chips",
+    "name": "Pita chips",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 131,
+    "protein": 3,
+    "carbs": 19,
+    "fat": 5,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "pork-rinds",
+    "name": "Pork rinds",
+    "brand": null,
+    "category": "protein",
+    "serving": "1/2 oz (14 g)",
+    "grams": 14,
+    "kcal": 74,
+    "protein": 8.5,
+    "carbs": 0,
+    "fat": 4.5,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "meat-stick",
+    "name": "Beef meat stick",
+    "brand": null,
+    "category": "protein",
+    "serving": "1 stick (28 g)",
+    "grams": 28,
+    "kcal": 108,
+    "protein": 8,
+    "carbs": 1,
+    "fat": 8,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "salami-cheese",
+    "name": "Salami and cheese",
+    "brand": null,
+    "category": "protein",
+    "serving": "1 oz each (56 g)",
+    "grams": 56,
+    "kcal": 218,
+    "protein": 13,
+    "carbs": 1,
+    "fat": 18,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "roasted-edamame",
+    "name": "Dry-roasted edamame",
+    "brand": null,
+    "category": "legume",
+    "serving": "1/4 cup (30 g)",
+    "grams": 30,
+    "kcal": 136,
+    "protein": 14,
+    "carbs": 9,
+    "fat": 6,
+    "fiber": 5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cucumber-tzatziki",
+    "name": "Cucumber with tzatziki",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "1 cup cucumber + 1/4 cup tzatziki (164 g)",
+    "grams": 164,
+    "kcal": 74,
+    "protein": 3,
+    "carbs": 7,
+    "fat": 4,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "veggies-ranch",
+    "name": "Veggies with ranch",
+    "brand": null,
+    "category": "vegetable",
+    "serving": "1 cup veggies + 2 tbsp ranch (150 g)",
+    "grams": 150,
+    "kcal": 154,
+    "protein": 1.5,
+    "carbs": 9,
+    "fat": 13,
+    "fiber": 2.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy",
+      "egg"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "dark-chocolate-almonds",
+    "name": "Dark chocolate almonds",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 159,
+    "protein": 3.5,
+    "carbs": 13,
+    "fat": 11,
+    "fiber": 3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "tree_nut",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "peanut-butter-cups",
+    "name": "Peanut butter cups",
+    "brand": null,
+    "category": "snack",
+    "serving": "2 cups (42 g)",
+    "grams": 42,
+    "kcal": 229,
+    "protein": 4.5,
+    "carbs": 24,
+    "fat": 13,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "peanut",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "glazed-donut",
+    "name": "Glazed donut",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 donut (64 g)",
+    "grams": 64,
+    "kcal": 260,
+    "protein": 3,
+    "carbs": 31,
+    "fat": 14,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "soft-pretzel",
+    "name": "Soft pretzel (small)",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 small pretzel (60 g)",
+    "grams": 60,
+    "kcal": 200,
+    "protein": 5,
+    "carbs": 42,
+    "fat": 1.6,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "hot-chocolate",
+    "name": "Hot chocolate with milk",
+    "brand": null,
+    "category": "drink",
+    "serving": "1 cup (250 g)",
+    "grams": 250,
+    "kcal": 184,
+    "protein": 8,
+    "carbs": 26,
+    "fat": 5.5,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "iced-coffee",
+    "name": "Iced coffee with milk and syrup",
+    "brand": null,
+    "category": "drink",
+    "serving": "16 fl oz (475 ml)",
+    "grams": 475,
+    "kcal": 163,
+    "protein": 4,
+    "carbs": 30,
+    "fat": 3,
+    "fiber": 0,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cappuccino",
+    "name": "Cappuccino (2% milk)",
+    "brand": null,
+    "category": "drink",
+    "serving": "12 fl oz (355 ml)",
+    "grams": 355,
+    "kcal": 116,
+    "protein": 8,
+    "carbs": 11,
+    "fat": 4.5,
+    "fiber": 0,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "green-smoothie",
+    "name": "Green smoothie (spinach, banana, mango)",
+    "brand": null,
+    "category": "drink",
+    "serving": "16 fl oz (450 ml)",
+    "grams": 450,
+    "kcal": 174,
+    "protein": 4,
+    "carbs": 38,
+    "fat": 2,
+    "fiber": 6,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "kombucha",
+    "name": "Kombucha",
+    "brand": null,
+    "category": "drink",
+    "serving": "16 fl oz (475 ml)",
+    "grams": 475,
+    "kcal": 48,
+    "protein": 0,
+    "carbs": 12,
+    "fat": 0,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "lemonade",
+    "name": "Lemonade",
+    "brand": null,
+    "category": "drink",
+    "serving": "12 fl oz (355 ml)",
+    "grams": 355,
+    "kcal": 160,
+    "protein": 0,
+    "carbs": 40,
+    "fat": 0,
+    "fiber": 0,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "matcha-latte",
+    "name": "Matcha latte (oat milk)",
+    "brand": null,
+    "category": "drink",
+    "serving": "12 fl oz (355 ml)",
+    "grams": 355,
+    "kcal": 155,
+    "protein": 3,
+    "carbs": 25,
+    "fat": 5,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "boba-tea",
+    "name": "Bubble tea with milk",
+    "brand": null,
+    "category": "drink",
+    "serving": "16 fl oz (475 ml)",
+    "grams": 475,
+    "kcal": 290,
+    "protein": 2,
+    "carbs": 55,
+    "fat": 7,
+    "fiber": 0.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "plant-protein-bar",
+    "name": "Plant protein bar",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 bar (60 g)",
+    "grams": 60,
+    "kcal": 225,
+    "protein": 15,
+    "carbs": 25,
+    "fat": 9,
+    "fiber": 8,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "nut-bar",
+    "name": "Fruit and nut bar",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 bar (40 g)",
+    "grams": 40,
+    "kcal": 217,
+    "protein": 6,
+    "carbs": 16,
+    "fat": 15,
+    "fiber": 3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "tree_nut",
+      "peanut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "cheese-quesadilla-snack",
+    "name": "Mini cheese quesadilla",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 small tortilla + 1 oz cheese (60 g)",
+    "grams": 60,
+    "kcal": 184,
+    "protein": 9,
+    "carbs": 15,
+    "fat": 10,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "mini-bagel-cream-cheese",
+    "name": "Mini bagel with cream cheese",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 mini bagel + 1 tbsp cream cheese (50 g)",
+    "grams": 50,
+    "kcal": 144,
+    "protein": 4,
+    "carbs": 20,
+    "fat": 5.5,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "egg-white-bites",
+    "name": "Egg white bites",
+    "brand": null,
+    "category": "protein",
+    "serving": "2 bites (130 g)",
+    "grams": 130,
+    "kcal": 151,
+    "protein": 13,
+    "carbs": 9,
+    "fat": 7,
+    "fiber": 0,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "shrimp-cocktail",
+    "name": "Shrimp cocktail",
+    "brand": null,
+    "category": "protein",
+    "serving": "6 large shrimp + sauce (100 g)",
+    "grams": 100,
+    "kcal": 104,
+    "protein": 16,
+    "carbs": 8,
+    "fat": 1,
+    "fiber": 0.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "shellfish"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "smoked-salmon-cucumber",
+    "name": "Smoked salmon on cucumber",
+    "brand": null,
+    "category": "protein",
+    "serving": "2 oz salmon + 1 cup cucumber (161 g)",
+    "grams": 161,
+    "kcal": 86,
+    "protein": 11,
+    "carbs": 4,
+    "fat": 3,
+    "fiber": 0.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "fish"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "yogurt-parfait",
+    "name": "Yogurt parfait",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 cup (250 g)",
+    "grams": 250,
+    "kcal": 268,
+    "protein": 15,
+    "carbs": 40,
+    "fat": 6,
+    "fiber": 3,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "dairy",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "apple-cheddar",
+    "name": "Apple with cheddar",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1 apple + 1 oz cheddar (210 g)",
+    "grams": 210,
+    "kcal": 207,
+    "protein": 7.5,
+    "carbs": 25,
+    "fat": 9.5,
+    "fiber": 4.4,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "coconut-yogurt",
+    "name": "Coconut yogurt",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 cup (150 g)",
+    "grams": 150,
+    "kcal": 139,
+    "protein": 1,
+    "carbs": 14,
+    "fat": 9,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "soy-yogurt",
+    "name": "Soy yogurt",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 cup (150 g)",
+    "grams": 150,
+    "kcal": 109,
+    "protein": 6,
+    "carbs": 15,
+    "fat": 3,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "kettle-corn",
+    "name": "Kettle corn",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 136,
+    "protein": 2,
+    "carbs": 20,
+    "fat": 6,
+    "fiber": 3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "ice-cream-sandwich",
+    "name": "Ice cream sandwich",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 sandwich (60 g)",
+    "grams": 60,
+    "kcal": 184,
+    "protein": 3,
+    "carbs": 30,
+    "fat": 6,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "brownie",
+    "name": "Brownie",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 square (56 g)",
+    "grams": 56,
+    "kcal": 262,
+    "protein": 3,
+    "carbs": 36,
+    "fat": 12,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "dates-almond-butter",
+    "name": "Dates with almond butter",
+    "brand": null,
+    "category": "fruit",
+    "serving": "2 dates + 1 tbsp almond butter (64 g)",
+    "grams": 64,
+    "kcal": 237,
+    "protein": 4,
+    "carbs": 37,
+    "fat": 9,
+    "fiber": 4,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "tree_nut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cucumber-roll",
+    "name": "Cucumber sushi roll",
+    "brand": null,
+    "category": "grain",
+    "serving": "6 pieces (120 g)",
+    "grams": 120,
+    "kcal": 136,
+    "protein": 3.5,
+    "carbs": 30,
+    "fat": 0.5,
+    "fiber": 1.5,
+    "mealTypes": [
+      "snack",
+      "lunch"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "summer-rolls",
+    "name": "Shrimp summer rolls",
+    "brand": null,
+    "category": "grain",
+    "serving": "2 rolls (200 g)",
+    "grams": 200,
+    "kcal": 198,
+    "protein": 12,
+    "carbs": 34,
+    "fat": 2,
+    "fiber": 2,
+    "mealTypes": [
+      "snack",
+      "lunch"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "shellfish"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "samosa",
+    "name": "Vegetable samosa",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 samosa (100 g)",
+    "grams": 100,
+    "kcal": 259,
+    "protein": 5,
+    "carbs": 32,
+    "fat": 13,
+    "fiber": 3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "beef-empanada",
+    "name": "Beef empanada",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 empanada (110 g)",
+    "grams": 110,
+    "kcal": 288,
+    "protein": 11,
+    "carbs": 28,
+    "fat": 15,
+    "fiber": 1.5,
+    "mealTypes": [
+      "snack",
+      "lunch"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "egg"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "egg-roll",
+    "name": "Pork egg roll",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 roll (85 g)",
+    "grams": 85,
+    "kcal": 193,
+    "protein": 7,
+    "carbs": 22,
+    "fat": 9,
+    "fiber": 2,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "soy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "chicken-nuggets",
+    "name": "Chicken nuggets",
+    "brand": null,
+    "category": "protein",
+    "serving": "6 pieces (96 g)",
+    "grams": 96,
+    "kcal": 267,
+    "protein": 14,
+    "carbs": 15,
+    "fat": 17,
+    "fiber": 1,
+    "mealTypes": [
+      "snack",
+      "lunch"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "mixed-fruit-bowl",
+    "name": "Fruit salad",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1 cup (160 g)",
+    "grams": 160,
+    "kcal": 90,
+    "protein": 1,
+    "carbs": 22,
+    "fat": 0.3,
+    "fiber": 2.5,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "rice-pudding",
+    "name": "Rice pudding",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1/2 cup (113 g)",
+    "grams": 113,
+    "kcal": 140,
+    "protein": 3.5,
+    "carbs": 25,
+    "fat": 3,
+    "fiber": 0.3,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "oatmeal-cookie",
+    "name": "Oatmeal raisin cookie",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 large cookie (40 g)",
+    "grams": 40,
+    "kcal": 178,
+    "protein": 2.5,
+    "carbs": 27,
+    "fat": 7,
+    "fiber": 1.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "egg",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "cheese-stick-crackers",
+    "name": "Cheese stick and whole grain crackers",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1 stick + 6 crackers (58 g)",
+    "grams": 58,
+    "kcal": 169,
+    "protein": 9,
+    "carbs": 14,
+    "fat": 9,
+    "fiber": 2,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "dairy",
+      "wheat"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "peanut-butter-crackers",
+    "name": "Peanut butter sandwich crackers",
+    "brand": null,
+    "category": "snack",
+    "serving": "1 pack (39 g)",
+    "grams": 39,
+    "kcal": 195,
+    "protein": 5,
+    "carbs": 22,
+    "fat": 10,
+    "fiber": 1.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian"
+    ],
+    "allergens": [
+      "wheat",
+      "peanut",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
+  },
+  {
+    "id": "tortilla-pb-banana",
+    "name": "Peanut butter banana roll-up",
+    "brand": null,
+    "category": "grain",
+    "serving": "1 tortilla + 1 tbsp PB + 1/2 banana (125 g)",
+    "grams": 125,
+    "kcal": 292,
+    "protein": 8,
+    "carbs": 40,
+    "fat": 12,
+    "fiber": 4,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "dairy_free"
+    ],
+    "allergens": [
+      "wheat",
+      "peanut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "trail-mix-chocolate",
+    "name": "Trail mix with chocolate",
+    "brand": null,
+    "category": "snack",
+    "serving": "1/4 cup (38 g)",
+    "grams": 38,
+    "kcal": 196,
+    "protein": 5,
+    "carbs": 18,
+    "fat": 12,
+    "fiber": 2,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "peanut",
+      "tree_nut",
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "roasted-almonds-salted",
+    "name": "Roasted salted almonds",
+    "brand": null,
+    "category": "fat",
+    "serving": "1 oz (28 g)",
+    "grams": 28,
+    "kcal": 176,
+    "protein": 6,
+    "carbs": 6,
+    "fat": 15,
+    "fiber": 3.5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [
+      "tree_nut"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "sunflower-butter-apple",
+    "name": "Apple with sunflower butter",
+    "brand": null,
+    "category": "fruit",
+    "serving": "1 apple + 1 tbsp sunflower butter (198 g)",
+    "grams": 198,
+    "kcal": 190,
+    "protein": 3,
+    "carbs": 28,
+    "fat": 8.5,
+    "fiber": 5,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "vegan",
+      "pescatarian",
+      "gluten_free",
+      "dairy_free"
+    ],
+    "allergens": [],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "cottage-cheese-berries",
+    "name": "Cottage cheese with berries",
+    "brand": null,
+    "category": "dairy",
+    "serving": "1/2 cup cottage cheese + 1/2 cup berries (188 g)",
+    "grams": 188,
+    "kcal": 126,
+    "protein": 13,
+    "carbs": 14,
+    "fat": 2.5,
+    "fiber": 2,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "kefir-smoothie",
+    "name": "Kefir berry smoothie",
+    "brand": null,
+    "category": "drink",
+    "serving": "12 fl oz (355 ml)",
+    "grams": 355,
+    "kcal": 181,
+    "protein": 10,
+    "carbs": 30,
+    "fat": 3,
+    "fiber": 3,
+    "mealTypes": [
+      "snack",
+      "breakfast"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5
+    },
+    "starter": false
+  },
+  {
+    "id": "chocolate-protein-milk",
+    "name": "Ultra-filtered chocolate milk",
+    "brand": null,
+    "category": "drink",
+    "serving": "1 bottle (340 ml)",
+    "grams": 340,
+    "kcal": 199,
+    "protein": 26,
+    "carbs": 13,
+    "fat": 5,
+    "fiber": 1,
+    "mealTypes": [
+      "snack"
+    ],
+    "role": "snack",
+    "prep": 0,
+    "diet": [
+      "vegetarian",
+      "pescatarian",
+      "gluten_free"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "quality": "reference",
+    "usda": null,
+    "nutrients": {
+      "sodium_mg": null,
+      "sugar_g": null,
+      "satfat_g": null,
+      "potassium_mg": null,
+      "calcium_mg": null,
+      "iron_mg": null
+    },
+    "portion": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "starter": false
   }
 ]

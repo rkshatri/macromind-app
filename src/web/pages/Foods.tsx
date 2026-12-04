@@ -284,8 +284,9 @@ export default function Foods() {
             <div className="stack">
               <FoodSearch
                 autoFocus
-                placeholder="Search meals and snacks"
+                placeholder="Search meals and snacks, e.g. pad thai"
                 kind="plannable"
+                browse
                 pickedIds={keptIds}
                 filter={(f) => isMealFood(f) || f.role === 'snack'}
                 onPick={(f) => setStatus(f, 'keep', `Added ${f.name}`)}

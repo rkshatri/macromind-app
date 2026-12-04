@@ -815,3 +815,13 @@ input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin
 }
 .shortfall-option:hover:not(:disabled) { border-color: var(--sage-700); }
 .shortfall-option:disabled { opacity: 0.6; cursor: default; }
+
+/* Food search: groups and browsing */
+.search-groups { display: grid; gap: 14px; }
+.search-group-title { margin: 4px 0 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-500, #6b6b5e); }
+.browse-tabs { margin-top: 4px; }
+.browse-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin: 0 -2px; }
+.browse-chips::-webkit-scrollbar { display: none; }
+.browse-chips .chip { flex: 0 0 auto; }
+.browse-tabs .tab-btn { white-space: nowrap; padding-inline: 6px; font-size: 0.92rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 360px) { .browse-tabs .tab-btn { white-space: normal; text-overflow: clip; line-height: 1.15; } }

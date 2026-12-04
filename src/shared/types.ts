@@ -46,6 +46,8 @@ export interface Food extends Macros {
   nutrients?: Nutrients | null;
   /** Where the numbers come from, so users (and we) know how much to trust them. */
   quality?: DataQuality;
+  /** Catalog meals: cuisine, for browsing (mexican, italian, asian, ...). */
+  cuisine?: string | null;
   /** SR Legacy / Foundation description used to verify this food against USDA FoodData Central. */
   usda?: string | null;
   /** Present when source === 'recipe' (home-cooked). */

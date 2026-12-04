@@ -263,6 +263,7 @@ export function QuickLog({
           <FoodSearch
             autoFocus
             placeholder="Add another food"
+            browse
             onPick={(f) => {
               addFoodDraft(f);
               setAdding(false);
