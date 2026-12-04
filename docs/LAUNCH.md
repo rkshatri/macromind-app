@@ -46,7 +46,7 @@ MacroMind is free to use. Possible premium features later: grocery lists, a week
 - [ ] Deploy and set `ADMIN_TOKEN`
 - [ ] Run the **Verify nutrients** workflow (Actions tab → Run workflow, apply = true), review `nutrient-report.md`, commit the corrected `data/foods.json`
 - [ ] Add a custom domain (optional)
-- [ ] Fill the placeholders in `/terms` ([State]) and `/privacy` ([privacy@yourdomain])
+- [x] Fill the placeholders in `/terms` (Arizona) and `/privacy` (contact email)
 - [ ] Run a USPTO trademark search for "MacroMind" (free: tmsearch.uspto.gov) before buying a domain
 - [ ] Optional: one-hour lawyer review of Terms/Privacy (~$300–500), and a registered dietitian review of `safetyRules` in `src/core/nutrition.ts`
 - [ ] Turn on Cloudflare's free rate limiting rule for `/api/session` (dashboard → Security → WAF → Rate limiting) to stop bot signups

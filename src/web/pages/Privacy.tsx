@@ -86,7 +86,7 @@ export function Privacy() {
 
         <h2>Contact</h2>
         <p>
-          Questions or requests: <mark className="placeholder">[privacy@yourdomain]</mark>
+          Questions or requests: <a href="mailto:emailrohan11@gmail.com">emailrohan11@gmail.com</a>
         </p>
 
         <h2>Not medical advice</h2>

@@ -69,7 +69,7 @@ export function Terms() {
 
         <h2>Governing law</h2>
         <p>
-          These terms are governed by the laws of <mark className="placeholder">[State]</mark>, USA, without regard to conflict-of-law rules.
+          These terms are governed by the laws of Arizona, USA, without regard to conflict-of-law rules.
         </p>
 
         <p>

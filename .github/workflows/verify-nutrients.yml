@@ -1,6 +1,6 @@
 name: Verify nutrients
 # Manual only. Downloads USDA FoodData Central SR Legacy (public domain) and compares the catalog.
-# "apply" corrects confident matches and opens nothing automatically: the report and updated catalog are uploaded as artifacts.
+# "apply" corrects confident matches. Results go to the nutrients/usda branch (and an artifact) for review; main is never changed.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +11,8 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,6 +25,15 @@ jobs:
           echo "USDA_DIR=$(dirname $(find usda -name food.csv | head -1))" >> $GITHUB_ENV
       - run: npx tsx scripts/verify-usda.ts "$USDA_DIR" ${{ inputs.apply && '--apply' || '' }} --report nutrient-report.md
       - run: cat nutrient-report.md >> $GITHUB_STEP_SUMMARY
+      - name: Push results to the nutrients/usda branch for review
+        run: |
+          cp nutrient-report.md docs/nutrient-report.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B nutrients/usda
+          git add data/foods.json docs/nutrient-report.md
+          git commit -m "USDA nutrient verification results" || echo "no changes"
+          git push -f origin nutrients/usda
       - uses: actions/upload-artifact@v4
         with:
           name: nutrient-verification
