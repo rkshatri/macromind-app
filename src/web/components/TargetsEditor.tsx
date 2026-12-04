@@ -47,6 +47,20 @@ export function TargetTiles({ t }: { t: Targets }) {
   );
 }
 
+/** The calorie target already includes the deficit, so a little over is still a losing day. */
+export function BufferNote({ profile }: { profile: Profile }) {
+  if ((profile.effectiveGoal ?? profile.goal) !== 'lose') return null;
+  const burn = profile.adaptiveTdee ?? profile.formulaTdee;
+  const deficit = Math.round((burn - profile.targets.kcal) / 10) * 10;
+  if (deficit < 100) return null;
+  return (
+    <p className="buffer-note small">
+      Your calorie target already has a deficit built in: about {fmt0(deficit)} kcal below what you burn. Going 100 or so over on a day still
+      keeps you losing. It’s your weekly average that counts.
+    </p>
+  );
+}
+
 export function TargetsExplainer({ profile }: { profile: Profile }) {
   const goalText =
     (profile.effectiveGoal ?? profile.goal) === 'lose' ? 'minus a steady deficit for your chosen pace' : (profile.effectiveGoal ?? profile.goal) === 'gain' ? 'plus a small surplus for lean gain' : 'to hold your weight steady';
@@ -179,6 +193,7 @@ export function TargetsOrHidden({ profile }: { profile: Profile }) {
   return (
     <>
       <TargetTiles t={profile.targets} />
+      <BufferNote profile={profile} />
       <TargetsExplainer profile={profile} />
     </>
   );

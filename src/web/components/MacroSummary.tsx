@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { Macros, Targets } from '../../shared/types';
 import { useHideNumbers } from '../hooks/useMe';
 import { fmt0 } from '../lib/format';
@@ -17,6 +18,10 @@ interface SummaryProps {
   projected: Macros;
   mealsDone?: number;
   mealsTotal?: number;
+  /** Estimated daily burn, when losing: lets the note say "over target, still in a deficit". */
+  burn?: number | null;
+  /** One line about the goal weight, under the plate. */
+  goalLine?: React.ReactNode;
 }
 
 /** Polar point (0° = 12 o'clock, clockwise). */
@@ -84,10 +89,14 @@ export function Plate({ targets, eaten, projected, size = 176 }: { targets: Targ
   );
 }
 
-function PlateNote({ targets, projected }: { targets: Targets; projected: Macros }) {
+function PlateNote({ targets, projected, burn }: { targets: Targets; projected: Macros; burn?: number | null }) {
   const gap = projected.kcal - targets.kcal;
-  if (Math.abs(gap) <= targets.kcal * 0.05) return <p className="plate-note">the plan lands right on target</p>;
+  // Over target but still below what you burn: you're still losing, so say so.
+  const stillDeficit = burn && gap >= 25 && projected.kcal < burn - 50 ? Math.round((burn - projected.kcal) / 10) * 10 : null;
+  if (Math.abs(gap) <= targets.kcal * 0.05)
+    return <p className="plate-note">the plan lands right on target{stillDeficit ? `, still a ${fmt0(stillDeficit)} kcal deficit` : ''}</p>;
   if (gap < 0) return <p className="plate-note">plan is {fmt0(-gap)} under: room for a little extra</p>;
+  if (stillDeficit) return <p className="plate-note">{fmt0(gap)} over target, still a {fmt0(stillDeficit)} kcal deficit</p>;
   return <p className="plate-note">plan runs {fmt0(gap)} over</p>;
 }
 
@@ -149,7 +158,8 @@ export function MacroSummary(props: SummaryProps) {
           </li>
         ))}
       </ul>
-      <PlateNote targets={targets} projected={projected} />
+      <PlateNote targets={targets} projected={projected} burn={props.burn} />
+      {props.goalLine}
     </section>
   );
 }

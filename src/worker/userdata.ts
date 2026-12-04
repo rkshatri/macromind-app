@@ -4,7 +4,7 @@ import { learn, learnPortion, learnTiming, priorBeliefs, REWARD, type Belief, ty
 import type { Env } from './env';
 import { getFoods, userCustomFoods } from './foods';
 
-interface StoredProfile extends ProfileInput { adaptiveTdee?: number | null }
+interface StoredProfile extends ProfileInput { adaptiveTdee?: number | null; goalStartKg?: number | null }
 
 export async function getProfile(env: Env, userId: string): Promise<Profile | null> {
   const row = await env.DB.prepare('SELECT data FROM profiles WHERE user_id = ?').bind(userId).first<{ data: string }>();
@@ -26,6 +26,7 @@ export function toProfile(stored: StoredProfile): Profile {
     targetsMode: manual ? 'manual' : 'auto',
     formulaTdee: formula,
     adaptiveTdee: p.adaptiveTdee ?? null,
+    goalStartKg: p.goalStartKg ?? null,
     effectiveGoal: s.effectiveGoal,
     safety: { notes: s.notes, goalOverridden: s.goalOverridden, hideNumbers: s.hideNumbers, seeClinician: s.seeClinician },
   };
@@ -36,7 +37,10 @@ export async function saveProfile(env: Env, userId: string, input: ProfileInput)
   const old = prev ? (JSON.parse(prev.data) as StoredProfile) : null;
   const adaptiveTdee = old?.adaptiveTdee ?? null;
   // Forms that don't show the variety toggle leave it as it was.
-  const stored: StoredProfile = { ...input, variety: input.variety ?? old?.variety ?? 'varied', adaptiveTdee };
+  // Goal weight: forms that don't show it keep the old one; a new goal weight restarts the progress bar.
+  const goalWeightKg = input.goalWeightKg === undefined ? old?.goalWeightKg ?? null : input.goalWeightKg;
+  const goalStartKg = !goalWeightKg ? null : goalWeightKg === old?.goalWeightKg ? old?.goalStartKg ?? input.weightKg : input.weightKg;
+  const stored: StoredProfile = { ...input, variety: input.variety ?? old?.variety ?? 'varied', goalWeightKg, goalStartKg, adaptiveTdee };
   await env.DB.prepare("INSERT INTO profiles (user_id, data, updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at")
     .bind(userId, JSON.stringify(stored)).run();
   return toProfile(stored);

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { ALLERGENS, type Activity, type Allergen, type DietTag, type Goal, type HealthScreen, type Profile, type ProfileInput, type Sex } from '../../shared/types';
-import { ALLERGEN_LABEL, cmToFtIn, DIET_LABEL, DIET_ORDER, fmt1, inToCm, kgToLb, lbToKg, type Units } from '../lib/format';
+import { ALLERGEN_LABEL, cmToFtIn, DIET_LABEL, DIET_ORDER, fmt1, fmtDate, inToCm, kgToLb, lbToKg, localDate, weeksText, type Units } from '../lib/format';
+import { projectGoal } from '../../core/goal';
 import { Segmented, Toggle } from './Segmented';
 
 export interface ProfileDraft {
@@ -20,6 +21,8 @@ export interface ProfileDraft {
   /** null = let the server decide (on by default for eating-disorder history). */
   hideNumbers: boolean | null;
   variety: 'varied' | 'same';
+  /** Optional; null = no goal weight. */
+  goalWeightKg: number | null;
 }
 
 export const NO_HEALTH: HealthScreen = { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false };
@@ -41,6 +44,7 @@ export function defaultProfileDraft(): ProfileDraft {
     health: { ...NO_HEALTH },
     hideNumbers: null,
     variety: 'varied',
+    goalWeightKg: null,
   };
 }
 
@@ -60,6 +64,7 @@ export function draftFromProfile(p: Profile): ProfileDraft {
     health: { ...NO_HEALTH, ...(p.health ?? {}) },
     hideNumbers: p.hideNumbers ?? null,
     variety: p.variety ?? 'varied',
+    goalWeightKg: p.goalWeightKg ?? null,
   };
 }
 
@@ -81,6 +86,7 @@ export function toProfileInput(d: ProfileDraft, manualTargets: ProfileInput['man
     health: d.health,
     hideNumbers: d.hideNumbers,
     variety: d.variety ?? 'varied',
+    goalWeightKg: d.goal === 'maintain' || !d.goalWeightKg ? null : Math.round(d.goalWeightKg * 10) / 10,
   };
 }
 
@@ -93,6 +99,21 @@ export function validateProfile(d: ProfileDraft): string | null {
   if (y - d.birthYear < 18) return MINOR_MESSAGE;
   if (!(d.heightCm >= 120 && d.heightCm <= 240)) return 'Height looks off. Check the number and units.';
   if (!(d.weightKg >= 30 && d.weightKg <= 350)) return 'Weight looks off. Check the number and units.';
+  return goalWeightProblem(d);
+}
+
+/** A goal weight that doesn't match the goal, or is below a healthy weight for the person's height. */
+export function goalWeightProblem(d: ProfileDraft): string | null {
+  const g = d.goalWeightKg;
+  if (d.goal === 'maintain' || g == null) return null;
+  if (!Number.isFinite(g) || g < 30 || g > 350) return 'Goal weight looks off. Check the number and units.';
+  if (d.goal === 'lose' && g >= d.weightKg) return 'Your goal weight should be below your current weight when losing fat.';
+  if (d.goal === 'gain' && g <= d.weightKg) return 'Your goal weight should be above your current weight when building muscle.';
+  const minHealthy = 18.5 * (d.heightCm / 100) ** 2;
+  if (g < minHealthy) {
+    const shown = d.units === 'imperial' ? `${Math.ceil(kgToLb(minHealthy))} lb` : `${Math.ceil(minHealthy)} kg`;
+    return `That’s below a healthy weight for your height. Pick ${shown} or more.`;
+  }
   return null;
 }
 
@@ -182,6 +203,38 @@ export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goa
   );
 }
 
+function GoalWeightField({ draft, onChange }: { draft: ProfileDraft; onChange: (d: ProfileDraft) => void }) {
+  const imperial = draft.units === 'imperial';
+  const g = draft.goalWeightKg;
+  const problem = g != null ? goalWeightProblem(draft) : null;
+  const proj =
+    g != null && !problem
+      ? projectGoal({ goalKg: g, currentKg: draft.weightKg, goal: draft.goal, rate: draft.ratePct / 100, weights: [], today: localDate() })
+      : null;
+  const shown = g == null ? NaN : imperial ? Math.round(kgToLb(g)) : Math.round(g * 10) / 10;
+  return (
+    <div className="stack-sm">
+      <NumInput
+        key={draft.units}
+        label="Goal weight (optional)"
+        suffix={imperial ? 'lb' : 'kg'}
+        step={imperial ? 1 : 0.1}
+        value={shown}
+        onChange={(n) => onChange({ ...draft, goalWeightKg: Number.isFinite(n) && n > 0 ? (imperial ? lbToKg(n) : n) : null })}
+      />
+      {problem ? (
+        <p className="hint form-error">{problem}</p>
+      ) : proj?.date ? (
+        <p className="hint">
+          At this pace that’s about <strong>{weeksText(proj.weeks!)}</strong>, around <strong>{fmtDate(proj.date)}</strong>.
+        </p>
+      ) : (
+        <p className="hint">Add one to see roughly when you’ll get there.</p>
+      )}
+    </div>
+  );
+}
+
 export function ProfileFields({ draft, onChange }: { draft: ProfileDraft; onChange: (d: ProfileDraft) => void }) {
   const set = <K extends keyof ProfileDraft>(k: K, v: ProfileDraft[K]) => onChange({ ...draft, [k]: v });
   const imperial = draft.units === 'imperial';
@@ -257,6 +310,8 @@ export function ProfileFields({ draft, onChange }: { draft: ProfileDraft; onChan
           <NumInput label="Height" suffix="cm" value={Math.round(draft.heightCm)} onChange={(n) => set('heightCm', n)} />
         )}
       </div>
+
+      {draft.goal !== 'maintain' && <GoalWeightField draft={draft} onChange={onChange} />}
 
       <fieldset className="field">
         <legend className="field-label">How active are you, outside planned workouts?</legend>

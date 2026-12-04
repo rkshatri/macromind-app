@@ -10,7 +10,7 @@ import { barcodeLookup, CATALOG, getFoods, saveFood, searchFoods } from './foods
 import { getProfile, getSchedule, myFoods, myFoodStatuses, recordEvent, recordSignals, recordTiming, saveProfile, saveSchedule, setFoodStatus, type SignalInput } from './userdata';
 import { getOrCreatePlan, hydrate, loadRows, mealAlternatives, mealRow, replan, slotForTime } from './plan';
 import { estimateDish, parseLog } from './parse';
-import { getProgress, refreshAdaptive } from './progress';
+import { getGoal, getProgress, refreshAdaptive } from './progress';
 import { adminMetrics, eventsCsv } from './admin';
 import { buildRecipeFood } from '../core/recipe';
 import { eveningMessage, getReminders, localNow, morningMessage, pushConfigured, runReminders, saveReminders, saveSubscription, validEndpoint, validTimeZone } from './push';
@@ -102,6 +102,7 @@ const profileSchema = z.object({
     .default({ pregnant: false, kidney: false, diabetes: false, eatingDisorder: false }),
   hideNumbers: z.boolean().nullable().optional(),
   variety: z.enum(['varied', 'same']).optional(),
+  goalWeightKg: z.number().min(30).max(350).nullable().optional(),
 });
 
 app.post('/consent', async (c) => {
@@ -520,6 +521,12 @@ app.get('/progress', async (c) => {
   const days = Math.min(120, Math.max(7, Number(c.req.query('days') ?? 30) || 30));
   if (!(await getProfile(c.env, c.var.userId))) throw new HttpError(409, 'Finish setup first');
   return c.json(await getProgress(c.env, c.var.userId, today, days));
+});
+
+app.get('/goal', async (c) => {
+  const today = c.req.query('today') ?? '';
+  if (!isDate(today)) throw new HttpError(400, 'today must be YYYY-MM-DD');
+  return c.json({ goal: await getGoal(c.env, c.var.userId, today) });
 });
 
 app.put('/weight', async (c) => {

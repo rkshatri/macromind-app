@@ -791,3 +791,15 @@ input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin
   .hand-greet { font-size: 1.05rem; }
 }
 .hand-greet { text-wrap: balance; }
+
+/* "a little over is fine" note under the daily targets */
+.buffer-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sage-50); color: var(--text-2); border: 1px solid var(--sage-200); }
+.goal-line { margin: 6px 0 0; text-align: center; font-size: .875rem; color: var(--text-2); }
+.goal-line a { color: inherit; text-decoration: none; }
+.goal-line strong { color: var(--sage-800); }
+
+/* Progress: your goal */
+.goal-weights { margin: 0; font-size: 1.5rem; font-family: 'Fraunces Variable', Georgia, serif; }
+.goal-bar { height: 10px; border-radius: 99px; background: var(--sage-100, #e4ebdf); overflow: hidden; }
+.goal-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--sage-700); }
+.goal-eta { margin: 0; }

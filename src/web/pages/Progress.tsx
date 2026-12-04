@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Progress } from '../../shared/types';
+import { Link } from 'react-router-dom';
+import type { GoalProjection, Me, Progress } from '../../shared/types';
 import { api } from '../api';
 import { CaloriesChart, WeightChart } from '../components/Charts';
 import { PageHeader } from '../components/PageHeader';
@@ -7,7 +8,8 @@ import { CardSkeleton, Skel } from '../components/Skeleton';
 import { useHideNumbers, useMe, useUnits } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
-import { fmt0, kgToLb, lbToKg, localDate, weightRateLabel } from '../lib/format';
+import { draftFromProfile, goalWeightProblem, toProfileInput } from '../components/ProfileForm';
+import { fmt0, fmtDate, fmtWeight, kgToLb, lbToKg, localDate, weeksText, weightRateLabel } from '../lib/format';
 
 const DAYS = 30;
 
@@ -19,6 +21,7 @@ export default function ProgressPage() {
   const { me, setMe } = useMe();
   const [data, setData] = useState<Progress | null>(null);
   const [failed, setFailed] = useState(false);
+  const [goalVersion, setGoalVersion] = useState(0);
   const today = localDate();
 
   const load = useCallback(async () => {
@@ -51,8 +54,11 @@ export default function ProgressPage() {
         onSaved={(kg) => {
           if (me?.profile) setMe({ ...me, profile: { ...me.profile, weightKg: kg } });
           void load();
+          setGoalVersion((v) => v + 1);
         }}
       />
+
+      {!hide && me?.profile && <GoalCard me={me} version={goalVersion} />}
 
       {failed && !data && (
         <div className="card stack empty-state">
@@ -193,6 +199,127 @@ function WeightEntry({
           {busy ? 'Saving…' : 'Save'}
         </button>
       </div>
+    </form>
+  );
+}
+
+/** "Your goal": where you are, how much is left, and roughly when you'll get there. */
+function GoalCard({ me, version }: { me: Me; version: number }) {
+  const profile = me.profile!;
+  const units = profile.units;
+  const [goal, setGoal] = useState<GoalProjection | null | undefined>(undefined);
+  const today = localDate();
+  useEffect(() => {
+    if (!profile.goalWeightKg) return setGoal(null);
+    api.goal(today).then((r) => setGoal(r.goal)).catch(() => setGoal(null));
+  }, [today, version, profile.goalWeightKg, profile.goal, profile.rate]);
+
+  if ((profile.effectiveGoal ?? profile.goal) === 'maintain' && !profile.goalWeightKg) return null;
+  if (!profile.goalWeightKg) return <SetGoalWeight me={me} />;
+  if (goal === undefined) return <CardSkeleton lines={3} />;
+  if (!goal) return null;
+
+  const kg = (n: number) => fmtWeight(n, units);
+  const pace = goal.paceKgPerWeek != null ? kg(goal.paceKgPerWeek) : '';
+  return (
+    <section className="card goal-card stack-sm" aria-labelledby="goal-title">
+      <div className="row between">
+        <h2 id="goal-title" className="h3">
+          Your goal
+        </h2>
+        <Link to="/settings" className="small">
+          Change
+        </Link>
+      </div>
+      <p className="goal-weights">
+        {kg(goal.currentKg)} <span aria-hidden="true">→</span>
+        <span className="sr-only">to</span> <strong>{kg(goal.goalKg)}</strong>
+      </p>
+      <div className="goal-bar" role="progressbar" aria-label="Progress toward your goal weight" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(goal.progress * 100)}>
+        <span style={{ width: `${Math.max(3, goal.progress * 100)}%` }} />
+      </div>
+
+      {goal.status === 'reached' && (
+        <p>
+          <strong>You’ve reached your goal weight.</strong> Want to hold it here? Switch your goal to Maintain in <Link to="/settings">Settings</Link>.
+        </p>
+      )}
+      {goal.status === 'paused' && <p className="muted">Your plan is holding your weight steady right now, so there’s no finish date yet.</p>}
+      {goal.status === 'mismatch' && (
+        <p className="muted">
+          Your goal weight is {goal.direction === 'lose' ? 'below' : 'above'} where you are, but your plan is set to {goal.direction === 'lose' ? 'build muscle' : 'lose fat'}. Update it in{' '}
+          <Link to="/settings">Settings</Link>.
+        </p>
+      )}
+      {goal.status === 'on_way' && goal.date && goal.weeks != null && (
+        <>
+          <p className="goal-eta">
+            <strong>{kg(goal.toGoKg)}</strong> to go · about <strong>{weeksText(goal.weeks)}</strong> · around <strong>{fmtDate(goal.date)}</strong>
+          </p>
+          <p className="muted small">
+            {goal.basis === 'trend'
+              ? `Based on your weigh-ins over the last few weeks: ${goal.direction === 'lose' ? 'losing' : 'gaining'} about ${pace} a week.`
+              : goal.stalled
+                ? `Your weigh-ins haven’t moved toward your goal lately, so this uses the pace you picked (about ${pace} a week). Weight jumps around day to day, so give it a couple of weeks.`
+                : `Based on the pace you picked (about ${pace} a week). After about two weeks of weigh-ins, this switches to your real trend.`}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function SetGoalWeight({ me }: { me: Me }) {
+  const { setMe } = useMe();
+  const toast = useToast();
+  const profile = me.profile!;
+  const imperial = profile.units === 'imperial';
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const n = parseFloat(text);
+  const kg = Number.isFinite(n) ? (imperial ? lbToKg(n) : n) : null;
+  const draft = { ...draftFromProfile(profile), goalWeightKg: kg };
+  const problem = kg != null ? goalWeightProblem(draft) : null;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (kg == null || problem) return;
+    setBusy(true);
+    try {
+      const manual = profile.targetsMode === 'manual' ? profile.targets : null;
+      const p = await api.putProfile(toProfileInput(draft, manual));
+      setMe({ ...me, profile: p });
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="card stack-sm" onSubmit={save} aria-labelledby="set-goal-title">
+      <h2 id="set-goal-title" className="h3">
+        Your goal
+      </h2>
+      <p className="muted small">Add a goal weight to see roughly when you’ll get there.</p>
+      <div className="row gap-sm">
+        <span className="input-suffix grow">
+          <input
+            className="input"
+            type="number"
+            inputMode="decimal"
+            aria-label="Goal weight"
+            placeholder={imperial ? 'e.g. 165' : 'e.g. 75'}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <span className="suffix">{imperial ? 'lb' : 'kg'}</span>
+        </span>
+        <button type="submit" className="btn btn-primary" disabled={busy || kg == null || !!problem}>
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+      {problem && <p className="hint form-error">{problem}</p>}
     </form>
   );
 }

@@ -10,6 +10,7 @@ import type {
   MyFood,
   ParsedItem,
   DishEstimate,
+  GoalProjection,
   Profile,
   ProfileInput,
   Progress,
@@ -189,6 +190,7 @@ export const api = {
     req<DayPlan>('POST', '/log', body),
   deleteLog: (id: string, now: string) => req<DayPlan>('DELETE', `/log/${enc(id)}?now=${enc(now)}`),
 
+  goal: (today: string) => req<{ goal: GoalProjection | null }>('GET', `/goal?today=${enc(today)}`),
   progress: (days: number, today: string) => req<Progress>('GET', `/progress?days=${days}&today=${enc(today)}`),
   putWeight: (date: string, kg: number) => req<{ ok: true }>('PUT', '/weight', { date, kg }),
 

@@ -117,6 +117,8 @@ export interface ProfileInput {
   health: HealthScreen;
   /** User preference to hide calorie/macro numbers. Defaults on when health.eatingDisorder. */
   hideNumbers?: boolean | null;
+  /** Optional goal weight, for "when will I get there". */
+  goalWeightKg?: number | null;
   /** 'varied' (default): no meal two days running. 'same': happy to repeat favourites. */
   variety?: 'varied' | 'same';
 }
@@ -149,6 +151,8 @@ export interface Profile extends ProfileInput {
   adaptiveTdee?: number | null;
   /** Goal actually applied after safety rules. */
   effectiveGoal: Goal;
+  /** Weight when the current goal weight was set (start of the progress bar). */
+  goalStartKg?: number | null;
   safety: Safety;
 }
 
@@ -270,6 +274,25 @@ export interface Progress {
   trendKgPerWeek: number | null;
   streak: number;
   adherence: number | null; // 0..1 share of planned meals eaten in window
+}
+
+/** "When will I reach my goal weight?" (null when no goal weight is set). */
+export interface GoalProjection {
+  goalKg: number;
+  currentKg: number;
+  startKg: number;
+  toGoKg: number;
+  direction: 'lose' | 'gain';
+  /** 0..1 from start to goal. */
+  progress: number;
+  /** on_way: has a date. reached: within 0.3 kg. paused: plan is maintenance (or safety rules hold weight steady). mismatch: goal weight is the other way from the plan. */
+  status: 'on_way' | 'reached' | 'paused' | 'mismatch';
+  /** plan: the pace they chose. trend: their real weigh-in trend. */
+  basis: 'plan' | 'trend' | null;
+  stalled?: boolean;
+  paceKgPerWeek: number | null;
+  weeks: number | null;
+  date: string | null;
 }
 
 // ---------- API ----------

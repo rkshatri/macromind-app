@@ -1,4 +1,6 @@
-import type { Progress, ProgressDay } from '../shared/types';
+import type { GoalProjection, Progress, ProgressDay } from '../shared/types';
+import { projectGoal } from '../core/goal';
+import { safetyRules } from '../core/nutrition';
 import { adaptiveTdee, type DayIntake } from '../core/nutrition';
 import { addDays } from '../core/util';
 import type { Env } from './env';
@@ -78,4 +80,19 @@ export async function getProgress(env: Env, userId: string, today: string, nDays
     streak,
     adherence: adherenceRow && adherenceRow.total > 0 ? +((adherenceRow.eaten ?? 0) / adherenceRow.total).toFixed(2) : null,
   };
+}
+
+/** Where the user's goal weight stands: kg to go, pace (planned or real trend) and an estimated date. */
+export async function getGoal(env: Env, userId: string, today: string): Promise<GoalProjection | null> {
+  const profile = await getProfile(env, userId);
+  if (!profile?.goalWeightKg) return null;
+  const [recent, latest] = await Promise.all([
+    weightsBetween(env, userId, addDays(today, -28), today),
+    env.DB.prepare('SELECT kg FROM weights WHERE user_id = ? AND date <= ? ORDER BY date DESC LIMIT 1').bind(userId, today).first<{ kg: number }>(),
+  ]);
+  const s = safetyRules(profile);
+  return projectGoal({
+    goalKg: profile.goalWeightKg, startKg: profile.goalStartKg, currentKg: latest?.kg ?? profile.weightKg,
+    goal: s.effectiveGoal, rate: s.rate, weights: recent, today,
+  });
 }

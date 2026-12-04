@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import type { DayPlan, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal } from '../../shared/types';
+import type { DayPlan, GoalProjection, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal } from '../../shared/types';
 import { api, type LogItem } from '../api';
 import { HandGuide, PortionPicks } from '../components/PortionPicks';
 import { Icon } from '../components/Icon';
@@ -30,6 +30,8 @@ import {
   portionServing,
   relativeDayLabel,
   scaleMacros,
+  fmtDate,
+  fmtWeight,
 } from '../lib/format';
 
 /** A planned meal counts as "past" this long after its time. */
@@ -73,6 +75,24 @@ function greeting(d: Date) {
   return 'Kitchen’s closing up.';
 }
 
+/** "6.2 lb to go · around Mar 14" under the plate. */
+function GoalLine({ goal, units }: { goal: GoalProjection; units: 'metric' | 'imperial' }) {
+  if (goal.status === 'reached')
+    return (
+      <p className="goal-line">
+        <Link to="/progress">You’ve reached your goal weight</Link>
+      </p>
+    );
+  if (goal.status !== 'on_way' || !goal.date) return null;
+  return (
+    <p className="goal-line">
+      <Link to="/progress">
+        <strong>{fmtWeight(goal.toGoKg, units)}</strong> to go · around <strong>{fmtDate(goal.date)}</strong>
+      </Link>
+    </p>
+  );
+}
+
 function noticeKey(plan: DayPlan) {
   return `mm_notice_${plan.date}_${plan.notice ?? ''}`.slice(0, 200);
 }
@@ -84,6 +104,11 @@ export default function Today() {
   const { me } = useMe();
   const now = useNow();
   const today = localDate(now);
+  const [goal, setGoal] = useState<GoalProjection | null>(null);
+  useEffect(() => {
+    if (!me?.profile?.goalWeightKg) return setGoal(null);
+    api.goal(today).then((r) => setGoal(r.goal)).catch(() => setGoal(null));
+  }, [today, me?.profile?.goalWeightKg, me?.profile?.weightKg]);
   const nowStr = nowHM(now);
   const [params, setParams] = useSearchParams();
   const qd = params.get('date');
@@ -403,6 +428,8 @@ export default function Today() {
         projected={plan.projected}
         mealsDone={plan.meals.filter((m) => m.status === 'eaten').length}
         mealsTotal={plan.meals.filter((m) => m.status !== 'skipped').length}
+        burn={me?.profile && (me.profile.effectiveGoal ?? me.profile.goal) === 'lose' ? me.profile.adaptiveTdee ?? me.profile.formulaTdee : null}
+        goalLine={isToday && goal ? <GoalLine goal={goal} units={me?.profile?.units ?? 'metric'} /> : null}
       />
 
       {timeline.length === 0 ? (

@@ -50,6 +50,27 @@ export function shortDate(date: string): string {
   return parseDate(date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
+/** "Mar 14", or "Mar 14, 2028" when it's not this year. */
+export function fmtDate(date: string): string {
+  const d = parseDate(date);
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString(undefined, sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** 0.6 → "less than a week", 3.2 → "3 weeks", 30 → "7 months". */
+export function weeksText(w: number): string {
+  if (w < 1) return 'less than a week';
+  if (w < 1.5) return '1 week';
+  if (w < 20) return `${Math.round(w)} weeks`;
+  const months = Math.round(w / 4.35);
+  return months >= 24 ? `about ${Math.round(months / 12)} years` : `${months} months`;
+}
+
+/** Weight in the user's units: "74.5 kg" / "164 lb". */
+export function fmtWeight(kg: number, units: 'metric' | 'imperial'): string {
+  return units === 'imperial' ? `${Math.round(kgToLb(kg))} lb` : `${Math.round(kg * 10) / 10} kg`;
+}
+
 export function hmToMinutes(hm: string): number {
   const [h, m] = hm.split(':').map(Number);
   return (h || 0) * 60 + (m || 0);
