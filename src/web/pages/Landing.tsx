@@ -15,7 +15,7 @@ const PREVIEW = {
 };
 
 const STEPS = [
-  { n: 1, title: 'Tell us your day', body: 'When you wake, work, train and sleep. Meals land where they fit.' },
+  { n: 1, title: 'Tell us your day', body: 'When you wake, work, train and sleep.' },
   { n: 2, title: 'Pick foods you keep', body: 'Tap the staples you already buy and prep. No recipes, no shopping list.' },
   { n: 3, title: 'Get a plan that learns', body: 'Tap Ate, Swap or Skip. It learns your tastes, timing, portions and real burn.' },
 ];
@@ -37,8 +37,7 @@ export function Landing() {
       <main id="main">
         <section className="hero">
           <div className="hero-copy">
-            <p className="eyebrow">For lifters and meal-preppers</p>
-            <h1 className="hero-title">Hit your protein. Skip the logging.</h1>
+            <h1 className="sr-only">MacroMind</h1>
             <p className="hero-sub">
               MacroMind plans your day from the foods you already meal-prep and keep, timed around your training, and learns what you actually eat. One
               tap at night and your day’s logged.
@@ -53,7 +52,7 @@ export function Landing() {
 
           <div className="hero-preview" aria-label="Example of a planned day" role="img">
             <span className="hero-note" aria-hidden="true">
-              your whole day, already plated
+              your whole day, handed to you on a plate
             </span>
             <div className="preview-frame" aria-hidden="true" inert>
               <div className="preview-head">
@@ -70,7 +69,7 @@ export function Landing() {
                     <p className="meal-done-title">
                       Breakfast<span className="muted"> · 520 kcal</span>
                     </p>
-                    <p className="meal-done-items muted">Greek yogurt, Oats, Blueberries</p>
+                    <p className="meal-done-items muted">Greek yogurt bowl with berries and granola</p>
                   </div>
                 </div>
               </div>
@@ -87,14 +86,8 @@ export function Landing() {
                 <ul className="meal-items">
                   <li className="meal-item">
                     <div className="mi-text">
-                      <span className="mi-name">Chicken breast</span>
-                      <span className="mi-serving muted">1½ × 100 g cooked</span>
-                    </div>
-                  </li>
-                  <li className="meal-item">
-                    <div className="mi-text">
-                      <span className="mi-name">Jasmine rice</span>
-                      <span className="mi-serving muted">1 cup cooked</span>
+                      <span className="mi-name">Chicken burrito bowl</span>
+                      <span className="mi-serving muted">1¼ plates</span>
                     </div>
                   </li>
                 </ul>
@@ -172,7 +165,7 @@ export function Landing() {
         </section>
 
         <section className="cta-band">
-          <h2 className="h2">Your protein, planned. Your day, logged in one tap.</h2>
+          <h2 className="h2">Your macros planned for you</h2>
           <Link to="/start" className="btn btn-primary btn-lg">
             Plan my day, free
           </Link>

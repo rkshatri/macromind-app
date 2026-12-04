@@ -42,7 +42,7 @@ h3 {
 .hand-greet,
 .hand-sub {
   font-family: var(--hand);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
   color: var(--sage-700);
 }
@@ -309,8 +309,8 @@ select.input {
   margin: 4px 0 0;
   text-align: center;
   font-family: var(--hand);
-  font-weight: 700;
-  font-size: 1.2rem;
+  font-weight: 600;
+  font-size: 1.06rem;
   line-height: 1.1;
   color: var(--sage-700);
 }
@@ -325,11 +325,17 @@ select.input {
 }
 .tl-time {
   font-family: var(--hand);
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 600;
+  font-size: 0.84rem;
   line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--text-2);
 }
+.tl-item { grid-template-columns: 62px 1fr; }
+/* Wider handwriting: shift the timeline dot and line with the wider time column. */
+.tl-item .tl-time { padding-right: 8px; }
+.tl-dot { left: 67px; }
+.tl-item::before { left: 71px; }
 .tl-item.is-next .tl-time {
   color: var(--sage-700);
 }
@@ -385,7 +391,7 @@ select.input {
 .meal-why {
   font-family: var(--hand);
   font-weight: 600;
-  font-size: 1.1rem;
+  font-size: 0.97rem;
   line-height: 1.2;
   color: var(--sage-700);
 }
@@ -445,8 +451,8 @@ select.input {
 .caught-up,
 .day-done {
   font-family: var(--hand);
-  font-size: 1.25rem !important;
-  font-weight: 700;
+  font-size: 1.1rem !important;
+  font-weight: 600;
   color: var(--sage-700) !important;
 }
 
@@ -566,8 +572,8 @@ select.input {
 .fridge-door .stat-grid > .card:nth-child(3)::before { left: 76%; }
 .stat-label {
   font-family: var(--hand);
-  font-weight: 700;
-  font-size: 1.15rem !important;
+  font-weight: 600;
+  font-size: 1.01rem !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
   color: var(--text-2);
@@ -588,8 +594,8 @@ select.input {
 /* ---------- landing ---------- */
 .eyebrow {
   font-family: var(--hand) !important;
-  font-weight: 700;
-  font-size: 1.3rem !important;
+  font-weight: 600;
+  font-size: 1.14rem !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
   color: var(--sage-700) !important;
@@ -616,8 +622,8 @@ select.input {
   top: 9px;
   right: 18px;
   font-family: var(--hand);
-  font-weight: 700;
-  font-size: 1.2rem;
+  font-weight: 600;
+  font-size: 1.06rem;
   color: var(--sage-800);
 }
 .how {
@@ -630,8 +636,8 @@ select.input {
 }
 .recipe-kicker {
   font-family: var(--hand);
-  font-weight: 700;
-  font-size: 1.2rem;
+  font-weight: 600;
+  font-size: 1.06rem;
   color: var(--sage-700);
 }
 .recipe-meta {
@@ -673,8 +679,8 @@ select.input {
 /* ---------- onboarding: a measuring tape ---------- */
 .wizard-bar .muted.small {
   font-family: var(--hand);
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 600;
+  font-size: 1.01rem;
   color: var(--sage-700);
 }
 .progress {

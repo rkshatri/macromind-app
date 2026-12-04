@@ -188,8 +188,8 @@ export default function Onboarding() {
         </h1>
         <p className="page-sub">
           {step === 0 && 'Two quick things, then we’ll plan your day.'}
-          {step === 1 && 'We use this to set your calories and protein. Takes 30 seconds.'}
-          {step === 2 && 'Meals get timed around your day. Sensible defaults are filled in.'}
+          {step === 1 && 'We use this to set your calories and protein. It takes 30 seconds.'}
+          {step === 2 && 'Meals get timed around your day.'}
           {step === 3 && 'Tap meals you’d happily eat. Around four of each is perfect. We only plan with what you pick.'}
           {step === 4 && (profile?.safety?.hideNumbers ? 'Your plan is ready to build.' : 'Your plan will hit these every day.')}
         </p>

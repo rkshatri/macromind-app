@@ -224,7 +224,7 @@ export function DishDescriber({
             </>
           )}
           {typeChips}
-          <p className="hint">The planner scales it to fit your day: anywhere from half a plate to a double helping.</p>
+          <p className="hint">The planner scales it to fit your day: anywhere from half a plate to a double serving.</p>
         </div>
       )}
     </Sheet>

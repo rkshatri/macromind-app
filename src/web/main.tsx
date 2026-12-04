@@ -4,8 +4,8 @@ import { App } from './App';
 import { setPendingOpen } from './api';
 import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/nunito';
-import '@fontsource/caveat/600.css';
-import '@fontsource/caveat/700.css';
+import '@fontsource/shantell-sans/500.css';
+import '@fontsource/shantell-sans/600.css';
 import './styles.css';
 import './kitchen.css';
 
