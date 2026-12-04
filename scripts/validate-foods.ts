@@ -25,7 +25,7 @@ const KEYS = ['id', 'name', 'brand', 'category', 'serving', 'grams', 'kcal', 'pr
   'mealTypes', 'role', 'prep', 'diet', 'allergens', 'quality', 'usda', 'nutrients', 'portion', 'starter'];
 const DATA_QUALITIES: DataQuality[] = ['usda_verified', 'reference', 'recipe_estimate', 'label', 'ai_estimate', 'user'];
 /** The shipped catalog may only hold recalled reference values or recipe estimates (verification upgrades later). */
-const CATALOG_QUALITIES: DataQuality[] = ['reference', 'recipe_estimate'];
+const CATALOG_QUALITIES: DataQuality[] = ['usda_verified', 'reference', 'recipe_estimate'];
 const CATEGORIES: FoodCategory[] = ['protein', 'grain', 'dairy', 'fruit', 'vegetable', 'snack', 'meal', 'drink', 'fat', 'legume', 'other'];
 const ROLES: FoodRole[] = ['main', 'side', 'snack'];
 const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -97,7 +97,7 @@ for (const [i, f] of foods.entries()) {
   }
   if (!DATA_QUALITIES.includes(f.quality as DataQuality)) err(id, `bad quality ${f.quality}`);
   else if (!CATALOG_QUALITIES.includes(f.quality as DataQuality)) err(id, `quality ${f.quality} not allowed in catalog`);
-  if (f.quality === 'reference' && (typeof f.usda !== 'string' || f.usda.trim().length < 3)) err(id, 'reference foods need a usda description');
+  if ((f.quality === 'reference' || f.quality === 'usda_verified') && (typeof f.usda !== 'string' || f.usda.trim().length < 3)) err(id, 'reference foods need a usda description');
   if (f.quality === 'recipe_estimate' && f.usda !== null) err(id, 'recipe_estimate foods must have usda: null');
   const n = f.nutrients;
   if (!n || typeof n !== 'object' || Array.isArray(n)) err(id, 'nutrients must be an object');
@@ -112,7 +112,8 @@ for (const [i, f] of foods.entries()) {
       if (v !== null && v !== undefined && (typeof v !== 'number' || !Number.isFinite(v) || v < 0)) err(id, `nutrients.${k} must be a number >= 0 or null`);
     }
     if (typeof n.satfat_g === 'number' && n.satfat_g > f.fat + 0.5) err(id, `satfat ${n.satfat_g} > fat ${f.fat}`);
-    if (typeof n.sugar_g === 'number' && n.sugar_g > f.carbs + 0.5) err(id, `sugar ${n.sugar_g} > carbs ${f.carbs}`);
+    // USDA values are authoritative (e.g. milk lactose can exceed carbs-by-difference slightly).
+    if (f.quality !== 'usda_verified' && typeof n.sugar_g === 'number' && n.sugar_g > f.carbs + 0.5) err(id, `sugar ${n.sugar_g} > carbs ${f.carbs}`);
   }
   const p = f.portion;
   if (!p || typeof p !== 'object') err(id, 'portion required');
@@ -125,7 +126,8 @@ for (const [i, f] of foods.entries()) {
   }
   if (typeof f.starter !== 'boolean') err(id, 'starter must be boolean');
 
-  if (!ALCOHOL_IDS.has(f.id)) {
+  // USDA uses food-specific energy factors, so the 4/4/9 check only applies to our own estimates.
+  if (!ALCOHOL_IDS.has(f.id) && f.quality !== 'usda_verified') {
     const expected = 4 * f.protein + 4 * f.carbs + 9 * f.fat - 2 * (f.fiber ?? 0);
     const diff = Math.abs(f.kcal - expected);
     if (diff > Math.max(0.12 * f.kcal, 15)) {
