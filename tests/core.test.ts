@@ -87,6 +87,26 @@ describe('schedule → slots', () => {
     }
   });
 
+  it('uses workout names in meal labels and keeps meals out of busy blocks', () => {
+    const slots = buildSlots({ wake: '06:00', sleep: '22:00', blocks: [
+      { start: '07:00', end: '08:00', kind: 'workout', label: 'Yoga' },
+      { start: '09:00', end: '10:00', kind: 'workout', label: 'CrossFit' },
+      { start: '12:00', end: '14:00', kind: 'busy', label: 'Team meeting' },
+      { start: '18:30', end: '19:30', kind: 'busy', label: 'School pickup' },
+    ] }, 4);
+    const labels = slots.map((s) => s.label);
+    expect(labels).toContain('Before Yoga');
+    expect(labels).toContain('Between Yoga and CrossFit');
+    expect(labels.some((l) => l.endsWith('after CrossFit'))).toBe(true);
+    for (const s of slots) {
+      expect(s.minutes <= 12 * 60 - 30 || s.minutes >= 14 * 60 + 15).toBe(true);
+      expect(s.minutes <= 18.5 * 60 - 30 || s.minutes >= 19.5 * 60 + 15).toBe(true);
+    }
+    // Unnamed workouts keep the generic labels.
+    const plain = buildSlots({ wake: '06:00', sleep: '22:00', blocks: [{ start: '07:00', end: '08:00', kind: 'workout', label: 'Workout' }] }, 3);
+    expect(plain.some((s) => s.label === 'Pre-workout')).toBe(true);
+  });
+
   it('handles night shifts (sleep after midnight)', () => {
     const slots = buildSlots({ wake: '14:00', sleep: '06:00', blocks: [] }, 3);
     expect(slots).toHaveLength(3);

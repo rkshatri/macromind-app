@@ -216,8 +216,9 @@ function whyText(o: Option, slot: Slot, input: PlannerInput, target: Macros): st
     const nf = o.foods.find((f) => !f.kept)!;
     return `Trying ${nf.name.toLowerCase()}: it fits your macros. Tap "Not today" if it's not for you.`;
   }
-  if (slot.kind === 'post_workout' || slot.label.includes('post-workout')) return `${protein} g protein to recover after your workout.`;
-  if (slot.kind === 'pre_workout') return 'Light, quick-digesting fuel before you train.';
+  if (slot.kind === 'post_workout' || slot.afterWorkout != null || slot.label.includes('post-workout'))
+    return `${protein} g protein to recover after ${slot.afterWorkout || 'your workout'}.`;
+  if (slot.kind === 'pre_workout') return slot.beforeWorkout ? `Light, quick-digesting fuel before ${slot.beforeWorkout}.` : 'Light, quick-digesting fuel before you train.';
   if (input.liked?.has(main.id)) return `You've been enjoying ${main.name.toLowerCase()}, and it keeps you on track.`;
   if (slot.onTheGo && o.foods.every((f) => f.prep <= 5)) return 'Quick to grab during your workday.';
   if (o.totals.protein >= target.protein * 1.1 && protein >= 25) return `Protein-heavy (${protein} g) to keep your day on target.`;

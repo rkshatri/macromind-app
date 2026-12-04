@@ -15,7 +15,7 @@ interface PlanRow { id: string; user_id: string; date: string; targets: string; 
 interface MealRow { id: string; plan_id: string; idx: number; kind: SlotKind; time: string; label: string; status: MealStatus; items: string; why: string; meta: string | null }
 interface LogRow { estimated?: number; id: string; date: string; time: string; food_id: string; portion: number; kcal: number; protein: number; carbs: number; fat: number; name: string; serving: string; source: LogEntry['source']; meal_id: string | null }
 
-type SlotMeta = Pick<Slot, 'mealType' | 'share' | 'proteinBias' | 'isMeal' | 'onTheGo' | 'minutes'>;
+type SlotMeta = Pick<Slot, 'mealType' | 'share' | 'proteinBias' | 'isMeal' | 'onTheGo' | 'minutes' | 'afterWorkout' | 'beforeWorkout'>;
 interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string; pinned?: boolean }
 
 interface Ctx {
@@ -91,7 +91,7 @@ function scorer(ctx: Ctx, seed: string) {
 function metaOf(slot: Slot, p?: PlannedSlot, pinned = false): string {
   const m: MealMeta = {
     pinned,
-    slot: { mealType: slot.mealType, share: slot.share, proteinBias: slot.proteinBias, isMeal: slot.isMeal, onTheGo: slot.onTheGo, minutes: slot.minutes },
+    slot: { mealType: slot.mealType, share: slot.share, proteinBias: slot.proteinBias, isMeal: slot.isMeal, onTheGo: slot.onTheGo, minutes: slot.minutes, afterWorkout: slot.afterWorkout, beforeWorkout: slot.beforeWorkout },
     pref: p?.meta.pref, loss: p?.meta.loss, algo: ALGO_VERSION,
   };
   return JSON.stringify(m);

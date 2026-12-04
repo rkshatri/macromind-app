@@ -15,6 +15,9 @@ export interface Slot {
   /** Is this a full meal (main + sides) or a snack (1-2 snack items)? */
   isMeal: boolean;
   proteinBias: number; // multiplier on the protein share for this slot
+  /** Set on slots that follow / precede a workout; the workout's name if the user gave one. */
+  afterWorkout?: string | null;
+  beforeWorkout?: string | null;
 }
 
 export const DEFAULT_SCHEDULE: Schedule = {
@@ -37,7 +40,11 @@ const SHARES: Record<number, number[]> = {
   5: [0.22, 0.27, 0.29, 0.11, 0.11],
 };
 
-interface Interval { start: number; end: number; kind: string }
+interface Interval { start: number; end: number; kind: string; name: string | null }
+
+const GENERIC = new Set(['workout', 'busy', 'work', '']);
+/** The user's own name for a block ("Yoga"), or null for the default labels. */
+const nameOf = (label?: string) => (label && !GENERIC.has(label.trim().toLowerCase()) ? label.trim() : null);
 
 function normalize(ds: DaySchedule) {
   const wake = toMin(ds.wake);
@@ -47,7 +54,7 @@ function normalize(ds: DaySchedule) {
     let s = toMin(b.start), e = toMin(b.end);
     if (s < wake) s += 1440;
     if (e <= s) e += 1440;
-    return { start: s, end: e, kind: b.kind };
+    return { start: s, end: e, kind: b.kind, name: nameOf(b.label) };
   });
   return { wake, sleep, blocks };
 }
@@ -118,6 +125,7 @@ export function buildSlots(
   }
 
   // Workout fueling.
+  workouts.sort((a, b) => a.start - b.start);
   for (const w of workouts) {
     const before = slots.filter((s) => s.minutes <= w.start - 30).sort((a, b) => b.minutes - a.minutes)[0];
     if (!before || w.start - before.minutes > 150) {
@@ -126,6 +134,8 @@ export function buildSlots(
       if (t <= w.start - 30) {
         const s = mk('pre_workout', 'snack', t, 0.08, false);
         s.proteinBias = 0.8;
+        s.beforeWorkout = w.name ?? '';
+        if (w.name) s.label = `Before ${w.name}`;
         slots.push(s);
       }
     }
@@ -133,11 +143,16 @@ export function buildSlots(
     if (after && after.minutes - w.end <= 120) {
       after.proteinBias = 1.35;
       if (!after.isMeal) after.kind = 'post_workout';
-      after.label = after.isMeal ? `${LABEL[after.kind]} · post-workout` : LABEL.post_workout;
+      after.afterWorkout = w.name ?? '';
+      after.label = after.isMeal
+        ? `${LABEL[after.kind]} · ${w.name ? `after ${w.name}` : 'post-workout'}`
+        : w.name ? `After ${w.name}` : LABEL.post_workout;
     } else if (w.end + 30 <= hi + 60 && !workouts.some((o) => o !== w && w.end + 30 > o.start - 20 && w.end + 30 < o.end)) {
       // (Skipped when the next workout starts right away: its own post-workout slot covers both.)
       const s = mk('post_workout', 'snack', w.end + 30, 0.1, false);
       s.proteinBias = 1.5;
+      s.afterWorkout = w.name ?? '';
+      if (w.name) s.label = `After ${w.name}`;
       slots.push(s);
     }
   }
@@ -145,7 +160,12 @@ export function buildSlots(
   // A snack sandwiched between two workouts is recovery from one and fuel for the next.
   for (const s of slots) {
     if (s.isMeal || s.kind !== 'post_workout') continue;
-    if (workouts.some((w) => w.start > s.minutes && w.start - s.minutes <= 90)) { s.label = 'Between workouts'; s.proteinBias = 1.1; }
+    const next = workouts.find((w) => w.start > s.minutes && w.start - s.minutes <= 90);
+    if (next) {
+      s.label = s.afterWorkout && next.name ? `Between ${s.afterWorkout} and ${next.name}` : 'Between workouts';
+      s.beforeWorkout = next.name ?? '';
+      s.proteinBias = 1.1;
+    }
   }
 
   // Normalize shares to 1 and finalize times / on-the-go flags.
