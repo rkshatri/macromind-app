@@ -823,7 +823,7 @@ input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin
 .browse-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin: 0 -2px; }
 .browse-chips::-webkit-scrollbar { display: none; }
 .browse-chips .chip { flex: 0 0 auto; }
-.browse-tabs .tab-btn { white-space: nowrap; padding-inline: 6px; font-size: 0.92rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.browse-tabs .tab-btn { white-space: nowrap; padding-inline: 2px; font-size: 0.875rem; letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 360px) { .browse-tabs .tab-btn { white-space: normal; text-overflow: clip; line-height: 1.15; } }
 
 /* Add your own */
@@ -848,3 +848,19 @@ input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin
 .combo-total { margin: 0; }
 .link-btn.inline { display: inline; padding: 0; min-height: 0; text-decoration: underline; }
 @media (max-width: 360px) { .combo-row { grid-template-columns: minmax(0, 1fr) auto; } .combo-row .stepper { grid-column: 1; } }
+
+/* ---------- add-food sheets: steady height, search stays put ---------- */
+/* Big sheets get a fixed height so typing, switching tabs or filtering never resizes them. */
+.sheet-lg .sheet-panel { height: min(88dvh, 760px); }
+.sheet-lg .sheet-body { flex: 1; min-height: 0; }
+/* The search field sticks to the top of the sheet while results scroll under it. */
+.sheet-body .food-search > .search-box {
+  position: sticky;
+  top: -4px;
+  z-index: 2;
+  background: var(--surface);
+  padding-block: 4px 8px;
+  margin-top: -4px;
+}
+.is-stale { opacity: 0.55; transition: opacity 0.15s; }
+.sheet-more { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 4px; border-top: 1px solid var(--border); }

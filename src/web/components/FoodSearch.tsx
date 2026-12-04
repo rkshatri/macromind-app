@@ -139,15 +139,15 @@ export function FoodSearch({
         />
       </div>
       {!searching && browse && <Browse kind={kind} keep={keep} list={list} />}
-      {searching && loading && (
+      {searching && loading && !results && (
         <div className="stack-sm" aria-hidden="true">
           <Skel h={44} />
           <Skel h={44} />
           <Skel h={44} />
         </div>
       )}
-      {searching && !loading && (
-        <div className="search-groups">
+      {searching && results && (
+        <div className={`search-groups ${loading ? 'is-stale' : ''}`} aria-busy={loading}>
           {brandFirst && brandSection}
           {mine.length > 0 && (
             <section>
@@ -185,6 +185,7 @@ function Browse({ kind, keep, list }: { kind?: 'plannable'; keep: (l: Food[]) =>
   const [chip, setChip] = useState<string | null>(null);
   const [page, setPage] = useState<{ foods: Food[]; total: number; filters: string[] } | null>(null);
   const [more, setMore] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.recentFoods(kind).then((r) => setRecent(keep(r.foods).slice(0, 6))).catch(() => setRecent([]));
@@ -192,8 +193,13 @@ function Browse({ kind, keep, list }: { kind?: 'plannable'; keep: (l: Food[]) =>
   }, []);
   useEffect(() => {
     let live = true;
-    setPage(null);
-    api.browseFoods(shelf, chip).then((r) => live && setPage({ ...r, foods: keep(r.foods) })).catch(() => live && setPage({ foods: [], total: 0, filters: [] }));
+    // Keep the old list on screen while the next one loads, so the sheet doesn't jump.
+    setBusy(true);
+    api
+      .browseFoods(shelf, chip)
+      .then((r) => live && setPage({ ...r, foods: keep(r.foods) }))
+      .catch(() => live && setPage({ foods: [], total: 0, filters: [] }))
+      .finally(() => live && setBusy(false));
     return () => {
       live = false;
     };
@@ -241,14 +247,14 @@ function Browse({ kind, keep, list }: { kind?: 'plannable'; keep: (l: Food[]) =>
           <Skel h={44} />
         </div>
       ) : (
-        <>
+        <div className={`stack-sm ${busy ? 'is-stale' : ''}`} aria-busy={busy}>
           {list(page.foods, SHELVES.find(([k]) => k === shelf)![1])}
           {page.foods.length < page.total && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={loadMore} disabled={more}>
               {more ? 'Loading…' : `Show more (${page.total - page.foods.length})`}
             </button>
           )}
-        </>
+        </div>
       )}
     </div>
   );

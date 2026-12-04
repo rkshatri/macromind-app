@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Food, MyFood } from '../../shared/types';
 import { api } from '../api';
-import { BarcodeLookup } from '../components/BarcodeLookup';
-import { ComboBuilder } from '../components/ComboBuilder';
-import { CustomFoodForm } from '../components/CustomFoodForm';
 import { DishDescriber } from '../components/DishDescriber';
 import { RecipeForm } from '../components/RecipeForm';
-import { FoodRow, FoodSearch } from '../components/FoodSearch';
-import { EatItFor, needsEatItFor } from '../components/AddOwnFood';
+import { FoodRow } from '../components/FoodSearch';
+import { AddOwnSheet, type AddTab } from '../components/AddOwnFood';
 import { Icon } from '../components/Icon';
 import { Menu } from '../components/Menu';
 import { PageHeader } from '../components/PageHeader';
@@ -32,8 +29,6 @@ function groupByShelf<T extends Food>(foods: T[]): [Shelf, T[]][] {
   return order.map((k) => [k, foods.filter((f) => shelfOf(f) === k)] as [Shelf, T[]]).filter(([, l]) => l.length > 0);
 }
 
-type Tab = 'search' | 'combo' | 'barcode' | 'recipe' | 'custom';
-
 export default function Foods() {
   useTitle('Your pantry');
   const toast = useToast();
@@ -42,11 +37,11 @@ export default function Foods() {
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
   const [addOpen, setAddOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>('search');
+  const [tab, setTab] = useState<AddTab>('search');
+  const [newRecipe, setNewRecipe] = useState(false);
   const [shelf, setShelf] = useState<string>('all');
   const [editRecipe, setEditRecipe] = useState<Food | null>(null);
   const [describing, setDescribing] = useState(false);
-  const [choosing, setChoosing] = useState<Food | null>(null);
 
   async function load() {
     setFailed(false);
@@ -98,6 +93,7 @@ export default function Foods() {
     toast.success(`Added ${f.name}`);
     setAddOpen(false);
     setEditRecipe(null);
+    setNewRecipe(false);
   }
 
   async function logNow(f: Food, portion: number) {
@@ -109,7 +105,7 @@ export default function Foods() {
     }
   }
 
-  function openAdd(t: Tab) {
+  function openAdd(t: AddTab) {
     setTab(t);
     setAddOpen(true);
   }
@@ -216,13 +212,13 @@ export default function Foods() {
             <button type="button" className="btn btn-secondary" onClick={() => setDescribing(true)}>
               <Icon name="sparkle" size={18} /> Describe a dish you make
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => openAdd('barcode')}>
+            <button type="button" className="btn btn-ghost" onClick={() => openAdd('scan')}>
               <Icon name="barcode" size={18} /> Scan barcode
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => openAdd('recipe')}>
+            <button type="button" className="btn btn-ghost" onClick={() => setNewRecipe(true)}>
               <Icon name="foods" size={18} /> Build a recipe
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => openAdd('custom')}>
+            <button type="button" className="btn btn-ghost" onClick={() => openAdd('label')}>
               <Icon name="edit" size={18} /> Enter numbers
             </button>
           </div>
@@ -255,6 +251,11 @@ export default function Foods() {
         {editRecipe && <RecipeForm key={editRecipe.id} initial={editRecipe} onSaved={addCreated} />}
       </Sheet>
 
+      <Sheet open={newRecipe} onClose={() => setNewRecipe(false)} title="Build a recipe" size="lg">
+        <p className="hint">For a batch you cook and split into servings, like a pot of chili. Eating a few things together in one go? Use Combo instead.</p>
+        <RecipeForm onSaved={addCreated} />
+      </Sheet>
+
       <DishDescriber
         open={describing}
         hideNumbers={!!me?.profile?.safety?.hideNumbers}
@@ -264,73 +265,23 @@ export default function Foods() {
           setDescribing(false);
         }}
         onUseExisting={(f) => void setStatus(f, 'keep', `Added ${f.name}`)}
-        onAdvanced={() => openAdd('recipe')}
+        onAdvanced={() => setNewRecipe(true)}
       />
 
-      <Sheet open={addOpen} onClose={() => { setAddOpen(false); setChoosing(null); }} title={choosing ? 'How do you eat it?' : 'Add to your pantry'} size="lg">
-        {!choosing && (
-        <div className="tabs" role="tablist" aria-label="Ways to add">
-          {(
-            [
-              ['search', 'Search'],
-              ['combo', 'Combo'],
-              ['barcode', 'Scan'],
-              ['recipe', 'Recipe'],
-              ['custom', 'Label'],
-            ] as const
-          ).map(([k, label]) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab-btn ${tab === k ? 'is-on' : ''}`} onClick={() => setTab(k)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        )}
-        {choosing ? (
-          <EatItFor
-            food={choosing}
-            defaultTypes={choosing.role === 'snack' ? ['snack'] : ['lunch', 'dinner']}
-            hideNumbers={!!me?.profile?.safety?.hideNumbers}
-            onBack={() => setChoosing(null)}
-            onDone={(f) => {
-              setChoosing(null);
-              addCreated(f);
-            }}
-          />
-        ) : (
-        <div role="tabpanel" className="tabpanel">
-          {tab === 'search' && (
-            <div className="stack">
-              <FoodSearch
-                autoFocus
-                placeholder="Search meals and snacks, e.g. pad thai"
-                kind="plannable"
-                browse
-                pickedIds={keptIds}
-                filter={(f) => isMealFood(f) || f.role === 'snack'}
-                onPick={(f) => (needsEatItFor(f) ? setChoosing(f) : setStatus(f, 'keep', `Added ${f.name}`))}
-              />
-              <button type="button" className="link-btn" onClick={() => { setAddOpen(false); setDescribing(true); }}>
-                <Icon name="sparkle" size={16} /> Not here? Describe a dish you make
-              </button>
-            </div>
-          )}
-          {tab === 'barcode' && (
-            <BarcodeLookup
-              primary={{
-                label: 'Keep in my pantry',
-                disabled: (f) => keptIds.has(f.id),
-                onClick: (f) => (needsEatItFor(f) ? setChoosing(f) : void setStatus(f, 'keep', `Added ${f.name}`)),
-              }}
-              secondary={{ label: 'Log it now', onClick: (f, portion) => void logNow(f, portion) }}
-              onCreated={addCreated}
-            />
-          )}
-          {tab === 'combo' && <ComboBuilder defaultTypes={['breakfast']} onSaved={addCreated} />}
-          {tab === 'recipe' && <RecipeForm onSaved={addCreated} />}
-          {tab === 'custom' && <CustomFoodForm onCreated={addCreated} />}
-        </div>
-        )}
-      </Sheet>
+      <AddOwnSheet
+        open={addOpen}
+        title="Add to your pantry"
+        initialTab={tab}
+        defaultTypes={['lunch', 'dinner']}
+        hideNumbers={!!me?.profile?.safety?.hideNumbers}
+        pickedIds={keptIds}
+        onClose={() => setAddOpen(false)}
+        onAdded={addCreated}
+        onPicked={(f) => void setStatus(f, 'keep', `Added ${f.name}`)}
+        onDescribe={() => setDescribing(true)}
+        onRecipe={() => setNewRecipe(true)}
+        onLogNow={(f, portion) => void logNow(f, portion)}
+      />
     </div>
   );
 }
