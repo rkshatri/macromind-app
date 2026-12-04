@@ -1,7 +1,7 @@
 import type { LogEntry, MealItem, PlannedMeal } from '../../shared/types';
 import { useLongPress } from '../hooks/misc';
 import { useHideNumbers } from '../hooks/useMe';
-import { fmt0, formatTime, portionServing } from '../lib/format';
+import { fmt0, formatTime, portionLabel, portionServing } from '../lib/format';
 import { Icon } from './Icon';
 import { MacroLine } from './MacroSummary';
 import { Menu } from './Menu';
@@ -92,8 +92,16 @@ export function MealCard({
         {meal.items.map((it) => (
           <li key={it.foodId} className="meal-item">
             <div className="mi-text">
-              <span className="mi-name">{it.name}</span>
-              <span className="mi-serving muted">{portionServing(it.portion, it.serving)}</span>
+              <span className="mi-name">
+                {it.name}
+                {it.portion >= 1.5 && <span className="portion-badge">{servingsBadge(it.portion)}</span>}
+              </span>
+              <span className={`mi-serving ${it.portion >= 1.5 ? 'is-big' : 'muted'}`}>{portionServing(it.portion, it.serving)}</span>
+              {it.parts && (
+                <span className="mi-parts muted">
+                  {it.parts.map((p) => (p.portion === 1 ? p.name : `${portionLabel(p.portion)}× ${p.name}`)).join(' + ')}
+                </span>
+              )}
             </div>
             {!hide && <span className="mi-kcal muted">{fmt0(it.kcal)}</span>}
             <Menu
@@ -166,4 +174,11 @@ function Approx() {
       ≈<span className="sr-only"> estimated amount</span>
     </span>
   );
+}
+
+/** "Double serving" / "1½ servings": make a bigger-than-usual portion impossible to miss. */
+function servingsBadge(p: number): string {
+  if (p === 2) return 'Double serving';
+  if (p === 3) return 'Triple serving';
+  return `${portionLabel(p)} servings`;
 }

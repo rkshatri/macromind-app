@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Food, MyFood } from '../../shared/types';
 import { api } from '../api';
 import { BarcodeLookup } from '../components/BarcodeLookup';
+import { ComboBuilder } from '../components/ComboBuilder';
 import { CustomFoodForm } from '../components/CustomFoodForm';
 import { DishDescriber } from '../components/DishDescriber';
 import { RecipeForm } from '../components/RecipeForm';
@@ -31,7 +32,7 @@ function groupByShelf<T extends Food>(foods: T[]): [Shelf, T[]][] {
   return order.map((k) => [k, foods.filter((f) => shelfOf(f) === k)] as [Shelf, T[]]).filter(([, l]) => l.length > 0);
 }
 
-type Tab = 'search' | 'barcode' | 'recipe' | 'custom';
+type Tab = 'search' | 'combo' | 'barcode' | 'recipe' | 'custom';
 
 export default function Foods() {
   useTitle('Your pantry');
@@ -272,9 +273,10 @@ export default function Foods() {
           {(
             [
               ['search', 'Search'],
-              ['barcode', 'Barcode'],
+              ['combo', 'Combo'],
+              ['barcode', 'Scan'],
               ['recipe', 'Recipe'],
-              ['custom', 'Custom'],
+              ['custom', 'Label'],
             ] as const
           ).map(([k, label]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab-btn ${tab === k ? 'is-on' : ''}`} onClick={() => setTab(k)}>
@@ -323,6 +325,7 @@ export default function Foods() {
               onCreated={addCreated}
             />
           )}
+          {tab === 'combo' && <ComboBuilder defaultTypes={['breakfast']} onSaved={addCreated} />}
           {tab === 'recipe' && <RecipeForm onSaved={addCreated} />}
           {tab === 'custom' && <CustomFoodForm onCreated={addCreated} />}
         </div>

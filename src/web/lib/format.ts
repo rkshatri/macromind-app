@@ -122,8 +122,8 @@ export function portionLabel(p: number): string {
 /** "2 × 1 large egg (50 g)" or just the serving when portion is 1. */
 export function portionServing(portion: number, serving: string): string {
   // Whole meals: "¾ plate", "1½ plates" rather than "1½ × 1 plate".
-  const plate = serving.match(/^1 plate(.*)$/);
-  if (plate) return `${portionLabel(portion)} ${portion > 1 ? 'plates' : 'plate'}${plate[1]}`;
+  const unit = serving.match(/^1 (plate|meal|snack)(.*)$/);
+  if (unit) return `${portionLabel(portion)} ${unit[1]}${portion > 1 ? 's' : ''}${unit[2]}`;
   return portion === 1 ? serving : `${portionLabel(portion)} × ${serving}`;
 }
 

@@ -53,3 +53,24 @@ describe('describe a dish', () => {
     expect(s.parts.map((p) => p.foodId)).toContain('white-rice');
   });
 });
+
+import { buildRecipeFood } from '../src/core/recipe';
+import { portionServing } from '../src/web/lib/format';
+describe('combos', () => {
+  const egg = CATALOG.find((f) => f.id === 'egg')!;
+  const oj = CATALOG.find((f) => f.id === 'orange-juice')!;
+  it('a one-serving recipe is one meal (or one snack)', () => {
+    const m = buildRecipeFood('r1', { name: 'Eggs + OJ', servings: 1, ingredients: [{ foodId: 'egg', portion: 2 }, { foodId: 'orange-juice', portion: 1 }], mealTypes: ['breakfast'] }, [egg, oj]);
+    expect(m.serving).toBe('1 meal');
+    expect(m.role).toBe('meal');
+    expect(m.kcal).toBe(Math.round(egg.kcal * 2 + oj.kcal));
+    const s = buildRecipeFood('r2', { name: 'Egg + OJ', servings: 1, ingredients: [{ foodId: 'egg', portion: 1 }, { foodId: 'orange-juice', portion: 1 }], mealTypes: ['snack'] }, [egg, oj]);
+    expect(s.role).toBe('snack');
+    expect(s.serving).toBe('1 snack');
+  });
+  it('formats bigger portions plainly', () => {
+    expect(portionServing(2, '1 meal')).toBe('2 meals');
+    expect(portionServing(1.5, '1 plate')).toBe('1½ plates');
+    expect(portionServing(2, '1 plate (estimated)')).toBe('2 plates (estimated)');
+  });
+});

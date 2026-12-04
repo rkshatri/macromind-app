@@ -187,6 +187,8 @@ export interface MealItem extends Macros {
   name: string;
   serving: string;
   portion: number;
+  /** A combo (one-serving recipe): what's in it, already scaled to this portion. */
+  parts?: { name: string; portion: number; serving: string }[];
 }
 
 export interface PlannedMeal {

@@ -24,14 +24,17 @@ export function buildRecipeFood(id: string, input: RecipeInput, ingredients: Foo
   }
   const fiberVals = rows.map((r) => r.food.fiber);
   const gramsPerServing = input.cookedGrams ? Math.round(input.cookedGrams / input.servings) : null;
+  const snackOnly = !!input.mealTypes?.length && input.mealTypes.every((t) => t === 'snack');
+  // A one-serving recipe is a combo: "oatmeal + a protein drink" eaten together as one meal.
+  const single = input.servings === 1 && !gramsPerServing;
   return {
     id, name: input.name.trim(), brand: null, category: 'meal',
-    serving: gramsPerServing ? `1 serving (${gramsPerServing} g cooked)` : `1 of ${input.servings} servings`,
+    serving: gramsPerServing ? `1 serving (${gramsPerServing} g cooked)` : single ? (snackOnly ? '1 snack' : '1 meal') : `1 of ${input.servings} servings`,
     grams: gramsPerServing,
     kcal: Math.round(total.kcal / input.servings), protein: per(total.protein), carbs: per(total.carbs), fat: per(total.fat),
     fiber: fiberVals.every((v) => typeof v === 'number') ? per((fiberVals as number[]).reduce((a, v, i) => a + v * rows[i].portion, 0)) : null,
     mealTypes: input.mealTypes?.length ? input.mealTypes : ['lunch', 'dinner'],
-    role: 'meal', prep: 5, diet,
+    role: snackOnly ? 'snack' : 'meal', prep: 5, diet,
     portion: { min: 0.5, max: 2, step: 0.25 },
     source: 'recipe', allergens, nutrients, quality: 'recipe_estimate', usda: null,
     recipe: {

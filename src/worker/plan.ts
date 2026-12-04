@@ -212,7 +212,10 @@ export async function hydrate(env: Env, userId: string, date: string, rows?: Awa
       const f = foods.get(i.foodId);
       if (!f) return [];
       const mac = roundM(itemMacros(f, i.portion));
-      return [{ foodId: f.id, name: f.name, serving: f.serving, portion: i.portion, ...mac }];
+      const parts = f.source === 'recipe' && f.recipe && f.recipe.servings === 1 && !f.recipe.cookedGrams
+        ? f.recipe.ingredients.map((g) => ({ name: g.name, serving: g.serving, portion: Math.round(g.portion * i.portion * 100) / 100 }))
+        : undefined;
+      return [{ foodId: f.id, name: f.name, serving: f.serving, portion: i.portion, ...mac, ...(parts ? { parts } : {}) }];
     });
     return {
       id: m.id, index: m.idx, kind: m.kind, time: m.time, label: m.label, status: m.status, items,

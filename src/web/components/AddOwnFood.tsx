@@ -4,6 +4,7 @@ import { api } from '../api';
 import { useToast } from '../hooks/useToast';
 import { fmt0 } from '../lib/format';
 import { BarcodeLookup } from './BarcodeLookup';
+import { ComboBuilder } from './ComboBuilder';
 import { CustomFoodForm } from './CustomFoodForm';
 import { FoodSearch } from './FoodSearch';
 import { Icon } from './Icon';
@@ -61,7 +62,7 @@ export function EatItFor({
   );
 }
 
-type Tab = 'search' | 'scan' | 'label';
+type Tab = 'search' | 'combo' | 'scan' | 'label';
 
 /**
  * Onboarding's "Add your own": find any food (including brands), scan it, copy it off the label,
@@ -100,6 +101,7 @@ export function AddOwnSheet({
             {(
               [
                 ['search', 'Search'],
+                ['combo', 'Combo'],
                 ['scan', 'Scan'],
                 ['label', 'Label'],
               ] as const
@@ -113,9 +115,10 @@ export function AddOwnSheet({
             {tab === 'search' && (
               <>
                 <FoodSearch autoFocus placeholder="Search, e.g. Kodiak oatmeal or pad thai" onPick={pick} />
-                <p className="hint">Brands show under “Packaged foods”. Can’t find yours? Scan it, or type in the numbers from the label.</p>
+                <p className="hint">Brands show under “Packaged foods”. Eat a few things together? Use <button type="button" className="link-btn inline" onClick={() => setTab('combo')}>Combo</button>.</p>
               </>
             )}
+            {tab === 'combo' && <ComboBuilder defaultTypes={defaultTypes} onSaved={done} />}
             {tab === 'scan' && (
               <BarcodeLookup
                 primary={{ label: 'Use this', onClick: (f) => setChoosing(f) }}
