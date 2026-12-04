@@ -5,8 +5,8 @@
  * Prints a scorecard so changes to the planner can be compared.
  */
 import { describe, expect, it } from 'vitest';
-import type { Allergen, DaySchedule, DietTag, Food, ProfileInput } from '../src/shared/types';
-import catalogJson from '../data/foods.json';
+import type { Allergen, DaySchedule, DietTag, ProfileInput } from '../src/shared/types';
+import { CATALOG } from '../src/worker/foods';
 import { computeTargets, formulaTdee, safetyRules } from '../src/core/nutrition';
 import { buildSlots } from '../src/core/schedule';
 import { planDay, type PlanFood } from '../src/core/planner';
@@ -14,7 +14,6 @@ import { priorBeliefs, sample } from '../src/core/learner';
 import { foodAllowed, validatePlan, type Constraints } from '../src/core/validate';
 import { rngFrom, sumM } from '../src/core/util';
 
-const CATALOG: Food[] = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ ...f, source: 'catalog' as const }));
 const NOW = new Date('2026-12-01');
 
 const DIETS: DietTag[][] = [[], ['vegetarian'], ['vegan'], ['pescatarian'], ['gluten_free'], ['dairy_free']];
@@ -32,7 +31,7 @@ const BODIES: Pick<ProfileInput, 'sex' | 'birthYear' | 'heightCm' | 'weightKg' |
   { sex: 'unspecified', birthYear: 1975, heightCm: 170, weightKg: 95, activity: 'sedentary', goal: 'lose', rate: 0.0075 },
 ];
 
-interface Result { key: string; hard: number; kcalOk: boolean; proteinOk: boolean; empty: number }
+interface Result { key: string; hard: number; kcalOk: boolean; proteinOk: boolean; empty: number; dups: number }
 
 function runPersona(diet: DietTag[], allergies: Allergen[], body: (typeof BODIES)[number], sched: string, meals: 3 | 4 | 5, i: number): Result {
   const profile: ProfileInput = {
@@ -62,6 +61,7 @@ function runPersona(diet: DietTag[], allergies: Allergen[], body: (typeof BODIES
     kcalOk: Math.abs(tot.kcal - targets.kcal) / targets.kcal <= 0.1,
     proteinOk: tot.protein >= targets.protein * 0.85,
     empty: plan.filter((p) => !p.items.length).length,
+    dups: (() => { const ids = plan.flatMap((p) => p.items.map((x) => x.foodId)); return ids.length - new Set(ids).size; })(),
   };
 }
 
@@ -77,6 +77,10 @@ describe('planner benchmark', () => {
   it('never violates allergies, diet or portion bounds (hard constraints)', () => {
     const bad = results.filter((r) => r.hard > 0);
     expect(bad.map((r) => r.key)).toEqual([]);
+  });
+
+  it('never plans the same meal twice in a day', () => {
+    expect(results.filter((r) => r.dups > 0).map((r) => r.key)).toEqual([]);
   });
 
   it('hits calories and protein for most personas', () => {

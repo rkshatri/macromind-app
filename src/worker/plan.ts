@@ -117,9 +117,9 @@ export async function generatePlan(env: Env, userId: string, date: string): Prom
   const ctx = await buildCtx(env, userId);
   const schedule = (await getSchedule(env, userId)) ?? DEFAULT_SCHEDULE;
   const slots = buildSlots(dayScheduleFor(schedule, date), ctx.profile.mealsPerDay, ctx.prefs.timing);
-  const recent = await recentFoods(env, userId, date);
+  const { recent, yesterday } = await history(env, userId, date);
   const planned = await planWithPins(env, userId, ctx, slots, ctx.profile.targets, {
-    score: scorer(ctx, `${userId}|${date}|0`), recent,
+    score: scorer(ctx, `${userId}|${date}|0`), recent, yesterday,
   });
   const checked = await checkPlan(env, userId, ctx, planned, true);
   const planId = 'p_' + randomId(10);
@@ -142,7 +142,7 @@ type PinnedSlot = PlannedSlot & { pinned?: boolean };
  */
 async function planWithPins(
   env: Env, userId: string, ctx: Ctx, slots: Slot[], targets: Macros,
-  opts: { score: (id: string, s: Slot) => number; recent?: Set<string>; current?: (ItemRef[] | undefined)[] },
+  opts: { score: (id: string, s: Slot) => number; recent?: Set<string>; yesterday?: Set<string>; current?: (ItemRef[] | undefined)[] },
 ): Promise<PinnedSlot[]> {
   const rows = await env.DB.prepare('SELECT slot_kind, items FROM pins WHERE user_id = ?').bind(userId).all<{ slot_kind: SlotKind; items: string }>();
   const pins = new Map(rows.results.map((r) => [r.slot_kind, JSON.parse(r.items) as ItemRef[]]));
@@ -159,21 +159,31 @@ async function planWithPins(
   });
   const freeIdx = slots.map((_, i) => i).filter((i) => !fixed.has(i));
   const pinnedTotals = sumM([...fixed.values()].map((p) => p.totals));
+  // Never plan a pinned meal a second time in the same day.
+  const pinnedIds = new Set([...fixed.values()].flatMap((p) => p.items.map((it) => it.foodId)));
   const rest = planDay({
-    slots: freeIdx.map((i) => slots[i]), foods: ctx.pool, targets: addM(targets, pinnedTotals, -1),
+    slots: freeIdx.map((i) => slots[i]), foods: ctx.pool.filter((f) => !pinnedIds.has(f.id)), targets: addM(targets, pinnedTotals, -1),
     score: opts.score, portionMult: ctx.prefs.portionMult, recent: opts.recent, liked: ctx.prefs.liked,
+    yesterday: opts.yesterday, variety: ctx.profile.variety,
     current: opts.current ? freeIdx.map((i) => opts.current![i]) : undefined,
   });
   return slots.map((_, i) => fixed.get(i) ?? rest[freeIdx.indexOf(i)]);
 }
 
-async function recentFoods(env: Env, userId: string, date: string): Promise<Set<string>> {
+/** What was planned recently (last ~3 days of meals) and on the previous day specifically. */
+async function history(env: Env, userId: string, date: string): Promise<{ recent: Set<string>; yesterday: Set<string> }> {
+  const prev = new Date(date + 'T12:00:00Z');
+  prev.setUTCDate(prev.getUTCDate() - 1);
+  const yDate = prev.toISOString().slice(0, 10);
   const rows = await env.DB.prepare(
-    `SELECT pm.items FROM plan_meals pm JOIN plans p ON p.id = pm.plan_id WHERE p.user_id = ? AND p.date < ? ORDER BY p.date DESC LIMIT 12`,
-  ).bind(userId, date).all<{ items: string }>();
-  const s = new Set<string>();
-  for (const r of rows.results) for (const i of JSON.parse(r.items) as ItemRef[]) s.add(i.foodId);
-  return s;
+    `SELECT p.date, pm.items FROM plan_meals pm JOIN plans p ON p.id = pm.plan_id WHERE p.user_id = ? AND p.date < ? ORDER BY p.date DESC LIMIT 12`,
+  ).bind(userId, date).all<{ date: string; items: string }>();
+  const recent = new Set<string>(), yesterday = new Set<string>();
+  for (const r of rows.results) for (const i of JSON.parse(r.items) as ItemRef[]) {
+    recent.add(i.foodId);
+    if (r.date === yDate) yesterday.add(i.foodId);
+  }
+  return { recent, yesterday };
 }
 
 export async function getOrCreatePlan(env: Env, userId: string, date: string, now?: string, opts: { generate?: boolean } = {}): Promise<DayPlan> {
@@ -215,7 +225,7 @@ export async function hydrate(env: Env, userId: string, date: string, rows?: Awa
   }));
   const eaten = roundM(sumM(logs));
   const projected = roundM(meals.filter((m) => m.status === 'planned').reduce((a, m) => addM(a, m.totals), eaten));
-  if (!notice && now && meals.some((m) => m.status === 'planned' && m.items.length === 0)) notice = 'Some meals are empty. Add a few more foods you like in My Foods.';
+  if (!notice && now && meals.some((m) => m.status === 'planned' && m.items.length === 0)) notice = 'Some meals are empty. Add a few more meals you like in your pantry.';
   const pendingConfirm = now ? meals.filter((m) => m.status === 'planned' && m.items.length && toMin(m.time) < toMin(now) - 15).length : 0;
   return { date, targets, meals, logs, eaten, projected, notice: notice ?? null, pendingConfirm };
 }
@@ -267,8 +277,11 @@ export async function replan(env: Env, userId: string, date: string, opts: Repla
   else if (rem.kcal > expected.kcal * 1.3) notice = 'You have room left today, so your remaining meals are a bit bigger.';
 
   const slots = future.map((f) => f.slot);
+  const futureIds = new Set(future.map((f) => f.row.id));
+  const usedToday = new Set(rows.meals.filter((m) => !futureIds.has(m.id)).flatMap((m) => (JSON.parse(m.items) as ItemRef[]).map((i) => i.foodId)));
+  const { yesterday } = await history(env, userId, date);
   const planned = planDay({
-    slots, foods: ctx.pool, targets: goal,
+    slots, foods: ctx.pool.filter((f) => !usedToday.has(f.id)), targets: goal, yesterday, variety: ctx.profile.variety,
     score: scorer(ctx, `${userId}|${date}|${rows.plan.seed}|${opts.seedSuffix ?? Date.now()}`),
     portionMult: ctx.prefs.portionMult, liked: ctx.prefs.liked,
     current: opts.sticky === false ? undefined : future.map((f) => JSON.parse(f.row.items) as ItemRef[]),
@@ -301,8 +314,11 @@ export async function mealAlternatives(env: Env, userId: string, mealId: string)
     if (m.id === mealId || m.status !== 'planned') return;
     for (const i of JSON.parse(m.items) as ItemRef[]) { const f = foods.get(i.foodId); if (f) other = addM(other, itemMacros(f, i.portion)); }
   });
+  // Swaps never offer something already on today's plan, nor (in variety mode) yesterday's meals.
+  const usedToday = new Set(rows.meals.filter((m) => m.id !== mealId).flatMap((m) => (JSON.parse(m.items) as ItemRef[]).map((i) => i.foodId)));
+  const { yesterday } = await history(env, userId, meal.date);
   const opts = alternatives(
-    { slots, foods: ctx.pool, targets: ctx.profile.targets, score: scorer(ctx, `${userId}|${mealId}|alt|${Date.now()}`), portionMult: ctx.prefs.portionMult, liked: ctx.prefs.liked },
+    { slots, foods: ctx.pool.filter((f) => !usedToday.has(f.id)), targets: ctx.profile.targets, yesterday, variety: ctx.profile.variety, score: scorer(ctx, `${userId}|${mealId}|alt|${Date.now()}`), portionMult: ctx.prefs.portionMult, liked: ctx.prefs.liked },
     idx, other, ctx.profile.targets, JSON.parse(meal.items) as ItemRef[], 3,
   );
   const all = await getFoods(env, opts.flatMap((o) => o.items.map((i) => i.foodId)));

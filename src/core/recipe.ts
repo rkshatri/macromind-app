@@ -31,8 +31,8 @@ export function buildRecipeFood(id: string, input: RecipeInput, ingredients: Foo
     kcal: Math.round(total.kcal / input.servings), protein: per(total.protein), carbs: per(total.carbs), fat: per(total.fat),
     fiber: fiberVals.every((v) => typeof v === 'number') ? per((fiberVals as number[]).reduce((a, v, i) => a + v * rows[i].portion, 0)) : null,
     mealTypes: input.mealTypes?.length ? input.mealTypes : ['lunch', 'dinner'],
-    role: 'main', prep: 5, diet,
-    portion: { min: 0.5, max: 3, step: 0.25 },
+    role: 'meal', prep: 5, diet,
+    portion: { min: 0.5, max: 2, step: 0.25 },
     source: 'recipe', allergens, nutrients, quality: 'recipe_estimate', usda: null,
     recipe: {
       servings: input.servings, cookedGrams: input.cookedGrams ?? null,

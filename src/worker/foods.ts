@@ -1,10 +1,29 @@
-import type { Allergen, DietTag, Food } from '../shared/types';
+import type { Allergen, DietTag, Food, MealType } from '../shared/types';
 import catalogJson from '../../data/foods.json';
+import mealsJson from '../../data/meals.json';
 import { bestMatches } from '../core/parser';
+import { buildRecipeFood } from '../core/recipe';
 import type { Env } from './env';
 
+export interface MealDef {
+  id: string; name: string; mealTypes: MealType[]; cuisine?: string; prep: number; starter?: boolean;
+  ingredients: { foodId: string; portion: number }[];
+}
+
+/** Ingredients: used for typed logs, barcode matches and the recipe builder, never planned on their own. */
+const INGREDIENTS: Food[] = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ quality: 'reference' as const, ...f, source: 'catalog' as const }));
+
+/** Whole meals, built from catalog ingredients so their macros inherit the ingredients' (mostly USDA-verified) values. */
+export function buildMeals(defs: MealDef[], ingredients: Food[]): Food[] {
+  return defs.map((m) => ({
+    ...buildRecipeFood(m.id, { name: m.name, servings: 1, ingredients: m.ingredients, mealTypes: m.mealTypes }, ingredients),
+    serving: '1 plate', grams: null, prep: m.prep, starter: !!m.starter, source: 'catalog' as const, role: 'meal' as const,
+    portion: { min: 0.5, max: 2, step: 0.25 },
+  }));
+}
+
 /** The curated catalog ships inside the Worker bundle: zero DB reads, instant search. */
-export const CATALOG: Food[] = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ quality: 'reference' as const, ...f, source: 'catalog' as const }));
+export const CATALOG: Food[] = [...buildMeals(mealsJson as MealDef[], INGREDIENTS), ...INGREDIENTS];
 const CATALOG_BY_ID = new Map(CATALOG.map((f) => [f.id, f]));
 
 export function catalogFood(id: string): Food | undefined {
@@ -44,16 +63,17 @@ export async function saveFood(env: Env, food: Food, ownerId: string | null): Pr
     .run();
 }
 
-export async function searchFoods(env: Env, userId: string, q: string, limit = 25): Promise<Food[]> {
+export async function searchFoods(env: Env, userId: string, q: string, limit = 25, plannable = false): Promise<Food[]> {
   const query = q.trim().toLowerCase().slice(0, 80);
   if (!query) return [];
   const own = await env.DB.prepare(
     `SELECT data FROM foods WHERE (owner_id = ? OR owner_id IS NULL) AND search LIKE ? LIMIT 40`,
   ).bind(userId, `%${query.replace(/[%_]/g, '')}%`).all<{ data: string }>();
-  const dbFoods = own.results.map((r) => JSON.parse(r.data) as Food);
-  const ranked = bestMatches(query, [...CATALOG, ...dbFoods], undefined, limit).map((m) => m.food);
+  const keep = (f: Food) => !plannable || f.role === 'meal' || f.role === 'snack' || (f.role === 'main' && f.category === 'meal');
+  const dbFoods = own.results.map((r) => JSON.parse(r.data) as Food).filter(keep);
+  const ranked = bestMatches(query, [...CATALOG.filter(keep), ...dbFoods], undefined, limit).map((m) => m.food);
   // Substring hits the token matcher may have missed (e.g. partial words while typing).
-  for (const f of [...CATALOG, ...dbFoods]) {
+  for (const f of [...CATALOG.filter(keep), ...dbFoods]) {
     if (ranked.length >= limit) break;
     if (!ranked.includes(f) && f.name.toLowerCase().includes(query)) ranked.push(f);
   }

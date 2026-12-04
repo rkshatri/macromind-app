@@ -12,7 +12,7 @@ import { RestoreForm } from '../components/RestoreForm';
 import { draftFromSchedule, ScheduleFields, toSchedule, validateSchedule, type ScheduleDraft } from '../components/ScheduleForm';
 import { ConfirmDialog, Sheet } from '../components/Sheet';
 import { ManualTargetsForm, SafetyCallout, TargetsOrHidden } from '../components/TargetsEditor';
-import { Toggle } from '../components/Segmented';
+import { Segmented, Toggle } from '../components/Segmented';
 import { useMe } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
@@ -26,6 +26,7 @@ export default function Settings() {
     <div className="page">
       <PageHeader title="Settings" sub={<span className="hand-sub">the kitchen drawer: targets, schedule, account</span>} />
       {me.profile && <TargetsSection profile={me.profile} me={me} />}
+      {me.profile && <VarietySection profile={me.profile} me={me} />}
       {me.profile && <NumbersSection profile={me.profile} me={me} />}
       <ProfileSection me={me} />
       <ScheduleSection me={me} />
@@ -369,6 +370,53 @@ function AccountSection({ me }: { me: Me }) {
         onConfirm={del}
         onClose={() => setConfirm(null)}
       />
+    </section>
+  );
+}
+
+function VarietySection({ profile, me }: { profile: Profile; me: Me }) {
+  const { setMe } = useMe();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [value, setValue] = useState<'varied' | 'same'>(profile.variety ?? 'varied');
+
+  async function set(v: 'varied' | 'same') {
+    if (v === value) return;
+    const before = value;
+    setValue(v); // optimistic: the toggle moves on tap, even on a slow connection
+    setBusy(true);
+    try {
+      const manual = profile.targetsMode === 'manual' ? profile.targets : null;
+      const p = await api.putProfile({ ...toProfileInput(draftFromProfile(profile), manual), variety: v });
+      setMe({ ...me, profile: p });
+      toast.show(v === 'varied' ? 'Mixing it up from your next plan.' : 'Favourites can repeat from your next plan.');
+    } catch (e) {
+      setValue(before);
+      toast.error(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card stack-sm" aria-labelledby="variety-title" aria-busy={busy}>
+      <h2 id="variety-title" className="h3">
+        Variety
+      </h2>
+      <Segmented
+        label="Eating the same thing two days running?"
+        value={value}
+        options={[
+          { value: 'varied', label: 'Mix it up' },
+          { value: 'same', label: 'Repeats are fine' },
+        ]}
+        onChange={(v) => !busy && void set(v)}
+      />
+      <p className="hint">
+        {value === 'varied'
+          ? 'No meal from yesterday, and never the same meal twice in one day.'
+          : 'Good for meal prep: favourites come back often, but never twice in one day.'}
+      </p>
     </section>
   );
 }

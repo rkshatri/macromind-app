@@ -14,7 +14,7 @@ export async function getProfile(env: Env, userId: string): Promise<Profile | nu
 
 export function toProfile(stored: StoredProfile): Profile {
   // Profiles saved before a field existed get safe defaults.
-  const p: StoredProfile = { ...stored, allergies: stored.allergies ?? [], health: { ...NO_HEALTH, ...(stored.health ?? {}) } };
+  const p: StoredProfile = { ...stored, variety: stored.variety ?? 'varied', allergies: stored.allergies ?? [], health: { ...NO_HEALTH, ...(stored.health ?? {}) } };
   const formula = formulaTdee(p);
   const s = safetyRules(p);
   const tdee = p.adaptiveTdee ?? formula;
@@ -33,8 +33,10 @@ export function toProfile(stored: StoredProfile): Profile {
 
 export async function saveProfile(env: Env, userId: string, input: ProfileInput): Promise<Profile> {
   const prev = await env.DB.prepare('SELECT data FROM profiles WHERE user_id = ?').bind(userId).first<{ data: string }>();
-  const adaptiveTdee = prev ? (JSON.parse(prev.data) as StoredProfile).adaptiveTdee ?? null : null;
-  const stored: StoredProfile = { ...input, adaptiveTdee };
+  const old = prev ? (JSON.parse(prev.data) as StoredProfile) : null;
+  const adaptiveTdee = old?.adaptiveTdee ?? null;
+  // Forms that don't show the variety toggle leave it as it was.
+  const stored: StoredProfile = { ...input, variety: input.variety ?? old?.variety ?? 'varied', adaptiveTdee };
   await env.DB.prepare("INSERT INTO profiles (user_id, data, updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at")
     .bind(userId, JSON.stringify(stored)).run();
   return toProfile(stored);

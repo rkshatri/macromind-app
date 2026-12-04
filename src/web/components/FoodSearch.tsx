@@ -15,12 +15,15 @@ export function FoodSearch({
   placeholder = 'Search foods, e.g. greek yogurt',
   autoFocus,
   filter,
+  kind,
 }: {
   onPick: (food: Food) => void | Promise<void>;
   pickedIds?: Set<string>;
   placeholder?: string;
   autoFocus?: boolean;
   filter?: (f: Food) => boolean;
+  /** 'plannable': only whole meals and snacks (what the planner can suggest). */
+  kind?: 'plannable';
 }) {
   const toast = useToast();
   const id = useId();
@@ -37,7 +40,7 @@ export function FoodSearch({
     const ctl = new AbortController();
     setLoading(true);
     api
-      .searchFoods(dq, ctl.signal)
+      .searchFoods(dq, ctl.signal, kind)
       .then((r) => setResults(filter ? r.foods.filter(filter) : r.foods))
       .catch((e) => {
         if (!isAbort(e)) toast.error(e);
@@ -101,7 +104,13 @@ export function FoodSearch({
   );
 }
 
-export function QualityChip({ quality }: { quality: DataQuality }) {
+export function QualityChip({ quality, standardMeal }: { quality: DataQuality; standardMeal?: boolean }) {
+  if (standardMeal)
+    return (
+      <span className="q-chip q-reference" title="A typical home recipe, added up from USDA-checked ingredients. Yours may differ a little.">
+        Standard recipe
+      </span>
+    );
   return (
     <span className={`q-chip q-${quality}`} title={QUALITY_HINT[quality]}>
       {quality === 'usda_verified' && <Icon name="check" size={12} />}
@@ -111,7 +120,7 @@ export function QualityChip({ quality }: { quality: DataQuality }) {
 }
 
 /** Data quality, source attribution and allergy warnings for a food. */
-export function FoodBadges({ food }: { food: Pick<Food, 'source' | 'allergens' | 'quality'> }) {
+export function FoodBadges({ food }: { food: Pick<Food, 'source' | 'allergens' | 'quality'> & { role?: Food['role'] } }) {
   const allergies = useAllergies();
   const conflict = allergenConflict(food, allergies);
   const aiTag = food.source === 'ai' && food.quality !== 'ai_estimate';
@@ -120,7 +129,7 @@ export function FoodBadges({ food }: { food: Pick<Food, 'source' | 'allergens' |
     <span className="food-badges">
       {conflict === 'unknown' && <span className="badge badge-warn">Allergens unknown</span>}
       {Array.isArray(conflict) && <span className="badge badge-danger">Contains: {conflict.map((a) => ALLERGEN_SHORT[a]).join(', ')}</span>}
-      {food.quality && <QualityChip quality={food.quality} />}
+      {food.quality && <QualityChip quality={food.quality} standardMeal={food.source === 'catalog' && food.role === 'meal'} />}
       {food.source === 'openfoodfacts' && <span className="src-tag">Open Food Facts</span>}
       {aiTag && <span className="src-tag">AI estimate</span>}
     </span>

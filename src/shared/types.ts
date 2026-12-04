@@ -2,7 +2,7 @@
 // Every request/response shape lives here so both sides compile against one source of truth.
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
-export type FoodRole = 'main' | 'side' | 'snack';
+export type FoodRole = 'meal' | 'snack' | 'main' | 'side';
 export type DietTag = 'vegetarian' | 'vegan' | 'gluten_free' | 'dairy_free' | 'pescatarian';
 export type FoodCategory =
   | 'protein' | 'grain' | 'dairy' | 'fruit' | 'vegetable'
@@ -117,6 +117,8 @@ export interface ProfileInput {
   health: HealthScreen;
   /** User preference to hide calorie/macro numbers. Defaults on when health.eatingDisorder. */
   hideNumbers?: boolean | null;
+  /** 'varied' (default): no meal two days running. 'same': happy to repeat favourites. */
+  variety?: 'varied' | 'same';
 }
 
 /** Onboarding safety screen. Any "true" changes what MacroMind will do (see Profile.safety). */
@@ -238,6 +240,18 @@ export interface ParsedItem {
   portion: number;
   confidence: number; // 0..1
   alternatives: Food[];
+}
+
+/** "Describe your dish" estimate: each part grounded against the catalog where possible. */
+export interface DishPart { text: string; foodId: string | null; name: string; portion: number; kcal: number; protein: number; carbs: number; fat: number }
+export interface DishEstimate {
+  name: string;
+  parts: DishPart[];
+  totals: Macros;
+  /** All parts matched known foods (so allergens/diet are known), vs. some numbers are AI guesses. */
+  grounded: boolean;
+  /** A library meal that looks like the same dish, if any. */
+  similar: Food | null;
 }
 
 // ---------- Progress ----------

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Food, ProfileInput } from '../src/shared/types';
-import catalogJson from '../data/foods.json';
+import { CATALOG } from '../src/worker/foods';
 import { adaptiveTdee, computeTargets, formulaTdee } from '../src/core/nutrition';
 import { buildSlots } from '../src/core/schedule';
-import { planDay, type PlanFood } from '../src/core/planner';
+import { isMeal, planDay, type PlanFood } from '../src/core/planner';
 import { learn, priorBeliefs, REWARD, sample, expected, type FoodSlotBeliefs } from '../src/core/learner';
 import { parseQuantity, ruleParse, toPortion } from '../src/core/parser';
 import { addDays, rngFrom, sumM } from '../src/core/util';
+import { dishName } from '../src/worker/parse';
 
-const CATALOG = (catalogJson as Omit<Food, 'source'>[]).map((f) => ({ ...f, source: 'catalog' as const }));
+const INGREDIENTS: Food[] = CATALOG.filter((f) => f.role !== 'meal');
 
 const profile: ProfileInput = {
   sex: 'male', birthYear: 1996, heightCm: 180, weightKg: 82, activity: 'moderate', goal: 'lose', rate: 0.005,
@@ -109,6 +110,51 @@ describe('planner', () => {
     const byId = new Map(CATALOG.map((f) => [f.id, f]));
     for (const it of plan[0].items) expect(byId.get(it.foodId)!.mealTypes).toContain('breakfast');
   });
+
+  it('plans one whole meal per meal slot and one simple item per snack', () => {
+    const plan = planDay({ slots, foods: pool(), targets, score: () => 0 });
+    const byId = new Map(CATALOG.map((f) => [f.id, f]));
+    for (const p of plan) {
+      expect(p.items).toHaveLength(1);
+      const f = byId.get(p.items[0].foodId)!;
+      if (p.slot.isMeal) expect(isMeal(f)).toBe(true);
+      else expect(f.role).toBe('snack');
+    }
+  });
+
+  it('never repeats a meal within a day', () => {
+    for (const diet of [[], ['vegan']]) {
+      for (let seed = 0; seed < 10; seed++) {
+        const rng = rngFrom('dup' + seed + diet.join());
+        const memo = new Map<string, number>();
+        const plan = planDay({
+          slots: buildSlots({ wake: '07:00', sleep: '23:00', blocks: [] }, 5), foods: pool(diet), targets,
+          score: (id, s) => { const k = id + s.kind; if (!memo.has(k)) memo.set(k, sample(priorBeliefs(), rng)); return memo.get(k)!; },
+        });
+        const ids = plan.flatMap((p) => p.items.map((i) => i.foodId));
+        expect(new Set(ids).size).toBe(ids.length);
+      }
+    }
+  });
+
+  it('variety mode avoids yesterday\'s meals; "same" mode brings them back', () => {
+    const foods = pool();
+    const day1 = planDay({ slots, foods, targets, score: () => 0 });
+    const yesterday = new Set(day1.flatMap((p) => p.items.map((i) => i.foodId)));
+    const day2 = planDay({ slots, foods, targets, score: () => 0, yesterday, variety: 'varied' });
+    for (const p of day2) for (const i of p.items) expect(yesterday.has(i.foodId)).toBe(false);
+    const same = planDay({ slots, foods, targets, score: () => 0, yesterday, variety: 'same' });
+    expect(same.flatMap((p) => p.items).filter((i) => yesterday.has(i.foodId)).length).toBeGreaterThan(0);
+  });
+
+  it('falls back to yesterday\'s meal when it is the only option', () => {
+    const foods = pool();
+    const breakfasts = foods.filter((f) => isMeal(f) && f.mealTypes.includes('breakfast'));
+    const only = breakfasts[0];
+    const limited = foods.filter((f) => !(isMeal(f) && f.mealTypes.includes('breakfast')) || f.id === only.id);
+    const plan = planDay({ slots, foods: limited, targets, score: () => 0, yesterday: new Set([only.id]), variety: 'varied' });
+    expect(plan[0].items[0]?.foodId).toBe(only.id);
+  });
 });
 
 describe('learner', () => {
@@ -124,9 +170,17 @@ describe('learner', () => {
    * swaps away what they hate. Liked foods should come to dominate the plan.
    */
   it('learns a simulated user\'s taste within ~2 weeks', () => {
-    const foods = pool();
+    // A realistic onboarding: ~5 breakfasts, ~8 lunch/dinner meals, a few snacks.
+    const all = pool();
+    const starters = all.filter((f) => f.starter);
+    const picks = [
+      ...starters.filter((f) => isMeal(f) && f.mealTypes.includes('breakfast')).slice(0, 5),
+      ...starters.filter((f) => isMeal(f) && !f.mealTypes.includes('breakfast')).slice(0, 8),
+      ...starters.filter((f) => f.role === 'snack').slice(0, 4),
+    ].map((f) => f.id);
+    const foods = pool([], picks);
     const kept = foods.filter((f) => f.kept);
-    const mains = kept.filter((f) => f.role === 'main');
+    const mains = kept.filter((f) => isMeal(f));
     const loves = new Set(mains.filter((_, i) => i % 3 === 0).map((f) => f.id));
     const hates = new Set(mains.filter((_, i) => i % 3 === 1).map((f) => f.id));
     const beliefs = new Map<string, FoodSlotBeliefs>();
@@ -165,7 +219,7 @@ describe('parser', () => {
   });
 
   it('matches catalog foods from free text', () => {
-    const res = ruleParse('2 eggs, a banana and greek yogurt', CATALOG);
+    const res = ruleParse('2 eggs, a banana and greek yogurt', INGREDIENTS);
     expect(res).toHaveLength(3);
     expect(res[0].matches[0].food.name.toLowerCase()).toContain('egg');
     expect(res[1].matches[0].food.name.toLowerCase()).toContain('banana');
@@ -173,7 +227,17 @@ describe('parser', () => {
   });
 
   it('converts grams to portions', () => {
-    const chicken = CATALOG.find((f) => f.grams && f.name.toLowerCase().includes('chicken breast'))!;
+    const chicken = INGREDIENTS.find((f) => f.grams && f.name.toLowerCase().includes('chicken breast'))!;
     expect(toPortion(chicken, { qty: null, grams: chicken.grams! * 2 })).toBeCloseTo(2, 1);
+  });
+});
+
+describe('describe-a-dish names', () => {
+  it('turns a description into a short dish name', () => {
+    expect(dishName('chicken stir fry: a chicken breast, a cup of rice')).toBe('Chicken stir fry');
+    expect(dishName('2 chicken breasts, 1 cup rice, broccoli and soy sauce')).toBe('Chicken breasts, rice, broccoli and soy sauce');
+    expect(dishName('2 eggs, 1 slice toast')).toBe('Eggs and toast');
+    expect(dishName('apple and an onion omelette')).toBe('Apple and onion omelette');
+    expect(dishName('a bowl of chili with cheese')).toBe('Chili with cheese');
   });
 });

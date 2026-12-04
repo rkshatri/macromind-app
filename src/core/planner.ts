@@ -1,8 +1,8 @@
 /**
- * Day planner: picks foods + portions for each slot to hit macro targets while maximizing
- * learned preference. Two stages:
- *   1. Per slot: enumerate main+sides / snack combos from the top-scored eligible foods,
- *      fit portions to the slot's share of the day, keep the best few.
+ * Day planner: picks one whole meal (or one simple snack) + a portion for each slot to hit macro
+ * targets while maximizing learned preference. Two stages:
+ *   1. Per slot: rank the eligible whole meals / snack items, fit each one's portion to the
+ *      slot's share of the day, keep the best few. Never combines ingredients into a meal.
  *   2. Per day: coordinate descent over slot choices, then portion refinement so the
  *      whole day lands on target (protein under-shoot penalized hardest).
  * Deterministic given the RNG / preference samples, fast enough for a Worker request (~ms).
@@ -12,7 +12,7 @@ import type { Food, Macros } from '../shared/types';
 import type { Slot } from './schedule';
 import { addM, roundM, scaleM, snap, sumM, ZERO } from './util';
 
-export const ALGO_VERSION = 'opt-bandit-1';
+export const ALGO_VERSION = 'meals-bandit-2';
 
 export interface PlanFood extends Food { kept: boolean }
 export interface ItemRef { foodId: string; portion: number }
@@ -32,6 +32,10 @@ export interface PlannerInput {
   current?: (ItemRef[] | undefined)[];
   /** Foods the user has liked repeatedly, for explanation text. */
   liked?: Set<string>;
+  /** Meals planned for the previous day. */
+  yesterday?: Set<string>;
+  /** 'varied' (default): never repeat yesterday's meals when there's an alternative. 'same': favour them. */
+  variety?: 'varied' | 'same';
 }
 
 export interface PlannedSlot {
@@ -43,7 +47,7 @@ export interface PlannedSlot {
   meta: { pref: number; loss: number };
 }
 
-const W = { day: 10, slot: 4, pref: 0.35, size: 0.08, dup: 0.6, newFood: 0.4, extraNewFood: 2.0, newItem: 1.0, sticky: 0.5, balance: 0.4, onTheGo: 0.6, recent: 0.2 };
+const W = { day: 10, slot: 4, pref: 0.35, size: 0.08, dup: 40, newFood: 0.4, extraNewFood: 2.0, newItem: 1.0, sticky: 0.5, balance: 0.4, onTheGo: 0.6, recent: 0.2, yesterday: 1.5, same: 0.6 };
 
 interface Option { items: ItemRef[]; foods: PlanFood[]; totals: Macros; pref: number; size: number; loss: number; obj: number; sticky: boolean }
 
@@ -94,9 +98,14 @@ export function fitPortions(foods: Food[], target: Macros, pm: (id: string) => n
   return p;
 }
 
+/** A whole meal: catalog meals, home recipes, AI-described dishes (older rows may still say 'main'). */
+export function isMeal(f: Food): boolean {
+  return f.role === 'meal' || (f.role === 'main' && f.category === 'meal');
+}
+
 function eligible(f: PlanFood, slot: Slot): boolean {
-  if (slot.isMeal) return f.mealTypes.includes(slot.mealType) && (f.role === 'main' || f.role === 'side');
-  return f.mealTypes.includes('snack') || f.role === 'snack';
+  if (slot.isMeal) return isMeal(f) && f.mealTypes.includes(slot.mealType);
+  return f.role === 'snack';
 }
 
 export function slotTargets(slots: Slot[], targets: Macros): Macros[] {
@@ -119,38 +128,28 @@ export function slotOptions(
   exclude?: Set<string>,
 ): Option[] {
   const pm = input.portionMult ?? (() => 1);
+  const same = input.variety === 'same';
   const value = (f: PlanFood) =>
     input.score(f.id, slot) +
     (slot.onTheGo && f.prep > 10 ? -W.onTheGo : 0) +
-    (input.recent?.has(f.id) ? -W.recent : 0);
+    (input.recent?.has(f.id) && !same ? -W.recent : 0) +
+    (input.yesterday?.has(f.id) ? (same ? W.same : -W.yesterday) : 0);
 
-  const pool = input.foods.filter((f) => eligible(f, slot) && !exclude?.has(f.id));
+  let pool = input.foods.filter((f) => eligible(f, slot) && !exclude?.has(f.id));
+  // Variety mode: yesterday's meals are off the table unless nothing else fits this slot.
+  if (!same && input.yesterday?.size) {
+    const fresh = pool.filter((f) => !input.yesterday!.has(f.id));
+    if (fresh.length) pool = fresh;
+  }
   const scored = pool.map((f) => ({ f, v: value(f) })).sort((a, b) => b.v - a.v);
   const v = new Map(scored.map((x) => [x.f.id, x.v]));
 
-  // Candidate pools: the user's own foods first, then a few top-scored suggestions.
-  const top = (pred: (f: PlanFood) => boolean, kept: number, extra: number) => [
-    ...scored.filter((x) => pred(x.f) && x.f.kept).slice(0, kept).map((x) => x.f),
-    ...scored.filter((x) => pred(x.f) && !x.f.kept).slice(0, extra).map((x) => x.f),
+  // Candidates: the user's own meals first, then a few top-scored suggestions. One item per slot.
+  const combos: PlanFood[][] = [
+    ...scored.filter((x) => x.f.kept).slice(0, 10).map((x) => [x.f]),
+    // New-food suggestions come only from the meal library and the curated snack list (no chips or juice).
+    ...scored.filter((x) => !x.f.kept && (isMeal(x.f) || x.f.starter)).slice(0, 4).map((x) => [x.f]),
   ];
-  const combos: PlanFood[][] = [];
-  if (slot.isMeal) {
-    const mains = top((f) => f.role === 'main', 6, 3);
-    const sides = top((f) => f.role === 'side', 7, 3);
-    for (const m of mains) {
-      combos.push([m]);
-      for (let i = 0; i < sides.length; i++) {
-        combos.push([m, sides[i]]);
-        for (let j = i + 1; j < sides.length; j++) if (sides[i].category !== sides[j].category) combos.push([m, sides[i], sides[j]]);
-      }
-    }
-  } else {
-    const snacks = top(() => true, 7, 3);
-    for (let i = 0; i < snacks.length; i++) {
-      combos.push([snacks[i]]);
-      for (let j = i + 1; j < snacks.length; j++) combos.push([snacks[i], snacks[j]]);
-    }
-  }
 
   const make = (foods: PlanFood[], portions: number[], sticky: boolean): Option => {
     const items = foods.map((f, i) => ({ foodId: f.id, portion: portions[i] }));
@@ -177,12 +176,8 @@ export function slotOptions(
   const keptOnly = options.filter((o) => o.foods.every((f) => f.kept));
   const ordered = [...keptOnly.slice(0, Math.ceil(limit / 2)), ...options];
   const out: Option[] = [];
-  const mainCount = new Map<string, number>();
   for (const o of ordered) {
-    const key = o.items[0].foodId;
-    if ((mainCount.get(key) ?? 0) >= 2) continue;
     if (out.some((x) => sameItems(x.items, o.items))) continue;
-    mainCount.set(key, (mainCount.get(key) ?? 0) + 1);
     out.push(o);
     if (out.length >= limit) break;
   }
@@ -236,7 +231,7 @@ export function planDay(input: PlannerInput): PlannedSlot[] {
   const targets = { ...input.targets, kcal: Math.max(0, input.targets.kcal), protein: Math.max(0, input.targets.protein), carbs: Math.max(0, input.targets.carbs), fat: Math.max(0, input.targets.fat) };
   if (!input.slots.length) return [];
   const sTargets = slotTargets(input.slots, targets);
-  const options = input.slots.map((s, i) => slotOptions(s, sTargets[i], input, byId));
+  const options = input.slots.map((s, i) => slotOptions(s, sTargets[i], input, byId, 8));
   const valid = input.slots.map((_, i) => options[i].length > 0);
 
   // Stage 2a: choose one option per slot by coordinate descent.
@@ -288,7 +283,7 @@ export function planDay(input: PlannerInput): PlannedSlot[] {
 
   return input.slots.map((slot, i) => {
     const o = chosen[i];
-    if (!o) return { slot, items: [], totals: { ...ZERO }, why: 'Add a few foods for this meal in My Foods.', hasNewFood: false, meta: { pref: 0, loss: 0 } };
+    if (!o) return { slot, items: [], totals: { ...ZERO }, why: 'Add a few meals you eat in your pantry.', hasNewFood: false, meta: { pref: 0, loss: 0 } };
     return {
       slot,
       items: o.items,

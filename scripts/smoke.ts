@@ -89,7 +89,8 @@ async function main() {
   check(parsed.items.length === 2 && parsed.items.every((i) => i.food), `parsed: ${parsed.items.map((i) => `${i.portion}× ${i.food?.id}`).join(', ')}`);
   plan = await api<DayPlan>('POST', '/log', { date: today, time: '15:00', items: parsed.items.map((i) => ({ foodId: i.food!.id, portion: i.portion })), now: '15:00' });
   check(plan.logs.some((x) => x.source === 'quick'), `quick log added; notice: ${plan.notice ?? '—'}`);
-  check(Math.abs(plan.projected.kcal - plan.targets.kcal) / plan.targets.kcal < 0.15, `after deviations, projected ${plan.projected.kcal} vs ${plan.targets.kcal}`);
+  // Whole meals never shrink below half a plate, so an unplanned afternoon snack can leave the day ~15–20% over.
+  check(Math.abs(plan.projected.kcal - plan.targets.kcal) / plan.targets.kcal < 0.2, `after deviations, projected ${plan.projected.kcal} vs ${plan.targets.kcal}`);
 
   const snack = plan.meals.find((m) => m.status === 'planned' && m.time > '15:00');
   if (snack) {
@@ -120,7 +121,7 @@ async function main() {
 
   const search = await api<{ foods: { name: string }[] }>('GET', '/foods/search?q=chick');
   check(search.foods.length > 0, `search "chick": ${search.foods.slice(0, 3).map((f) => f.name).join(', ')}`);
-  const custom = await api<{ food: { id: string } }>('POST', '/foods', { name: "Mom's lentil soup", serving: '1 bowl', kcal: 320, protein: 18, carbs: 45, fat: 7, role: 'main', mealTypes: ['lunch', 'dinner'] });
+  const custom = await api<{ food: { id: string } }>('POST', '/foods', { name: "Mom's lentil soup", serving: '1 bowl', kcal: 320, protein: 18, carbs: 45, fat: 7, role: 'meal', mealTypes: ['lunch', 'dinner'] });
   check(custom.food.id.startsWith('c_'), 'custom food created');
 
   // Home-cooked recipe: whole pot in, per-serving food out.

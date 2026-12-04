@@ -19,6 +19,7 @@ export interface ProfileDraft {
   health: HealthScreen;
   /** null = let the server decide (on by default for eating-disorder history). */
   hideNumbers: boolean | null;
+  variety: 'varied' | 'same';
 }
 
 export const NO_HEALTH: HealthScreen = { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false };
@@ -39,6 +40,7 @@ export function defaultProfileDraft(): ProfileDraft {
     allergies: [],
     health: { ...NO_HEALTH },
     hideNumbers: null,
+    variety: 'varied',
   };
 }
 
@@ -57,6 +59,7 @@ export function draftFromProfile(p: Profile): ProfileDraft {
     allergies: p.allergies ?? [],
     health: { ...NO_HEALTH, ...(p.health ?? {}) },
     hideNumbers: p.hideNumbers ?? null,
+    variety: p.variety ?? 'varied',
   };
 }
 
@@ -77,6 +80,7 @@ export function toProfileInput(d: ProfileDraft, manualTargets: ProfileInput['man
     allergies: d.allergies,
     health: d.health,
     hideNumbers: d.hideNumbers,
+    variety: d.variety ?? 'varied',
   };
 }
 

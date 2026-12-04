@@ -3,6 +3,7 @@ import type { Food, MyFood } from '../../shared/types';
 import { api } from '../api';
 import { BarcodeLookup } from '../components/BarcodeLookup';
 import { CustomFoodForm } from '../components/CustomFoodForm';
+import { DishDescriber } from '../components/DishDescriber';
 import { RecipeForm } from '../components/RecipeForm';
 import { FoodRow, FoodSearch } from '../components/FoodSearch';
 import { Icon } from '../components/Icon';
@@ -13,12 +14,26 @@ import { CardSkeleton } from '../components/Skeleton';
 import { useMe } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
-import { CATEGORY_LABEL, groupByCategory, localDate, nowHM } from '../lib/format';
+import { localDate, nowHM } from '../lib/format';
+
+type Shelf = 'breakfast' | 'main' | 'snack' | 'other';
+const SHELF_LABEL: Record<Shelf, string> = { breakfast: 'Breakfast', main: 'Lunch & dinner', snack: 'Snacks', other: 'Ingredients' };
+const SHELF_SHORT: Record<Shelf, string> = { breakfast: 'Breakfast', main: 'Lunch & dinner', snack: 'Snacks', other: 'Ingredients' };
+const isMealFood = (f: Food) => f.role === 'meal' || (f.role === 'main' && f.category === 'meal');
+function shelfOf(f: Food): Shelf {
+  if (isMealFood(f)) return f.mealTypes.some((t) => t === 'lunch' || t === 'dinner') ? 'main' : 'breakfast';
+  if (f.role === 'snack') return 'snack';
+  return 'other';
+}
+function groupByShelf<T extends Food>(foods: T[]): [Shelf, T[]][] {
+  const order: Shelf[] = ['breakfast', 'main', 'snack', 'other'];
+  return order.map((k) => [k, foods.filter((f) => shelfOf(f) === k)] as [Shelf, T[]]).filter(([, l]) => l.length > 0);
+}
 
 type Tab = 'search' | 'barcode' | 'recipe' | 'custom';
 
 export default function Foods() {
-  useTitle('My foods');
+  useTitle('Your pantry');
   const toast = useToast();
   const { me, setMe } = useMe();
   const [foods, setFoods] = useState<MyFood[] | null>(null);
@@ -28,6 +43,7 @@ export default function Foods() {
   const [tab, setTab] = useState<Tab>('search');
   const [shelf, setShelf] = useState<string>('all');
   const [editRecipe, setEditRecipe] = useState<Food | null>(null);
+  const [describing, setDescribing] = useState(false);
 
   async function load() {
     setFailed(false);
@@ -49,7 +65,7 @@ export default function Foods() {
   const keptIds = useMemo(() => new Set(kept.map((f) => f.id)), [kept]);
   const needle = q.trim().toLowerCase();
   const filtered = needle ? kept.filter((f) => `${f.name} ${f.brand ?? ''}`.toLowerCase().includes(needle)) : kept;
-  const groups = groupByCategory(filtered);
+  const groups = groupByShelf(filtered);
 
   const syncCount = (list: MyFood[]) => {
     if (me) setMe({ ...me, myFoodCount: list.filter((f) => f.status === 'keep').length });
@@ -99,7 +115,7 @@ export default function Foods() {
     <div className="page">
       <PageHeader
         title="Your pantry"
-        sub={foods ? `${kept.length} foods on the shelves. We only cook with these.` : 'Foods you keep'}
+        sub={foods ? `${kept.filter((f) => shelfOf(f) !== 'other').length} meals and snacks. We only plan with these.` : 'Meals you like'}
         actions={
           <button type="button" className="btn btn-primary btn-sm" onClick={() => openAdd('search')}>
             <Icon name="plus" size={18} /> Add
@@ -128,16 +144,16 @@ export default function Foods() {
           {kept.length > 6 && (
             <div className="search-box">
               <Icon name="search" size={18} />
-              <input className="input" type="search" placeholder="Filter my foods" aria-label="Filter my foods" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="input" type="search" placeholder="Filter your pantry" aria-label="Filter your pantry" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
           )}
 
           {kept.length === 0 && (
             <div className="card stack empty-state">
-              <h2 className="h3">No foods yet</h2>
-              <p className="muted">Add the foods you usually have at home. MacroMind plans only with these.</p>
+              <h2 className="h3">Nothing on the shelves yet</h2>
+              <p className="muted">Add meals you like and a few snacks. MacroMind only plans with these.</p>
               <button type="button" className="btn btn-primary" onClick={() => openAdd('search')}>
-                Add foods
+                Find meals
               </button>
             </div>
           )}
@@ -146,7 +162,7 @@ export default function Foods() {
 
           {!q && groups.length > 1 && (
             <div className="index-tabs" role="tablist" aria-label="Pantry sections">
-              {[['all', 'All'] as const, ...groups.map(([cat]) => [cat, CATEGORY_LABEL[cat].split(/[,&]/)[0].trim()] as const)].map(([k, label]) => (
+              {[['all', 'All'] as const, ...groups.map(([cat]) => [cat, SHELF_SHORT[cat]] as const)].map(([k, label]) => (
                 <button
                   key={k}
                   type="button"
@@ -165,8 +181,9 @@ export default function Foods() {
           {groups.filter(([cat]) => q || shelf === 'all' || cat === shelf).map(([cat, list]) => (
             <section key={cat} id={`shelf-${cat}`} className="card card-list index-card" aria-labelledby={`cat-${cat}`}>
               <h2 id={`cat-${cat}`} className="group-title section-label">
-                {CATEGORY_LABEL[cat]} <span className="muted">{list.length}</span>
+                {SHELF_LABEL[cat]} <span className="muted">{list.length}</span>
               </h2>
+              {cat === 'other' && <p className="muted small">Kept from before. The planner suggests whole meals and snacks, so these are only used when you log or build a recipe.</p>}
               <ul className="food-list">
                 {list
                   .slice()
@@ -193,14 +210,17 @@ export default function Foods() {
           ))}
 
           <div className="row gap-sm wrap">
+            <button type="button" className="btn btn-secondary" onClick={() => setDescribing(true)}>
+              <Icon name="sparkle" size={18} /> Describe a dish you make
+            </button>
             <button type="button" className="btn btn-ghost" onClick={() => openAdd('barcode')}>
               <Icon name="barcode" size={18} /> Scan barcode
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => openAdd('recipe')}>
-              <Icon name="foods" size={18} /> Recipe
+              <Icon name="foods" size={18} /> Build a recipe
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => openAdd('custom')}>
-              <Icon name="edit" size={18} /> Custom food
+              <Icon name="edit" size={18} /> Enter numbers
             </button>
           </div>
 
@@ -232,8 +252,20 @@ export default function Foods() {
         {editRecipe && <RecipeForm key={editRecipe.id} initial={editRecipe} onSaved={addCreated} />}
       </Sheet>
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add food" size="lg">
-        <div className="tabs" role="tablist" aria-label="Ways to add a food">
+      <DishDescriber
+        open={describing}
+        hideNumbers={!!me?.profile?.safety?.hideNumbers}
+        onClose={() => setDescribing(false)}
+        onCreated={(f) => {
+          addCreated(f);
+          setDescribing(false);
+        }}
+        onUseExisting={(f) => void setStatus(f, 'keep', `Added ${f.name}`)}
+        onAdvanced={() => openAdd('recipe')}
+      />
+
+      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add to your pantry" size="lg">
+        <div className="tabs" role="tablist" aria-label="Ways to add">
           {(
             [
               ['search', 'Search'],
@@ -249,12 +281,24 @@ export default function Foods() {
         </div>
         <div role="tabpanel" className="tabpanel">
           {tab === 'search' && (
-            <FoodSearch autoFocus pickedIds={keptIds} onPick={(f) => setStatus(f, 'keep', `Added ${f.name}`)} />
+            <div className="stack">
+              <FoodSearch
+                autoFocus
+                placeholder="Search meals and snacks"
+                kind="plannable"
+                pickedIds={keptIds}
+                filter={(f) => isMealFood(f) || f.role === 'snack'}
+                onPick={(f) => setStatus(f, 'keep', `Added ${f.name}`)}
+              />
+              <button type="button" className="link-btn" onClick={() => { setAddOpen(false); setDescribing(true); }}>
+                <Icon name="sparkle" size={16} /> Not here? Describe a dish you make
+              </button>
+            </div>
           )}
           {tab === 'barcode' && (
             <BarcodeLookup
               primary={{
-                label: 'Keep in my foods',
+                label: 'Keep in my pantry',
                 disabled: (f) => keptIds.has(f.id),
                 onClick: (f) => void setStatus(f, 'keep', `Added ${f.name}`),
               }}

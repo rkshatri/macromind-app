@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { CONSENT_VERSION, type Food, type Profile } from '../../shared/types';
+import { CONSENT_VERSION, type Food, type MealType, type Profile } from '../../shared/types';
 import { api, ApiError } from '../api';
-import { FoodSearch } from '../components/FoodSearch';
+import { DishDescriber } from '../components/DishDescriber';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import {
@@ -15,16 +15,26 @@ import {
   type ProfileDraft,
 } from '../components/ProfileForm';
 import { draftFromSchedule, ScheduleFields, toSchedule, validateSchedule, type ScheduleDraft } from '../components/ScheduleForm';
+import { Segmented } from '../components/Segmented';
 import { Skel } from '../components/Skeleton';
 import { ManualTargetsForm, SafetyCallout, TargetsOrHidden } from '../components/TargetsEditor';
 import { useSessionState } from '../hooks/misc';
 import { useMe } from '../hooks/useMe';
 import { useToast } from '../hooks/useToast';
 import { useTitle } from '../hooks/useTitle';
-import { allergenConflict, CATEGORY_LABEL, fitsDiet, groupByCategory } from '../lib/format';
+import { allergenConflict, fitsDiet } from '../lib/format';
 
-const STEPS = ['Before we start', 'Goal and body', 'Your day', 'Foods you keep', 'Your targets'];
-const MIN_PICKS = 8;
+const STEPS = ['Before we start', 'Goal and body', 'Your day', 'Meals you like', 'Your targets'];
+
+type PickCounts = { breakfast: number; lunch: number; dinner: number; snack: number };
+const NEED = { breakfast: 3, lunch: 3, dinner: 3 };
+const snackNeed = (mealsPerDay: number) => (mealsPerDay > 3 ? 2 : 0);
+function missing(c: PickCounts, mealsPerDay: number): string | null {
+  const parts: string[] = [];
+  for (const k of ['breakfast', 'lunch', 'dinner'] as const) if (c[k] < NEED[k]) parts.push(`${NEED[k] - c[k]} ${k}`);
+  if (c.snack < snackNeed(mealsPerDay)) parts.push(`${snackNeed(mealsPerDay) - c.snack} snack${snackNeed(mealsPerDay) - c.snack > 1 ? 's' : ''}`);
+  return parts.length ? parts.join(', ') : null;
+}
 const DRAFT_KEYS = ['mm_ob_step2', 'mm_ob_profile', 'mm_ob_schedule', 'mm_ob_picks', 'mm_ob_extra'];
 
 export default function Onboarding() {
@@ -48,6 +58,8 @@ export default function Onboarding() {
   const [picks, setPicks] = useSessionState<string[]>('mm_ob_picks', []);
   const [extraFoods, setExtraFoods] = useSessionState<Food[]>('mm_ob_extra', []);
   const [profile, setProfile] = useState<Profile | null>(me?.profile ?? null);
+  const [counts, setCounts] = useState<PickCounts>({ breakfast: 0, lunch: 0, dinner: 0, snack: 0 });
+  const stillNeed = missing(counts, profileDraft.mealsPerDay);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const topRef = useRef<HTMLHeadingElement>(null);
@@ -104,10 +116,12 @@ export default function Onboarding() {
         setBusy(false);
       }
     } else if (step === 3) {
-      if (picks.length < MIN_PICKS) return setError(`Pick at least ${MIN_PICKS} foods so we have enough to plan with.`);
+      if (stillNeed) return setError(`Pick a few more so we can plan a varied week: ${stillNeed}.`);
       setBusy(true);
       try {
         await api.keepFoods(picks);
+        const p = await api.putProfile(toProfileInput(profileDraft, profile?.manualTargets ?? null));
+        setProfile(p);
         setStep(4);
       } catch (e) {
         toast.error(e);
@@ -169,14 +183,14 @@ export default function Onboarding() {
           {step === 0 && 'Before we start'}
           {step === 1 && 'What are you working toward?'}
           {step === 2 && 'What does your day look like?'}
-          {step === 3 && 'Which foods do you usually keep?'}
+          {step === 3 && 'What do you like to eat?'}
           {step === 4 && 'Your daily targets'}
         </h1>
         <p className="page-sub">
           {step === 0 && 'Two quick things, then we’ll plan your day.'}
           {step === 1 && 'We use this to set your calories and protein. Takes 30 seconds.'}
           {step === 2 && 'Meals get timed around your day. Sensible defaults are filled in.'}
-          {step === 3 && 'Tap what’s usually in your kitchen. We only plan with foods you keep.'}
+          {step === 3 && 'Tap meals you’d happily eat. Around four of each is perfect. We only plan with what you pick.'}
           {step === 4 && (profile?.safety?.hideNumbers ? 'Your plan is ready to build.' : 'Your plan will hit these every day.')}
         </p>
 
@@ -184,9 +198,14 @@ export default function Onboarding() {
         {step === 1 && <ProfileFields draft={profileDraft} onChange={setProfileDraft} />}
         {step === 2 && <ScheduleFields draft={schedDraft} onChange={setSchedDraft} />}
         {step === 3 && (
-          <FoodPicker
+          <MealPicker
             diet={profileDraft.diet}
             allergies={profileDraft.allergies}
+            mealsPerDay={profileDraft.mealsPerDay}
+            hideNumbers={!!profile?.safety?.hideNumbers}
+            variety={profileDraft.variety}
+            setVariety={(variety) => setProfileDraft({ ...profileDraft, variety })}
+            onCounts={setCounts}
             picks={picks}
             setPicks={setPicks}
             extraFoods={extraFoods}
@@ -212,9 +231,9 @@ export default function Onboarding() {
 
       <footer className="wizard-foot">
         {step === 3 && (
-          <p className={`pick-count ${picks.length >= MIN_PICKS ? 'is-ok' : ''}`} aria-live="polite">
+          <p className={`pick-count ${!stillNeed ? 'is-ok' : ''}`} aria-live="polite">
             <strong>{picks.length}</strong> picked
-            {picks.length < MIN_PICKS ? ` · ${MIN_PICKS - picks.length} more to go` : ' · nice'}
+            {stillNeed ? ` · still need ${stillNeed}` : ' · nice'}
           </p>
         )}
         {step < 4 ? (
@@ -222,7 +241,7 @@ export default function Onboarding() {
             type="button"
             className="btn btn-primary btn-lg grow"
             onClick={next}
-            disabled={busy || (step === 3 && picks.length < MIN_PICKS) || (step === 0 && (!agreeAge || !agreeTerms))}
+            disabled={busy || (step === 3 && !!stillNeed) || (step === 0 && (!agreeAge || !agreeTerms))}
           >
             {busy ? 'Saving…' : 'Continue'}
           </button>
@@ -236,9 +255,20 @@ export default function Onboarding() {
   );
 }
 
-function FoodPicker({
+const SECTIONS = [
+  { key: 'breakfast', title: 'Breakfast', types: ['breakfast'] },
+  { key: 'main', title: 'Lunch & dinner', types: ['lunch', 'dinner'] },
+  { key: 'snack', title: 'Snacks', types: ['snack'] },
+] as const;
+
+function MealPicker({
   diet,
   allergies,
+  mealsPerDay,
+  hideNumbers,
+  variety,
+  setVariety,
+  onCounts,
   picks,
   setPicks,
   extraFoods,
@@ -246,6 +276,11 @@ function FoodPicker({
 }: {
   diet: ProfileDraft['diet'];
   allergies: ProfileDraft['allergies'];
+  mealsPerDay: number;
+  hideNumbers: boolean;
+  variety: ProfileDraft['variety'];
+  setVariety: (v: ProfileDraft['variety']) => void;
+  onCounts: (c: PickCounts) => void;
   picks: string[];
   setPicks: (fn: (p: string[]) => string[]) => void;
   extraFoods: Food[];
@@ -255,6 +290,7 @@ function FoodPicker({
   const [foods, setFoods] = useState<Food[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
+  const [describe, setDescribe] = useState<MealType[] | null>(null);
 
   useEffect(() => {
     setFailed(false);
@@ -268,23 +304,35 @@ function FoodPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reload]);
 
-  // Starter foods that contain (or may contain) the user's allergens are left out of the grid.
-  const visible = useMemo(() => (foods ?? []).filter((f) => fitsDiet(f, diet) && !allergenConflict(f, allergies)), [foods, diet, allergies]);
-  const groups = useMemo(() => groupByCategory(visible), [visible]);
+  // Starters that don't fit the diet or contain (or may contain) the user's allergens are left out.
+  const all = useMemo(() => {
+    const byId = new Map<string, Food>();
+    for (const f of [...extraFoods, ...(foods ?? [])]) byId.set(f.id, f);
+    return [...byId.values()];
+  }, [foods, extraFoods]);
+  const visible = useMemo(
+    () => all.filter((f) => extraFoods.some((x) => x.id === f.id) || (fitsDiet(f, diet) && !allergenConflict(f, allergies))),
+    [all, extraFoods, diet, allergies],
+  );
   const picked = new Set(picks);
   const toggle = (id: string) => setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const fromSearch = extraFoods.filter((f) => !visible.some((v) => v.id === f.id));
+  const isMealFood = (f: Food) => f.role === 'meal' || (f.role === 'main' && f.category === 'meal');
 
-  function staples() {
-    const chosen: string[] = [];
-    for (const [, list] of groups) chosen.push(...list.slice(0, 2).map((f) => f.id));
-    setPicks((p) => Array.from(new Set([...p, ...chosen.slice(0, 14)])));
-  }
+  useEffect(() => {
+    const c: PickCounts = { breakfast: 0, lunch: 0, dinner: 0, snack: 0 };
+    for (const f of all) {
+      if (!picked.has(f.id)) continue;
+      if (isMealFood(f)) for (const t of f.mealTypes) if (t !== 'snack') c[t]++;
+      if (f.role === 'snack') c.snack++;
+    }
+    onCounts(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all, picks]);
 
   if (failed)
     return (
       <div className="card stack empty-state">
-        <p>We couldn’t load the food list.</p>
+        <p>We couldn’t load the meals.</p>
         <button type="button" className="btn btn-secondary" onClick={() => setReload((r) => r + 1)}>
           Try again
         </button>
@@ -293,67 +341,117 @@ function FoodPicker({
 
   if (!foods)
     return (
-      <div className="stack" aria-busy="true" aria-label="Loading foods">
-        {[0, 1, 2].map((g) => (
-          <div key={g} className="stack-sm">
-            <Skel w="30%" h={14} />
-            <div className="chips">
-              {Array.from({ length: 6 }, (_, i) => (
-                <Skel key={i} w={70 + ((i * 37) % 60)} h={44} r={22} />
-              ))}
-            </div>
-          </div>
+      <div className="meal-picks" aria-busy="true" aria-label="Loading meals">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skel key={i} h={84} r={14} />
         ))}
       </div>
     );
 
   return (
     <div className="stack-lg">
-      <FoodSearch
-        placeholder="Don’t see something? Search"
-        pickedIds={picked}
-        filter={(f) => fitsDiet(f, diet)}
-        onPick={(f) => {
+      {SECTIONS.map((sec) => {
+        const list = visible.filter((f) =>
+          sec.key === 'snack' ? f.role === 'snack' : isMealFood(f) && f.mealTypes.some((t) => (sec.types as readonly string[]).includes(t)) && (sec.key === 'main' ? !(f.mealTypes.length === 1 && f.mealTypes[0] === 'breakfast') : true),
+        );
+        if (sec.key === 'snack' && mealsPerDay <= 3 && !list.some((f) => picked.has(f.id))) {
+          // Three meals a day: snacks are optional, keep them tucked away.
+          return (
+            <details key={sec.key} className="meal-section">
+              <summary className="section-label">Snacks (optional)</summary>
+              <SnackChips list={list} picked={picked} toggle={toggle} />
+            </details>
+          );
+        }
+        const n = list.filter((f) => picked.has(f.id)).length;
+        return (
+          <section key={sec.key} className="stack-sm meal-section" aria-labelledby={`sec-${sec.key}`}>
+            <h2 id={`sec-${sec.key}`} className="group-title section-label">
+              {sec.title} <span className="muted">· {n} picked</span>
+            </h2>
+            {sec.key === 'snack' ? (
+              <SnackChips list={list} picked={picked} toggle={toggle} />
+            ) : (
+              <div className="meal-picks">
+                {list.map((f) => (
+                  <MealPickCard key={f.id} food={f} on={picked.has(f.id)} onToggle={() => toggle(f.id)} hideNumbers={hideNumbers} showTypes={sec.key === 'main'} />
+                ))}
+                <button type="button" className="meal-pick meal-pick-add" onClick={() => setDescribe(sec.key === 'breakfast' ? ['breakfast'] : ['lunch', 'dinner'])}>
+                  <Icon name="plus" size={20} />
+                  <span className="meal-pick-name">Add a dish you make</span>
+                  <span className="meal-pick-meta">Describe it, we’ll do the numbers</span>
+                </button>
+              </div>
+            )}
+            {sec.key !== 'snack' && list.length === 0 && <p className="empty-inline">Nothing here fits your diet yet. Add the dishes you make.</p>}
+          </section>
+        );
+      })}
+
+      <section className="card stack-sm">
+        <Segmented
+          label="Eating the same thing two days running?"
+          value={variety}
+          options={[
+            { value: 'varied', label: 'Mix it up' },
+            { value: 'same', label: 'Repeats are fine' },
+          ]}
+          onChange={setVariety}
+        />
+        <p className="hint">
+          {variety === 'varied'
+            ? 'We won’t plan a meal you had yesterday, and never the same meal twice in a day.'
+            : 'Great for meal prep: your favourites come back often (never twice in one day).'}
+        </p>
+      </section>
+
+      <DishDescriber
+        open={!!describe}
+        defaultTypes={describe ?? undefined}
+        hideNumbers={hideNumbers}
+        onClose={() => setDescribe(null)}
+        onCreated={(f) => {
+          addExtra(f);
+          setPicks((p) => (p.includes(f.id) ? p : [...p, f.id]));
+          setDescribe(null);
+        }}
+        onUseExisting={(f) => {
           addExtra(f);
           setPicks((p) => (p.includes(f.id) ? p : [...p, f.id]));
         }}
       />
-      {picks.length === 0 && (
-        <button type="button" className="link-btn" onClick={staples}>
-          <Icon name="sparkle" size={16} /> Not sure? Start with common staples, then adjust
-        </button>
-      )}
-      {fromSearch.length > 0 && (
-        <section className="stack-sm">
-          <h2 className="group-title">From your search</h2>
-          <div className="chips">
-            {fromSearch.map((f) => (
-              <FoodChip key={f.id} food={f} on={picked.has(f.id)} onToggle={() => toggle(f.id)} />
-            ))}
-          </div>
-        </section>
-      )}
-      {groups.length === 0 && <p className="empty-inline">No starter foods match your diet. Use search to add what you eat.</p>}
-      {groups.map(([cat, list]) => (
-        <section key={cat} className="stack-sm">
-          <h2 className="group-title">{CATEGORY_LABEL[cat]}</h2>
-          <div className="chips">
-            {list.map((f) => (
-              <FoodChip key={f.id} food={f} on={picked.has(f.id)} onToggle={() => toggle(f.id)} />
-            ))}
-          </div>
-        </section>
-      ))}
     </div>
   );
 }
 
-function FoodChip({ food, on, onToggle }: { food: Food; on: boolean; onToggle: () => void }) {
+function MealPickCard({ food, on, onToggle, hideNumbers, showTypes }: { food: Food; on: boolean; onToggle: () => void; hideNumbers: boolean; showTypes: boolean }) {
+  const meta = [
+    hideNumbers ? null : `${Math.round(food.kcal)} kcal · ${Math.round(food.protein)} g protein`,
+    food.prep ? `${food.prep} min` : 'no cooking',
+  ].filter(Boolean);
+  const only = showTypes && food.mealTypes.filter((t) => t !== 'breakfast' && t !== 'snack').length === 1 ? food.mealTypes.find((t) => t === 'lunch' || t === 'dinner') : null;
   return (
-    <button type="button" className={`chip chip-food ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={onToggle} title={food.serving}>
-      {on && <Icon name="check" size={16} />}
-      {food.name}
+    <button type="button" className={`meal-pick ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={onToggle}>
+      <span className="meal-pick-check" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
+      <span className="meal-pick-name">{food.name}</span>
+      <span className="meal-pick-meta">
+        {meta.join(' · ')}
+        {only ? ` · ${only} only` : ''}
+      </span>
     </button>
+  );
+}
+
+function SnackChips({ list, picked, toggle }: { list: Food[]; picked: Set<string>; toggle: (id: string) => void }) {
+  return (
+    <div className="chips">
+      {list.map((f) => (
+        <button key={f.id} type="button" className={`chip chip-food ${picked.has(f.id) ? 'is-on' : ''}`} aria-pressed={picked.has(f.id)} onClick={() => toggle(f.id)} title={f.serving}>
+          {picked.has(f.id) && <Icon name="check" size={16} />}
+          {f.name}
+        </button>
+      ))}
+    </div>
   );
 }
 

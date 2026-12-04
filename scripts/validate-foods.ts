@@ -8,12 +8,20 @@
  *   |kcal - expected| <= max(12% of kcal, 15 kcal)
  * Allergens: valid, no duplicates, and consistent with diet tags (vegan: no dairy/egg/fish/shellfish;
  * vegetarian: no fish/shellfish; dairy_free: no dairy; gluten_free: no wheat).
- * Provenance: quality is 'reference' (usda = SR Legacy/Foundation description string) or
+ * Provenance: quality is 'usda_verified' or 'reference' (usda = SR Legacy/Foundation description string) or
  * 'recipe_estimate' (usda = null). Nutrients: object with NUTRIENT_KEYS, each a number >= 0 or null,
  * satfat <= fat + 0.5 and sugar <= carbs + 0.5.
  * Alcoholic drinks are exempt from the energy check (alcohol supplies ~7 kcal/g).
+ * Catalog starters are snack foods only (onboarding shows whole meals).
+ *
+ * Also validates data/meals.json (whole breakfast/lunch/dinner meals built from catalog ingredients):
+ * key set, unique 'm-' ids not colliding with food ids, every foodId exists, mealTypes within
+ * breakfast/lunch/dinner, valid cuisine, per-plate kcal (computed with buildRecipeFood, servings 1) within
+ * the range of each meal type, minimum counts per slot and per diet, and >= 7 meals per diet per slot.
  */
 import foodsJson from '../data/foods.json';
+import mealsJson from '../data/meals.json';
+import { buildRecipeFood } from '../src/core/recipe';
 import { ALLERGENS, NUTRIENT_KEYS } from '../src/shared/types';
 import type { Allergen, DataQuality, DietTag, Food, FoodCategory, FoodRole, MealType } from '../src/shared/types';
 
@@ -136,13 +144,13 @@ for (const [i, f] of foods.entries()) {
   }
 }
 
-// Onboarding coverage: vegetarians and vegans need enough starter foods, including protein anchors.
+// Onboarding coverage (foods): onboarding now shows whole meals; catalog starters are the common snacks.
 const starters = foods.filter((f) => f.starter);
-for (const d of ['vegetarian', 'vegan'] as const) {
-  const s = starters.filter((f) => f.diet.includes(d));
-  const proteinMains = s.filter((f) => f.role === 'main' && f.protein >= 10);
-  if (s.length < 15) errors.push(`starters: only ${s.length} ${d} starters (need >= 15)`);
-  if (proteinMains.length < 5) errors.push(`starters: only ${proteinMains.length} ${d} high-protein mains`);
+for (const f of starters) if (f.role !== 'snack') err(f.id, 'only snack foods may be catalog starters (meals carry onboarding)');
+if (starters.length < 10 || starters.length > 25) errors.push(`starters: ${starters.length} snack starters (want 10..25)`);
+if (starters.filter((f) => f.diet.includes('vegan')).length < 5) errors.push('starters: need >= 5 vegan snack starters');
+for (const f of foods) {
+  if (f.role === 'snack' && !f.mealTypes.includes('snack')) err(f.id, "role 'snack' must include 'snack' in mealTypes");
 }
 
 const count = <T extends string>(vals: T[]) => vals.reduce<Record<string, number>>((a, v) => ((a[v] = (a[v] ?? 0) + 1), a), {});
@@ -155,8 +163,103 @@ console.log('quality:', count(foods.map((f) => String(f.quality))));
 console.log('nutrient nulls:', count(foods.flatMap((f) => NUTRIENT_KEYS.filter((k) => f.nutrients?.[k] == null))));
 console.log('starter diet:', count(starters.flatMap((f) => f.diet)));
 
+// ---------------------------------------------------------------------------------------------
+// data/meals.json: whole meals for breakfast/lunch/dinner, composed from catalog ingredients.
+// Macros/diet/allergens are derived with buildRecipeFood (servings: 1) exactly as the app does.
+type MealEntry = {
+  id: string; name: string; mealTypes: MealType[]; cuisine: string; prep: number; starter: boolean;
+  ingredients: { foodId: string; portion: number }[];
+};
+const MEAL_KEYS = ['id', 'name', 'mealTypes', 'cuisine', 'prep', 'starter', 'ingredients'];
+const MEAL_SLOTS: MealType[] = ['breakfast', 'lunch', 'dinner'];
+const CUISINES = ['american', 'mexican', 'italian', 'asian', 'indian', 'mediterranean', 'middle-eastern', 'breakfast-classic', 'other'];
+/** kcal per plate at portion 1 (the app scales meals 0.5x..2x). */
+const KCAL_RANGE: Record<string, [number, number]> = { breakfast: [300, 650], lunch: [450, 850], dinner: [450, 850] };
+const MIN_COUNTS: Record<string, number> = { breakfast: 40, lunch: 50, dinner: 50 };
+const MIN_TOTAL = 120;
+const MIN_DIET: Record<DietTag, number> = { vegetarian: 25, vegan: 15, gluten_free: 25, dairy_free: 25, pescatarian: 15 };
+/** A user on any single diet must be able to fill a week of each slot without repeating a meal. */
+const MIN_PER_SLOT_DIET = 7;
+
+const meals = mealsJson as unknown as MealEntry[];
+const foodById = new Map(foods.map((f) => [f.id, f as Food]));
+if (!Array.isArray(meals)) throw new Error('meals.json must be a JSON array');
+const mealIds = new Set<string>();
+const built: { meal: MealEntry; food: Food }[] = [];
+for (const [i, m] of meals.entries()) {
+  const id = typeof m?.id === 'string' ? m.id : `meal#${i}`;
+  const keys = Object.keys(m);
+  const missing = MEAL_KEYS.filter((k) => !keys.includes(k));
+  const extra = keys.filter((k) => !MEAL_KEYS.includes(k));
+  if (missing.length) err(id, `missing keys ${missing.join(',')}`);
+  if (extra.length) err(id, `unexpected keys ${extra.join(',')}`);
+  if (!/^m-[a-z0-9]+(-[a-z0-9]+)*$/.test(m.id)) err(id, "meal id must be kebab-case starting with 'm-'");
+  if (mealIds.has(m.id)) err(id, 'duplicate meal id');
+  if (ids.has(m.id)) err(id, 'meal id collides with a food id');
+  mealIds.add(m.id);
+  if (typeof m.name !== 'string' || !m.name.trim()) err(id, 'name required');
+  if (!Array.isArray(m.mealTypes) || !m.mealTypes.length) err(id, 'mealTypes must be non-empty');
+  else {
+    for (const t of m.mealTypes) if (!MEAL_SLOTS.includes(t)) err(id, `bad mealType ${t} (meals are breakfast/lunch/dinner only)`);
+    if (new Set(m.mealTypes).size !== m.mealTypes.length) err(id, 'duplicate mealTypes');
+  }
+  if (!CUISINES.includes(m.cuisine)) err(id, `bad cuisine ${m.cuisine}`);
+  if (!Number.isInteger(m.prep) || m.prep < 0 || m.prep > 120) err(id, 'prep must be integer minutes 0..120');
+  if (typeof m.starter !== 'boolean') err(id, 'starter must be boolean');
+  if (!Array.isArray(m.ingredients) || m.ingredients.length < 1) { err(id, 'ingredients required'); continue; }
+  let ok = true;
+  const seen = new Set<string>();
+  for (const ing of m.ingredients) {
+    if (!foodById.has(ing.foodId)) { err(id, `unknown foodId ${ing.foodId}`); ok = false; }
+    if (seen.has(ing.foodId)) err(id, `duplicate ingredient ${ing.foodId}`);
+    seen.add(ing.foodId);
+    if (typeof ing.portion !== 'number' || !(ing.portion > 0) || ing.portion > 5 || Math.abs(ing.portion * 4 - Math.round(ing.portion * 4)) > 1e-9) {
+      err(id, `${ing.foodId}: portion must be a positive multiple of 0.25 (<= 5)`);
+    }
+  }
+  if (!ok) continue;
+  const food = buildRecipeFood(m.id, { name: m.name, servings: 1, ingredients: m.ingredients, mealTypes: m.mealTypes }, m.ingredients.map((g) => foodById.get(g.foodId)!));
+  for (const t of m.mealTypes ?? []) {
+    const r = KCAL_RANGE[t];
+    if (r && (food.kcal < r[0] || food.kcal > r[1])) err(id, `${food.kcal} kcal outside ${t} range ${r[0]}..${r[1]}`);
+  }
+  built.push({ meal: m, food });
+}
+
+const inSlot = (t: MealType) => built.filter((b) => b.meal.mealTypes.includes(t));
+if (meals.length < MIN_TOTAL) errors.push(`meals: ${meals.length} total (need >= ${MIN_TOTAL})`);
+for (const t of MEAL_SLOTS) {
+  const n = inSlot(t).length;
+  if (n < MIN_COUNTS[t]) errors.push(`meals: only ${n} ${t} meals (need >= ${MIN_COUNTS[t]})`);
+}
+for (const d of DIETS) {
+  const n = built.filter((b) => b.food.diet.includes(d)).length;
+  if (n < MIN_DIET[d]) errors.push(`meals: only ${n} ${d} meals (need >= ${MIN_DIET[d]})`);
+  for (const t of MEAL_SLOTS) {
+    const k = inSlot(t).filter((b) => b.food.diet.includes(d)).length;
+    if (k < MIN_PER_SLOT_DIET) errors.push(`meals: only ${k} ${d} ${t} meals (need >= ${MIN_PER_SLOT_DIET} for a week without repeats)`);
+  }
+}
+
+const pad = (v: string | number, w: number) => String(v).padStart(w);
+const cols = ['all', ...DIETS] as const;
+const header = `${'slot'.padEnd(10)}${cols.map((c) => pad(c, 12)).join('')}${pad('starter', 9)}${pad('P>=goal', 9)}`;
+console.log(`\nmeals: ${meals.length} (starters: ${meals.filter((m) => m.starter).length})`);
+console.log(header);
+for (const t of MEAL_SLOTS) {
+  const s = inSlot(t);
+  const goal = t === 'breakfast' ? 20 : 30;
+  console.log(`${t.padEnd(10)}${pad(s.length, 12)}${DIETS.map((d) => pad(s.filter((b) => b.food.diet.includes(d)).length, 12)).join('')}` +
+    `${pad(s.filter((b) => b.meal.starter).length, 9)}${pad(s.filter((b) => b.food.protein >= goal).length, 9)}`);
+}
+console.log(`${'total'.padEnd(10)}${pad(built.length, 12)}${DIETS.map((d) => pad(built.filter((b) => b.food.diet.includes(d)).length, 12)).join('')}` +
+  `${pad(built.filter((b) => b.meal.starter).length, 9)}`);
+console.log('starter meals by diet:', count(built.filter((b) => b.meal.starter).flatMap((b) => b.food.diet)));
+console.log('meal cuisine:', count(meals.map((m) => m.cuisine)));
+console.log('meal allergens:', count(built.flatMap((b) => b.food.allergens ?? [])));
+
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):\n` + errors.map((e) => `  - ${e}`).join('\n'));
   process.exit(1);
 }
-console.log('\nOK: catalog is valid.');
+console.log('\nOK: catalog and meals are valid.');

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { Food, FoodCategory, FoodRole, MealType } from '../../shared/types';
+import type { Food, MealType } from '../../shared/types';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
-import { CATEGORY_LABEL, CATEGORY_ORDER } from '../lib/format';
+import { Segmented } from './Segmented';
 
 export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
@@ -16,9 +16,8 @@ export function CustomFoodForm({ initialName = '', barcode, onCreated }: { initi
     protein: '',
     carbs: '',
     fat: '',
-    category: 'other' as FoodCategory,
-    role: 'main' as FoodRole,
-    mealTypes: ['breakfast', 'lunch', 'dinner'] as MealType[],
+    role: 'meal' as 'meal' | 'snack',
+    mealTypes: ['lunch', 'dinner'] as MealType[],
   });
   const [busy, setBusy] = useState(false);
   const num = (s: string) => parseFloat(s);
@@ -38,7 +37,6 @@ export function CustomFoodForm({ initialName = '', barcode, onCreated }: { initi
         protein: num(f.protein),
         carbs: num(f.carbs),
         fat: num(f.fat),
-        category: f.category,
         role: f.role,
         mealTypes: f.mealTypes,
         barcode: barcode || null,
@@ -74,6 +72,12 @@ export function CustomFoodForm({ initialName = '', barcode, onCreated }: { initi
   return (
     <form className="stack" onSubmit={submit}>
       {text('name', 'Name', 'e.g. Mum’s lentil soup')}
+      <Segmented
+        label="This is"
+        value={f.role}
+        options={[{ value: 'meal', label: 'A whole meal' }, { value: 'snack', label: 'A snack' }]}
+        onChange={(role) => setF({ ...f, role, mealTypes: role === 'snack' ? ['snack'] : ['lunch', 'dinner'] })}
+      />
       {barcode && (
         <p className="hint">
           Barcode <span className="mono">{barcode}</span> will be saved, so the next scan finds it.
@@ -109,26 +113,6 @@ export function CustomFoodForm({ initialName = '', barcode, onCreated }: { initi
           })}
         </div>
       </fieldset>
-      <div className="grid-2">
-        <label className="field">
-          <span className="field-label">Type</span>
-          <select className="input select" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as FoodCategory })}>
-            {CATEGORY_ORDER.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_LABEL[c]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span className="field-label">Role in a meal</span>
-          <select className="input select" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as FoodRole })}>
-            <option value="main">Main (the core of a meal)</option>
-            <option value="side">Side (goes with a main)</option>
-            <option value="snack">Snack (on its own)</option>
-          </select>
-        </label>
-      </div>
       <button type="submit" className="btn btn-primary" disabled={!ok || busy}>
         {busy ? 'Saving…' : 'Save and keep'}
       </button>

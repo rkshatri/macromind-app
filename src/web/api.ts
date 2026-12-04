@@ -9,6 +9,7 @@ import type {
   MealOption,
   MyFood,
   ParsedItem,
+  DishEstimate,
   Profile,
   ProfileInput,
   Progress,
@@ -148,7 +149,8 @@ export const api = {
   putSchedule: (s: Schedule) => req<Schedule>('PUT', '/schedule', s),
 
   starterFoods: () => req<{ foods: Food[] }>('GET', '/foods/starter'),
-  searchFoods: (q: string, signal?: AbortSignal) => req<{ foods: Food[] }>('GET', `/foods/search?q=${enc(q)}`, undefined, signal),
+  searchFoods: (q: string, signal?: AbortSignal, kind?: 'plannable') =>
+    req<{ foods: Food[] }>('GET', `/foods/search?q=${enc(q)}${kind ? `&kind=${kind}` : ''}`, undefined, signal),
   barcode: (code: string) => req<{ food: Food | null }>('GET', `/foods/barcode/${enc(code)}`),
   createFood: (f: Partial<Food>) => req<{ food: Food }>('POST', '/foods', f),
   createRecipe: (r: RecipeInput) => req<{ food: Food }>('POST', '/recipes', r),
@@ -181,6 +183,7 @@ export const api = {
   reminders: () => req<ReminderState>('GET', '/reminders'),
   putReminders: (r: ReminderSettings) => req<ReminderState>('PUT', '/reminders', r),
 
+  estimateDish: (text: string) => req<DishEstimate>('POST', '/dishes/estimate', { text }),
   parseLog: (text: string) => req<{ items: ParsedItem[] }>('POST', '/log/parse', { text }),
   log: (body: { date: string; time: string; items: LogItem[]; now?: string }) =>
     req<DayPlan>('POST', '/log', body),

@@ -9,7 +9,7 @@ import { createSession, createUser, endSession, normalizeCode, randomId, recover
 import { barcodeLookup, CATALOG, getFoods, saveFood, searchFoods } from './foods';
 import { getProfile, getSchedule, myFoods, myFoodStatuses, recordEvent, recordSignals, recordTiming, saveProfile, saveSchedule, setFoodStatus, type SignalInput } from './userdata';
 import { getOrCreatePlan, hydrate, loadRows, mealAlternatives, mealRow, replan, slotForTime } from './plan';
-import { parseLog } from './parse';
+import { estimateDish, parseLog } from './parse';
 import { getProgress, refreshAdaptive } from './progress';
 import { adminMetrics, eventsCsv } from './admin';
 import { buildRecipeFood } from '../core/recipe';
@@ -101,6 +101,7 @@ const profileSchema = z.object({
   health: z.object({ pregnant: z.boolean(), kidney: z.boolean(), diabetes: z.boolean(), eatingDisorder: z.boolean() })
     .default({ pregnant: false, kidney: false, diabetes: false, eatingDisorder: false }),
   hideNumbers: z.boolean().nullable().optional(),
+  variety: z.enum(['varied', 'same']).optional(),
 });
 
 app.post('/consent', async (c) => {
@@ -134,7 +135,7 @@ app.get('/foods/starter', (c) => c.json({ foods: CATALOG.filter((f) => f.starter
 
 app.get('/foods/search', async (c) => {
   const q = c.req.query('q') ?? '';
-  return c.json({ foods: await searchFoods(c.env, c.var.userId, q) });
+  return c.json({ foods: await searchFoods(c.env, c.var.userId, q, 25, c.req.query('kind') === 'plannable') });
 });
 
 app.get('/foods/barcode/:code', async (c) => {
@@ -151,17 +152,20 @@ const customFood = z.object({
   kcal: z.number().min(0).max(5000), protein: z.number().min(0).max(500), carbs: z.number().min(0).max(1000), fat: z.number().min(0).max(500),
   fiber: z.number().min(0).max(200).nullable().optional(),
   mealTypes: z.array(z.enum(['breakfast', 'lunch', 'dinner', 'snack'])).min(1).max(4).default(['breakfast', 'lunch', 'dinner', 'snack']),
-  role: z.enum(['main', 'side', 'snack']).default('main'),
+  // 'main'/'side' come from older clients: anything eaten as a meal is a whole meal now.
+  role: z.enum(['meal', 'snack', 'main', 'side']).default('meal').transform((r) => (r === 'snack' ? 'snack' : 'meal') as 'meal' | 'snack'),
   prep: z.number().int().min(0).max(240).default(5),
-  category: z.enum(['protein', 'grain', 'dairy', 'fruit', 'vegetable', 'snack', 'meal', 'drink', 'fat', 'legume', 'other']).default('other'),
+  category: z.enum(['protein', 'grain', 'dairy', 'fruit', 'vegetable', 'snack', 'meal', 'drink', 'fat', 'legume', 'other']).optional(),
   barcode: z.string().regex(/^\d{6,14}$/).nullable().optional(),
+  /** Numbers came from "describe your dish" (an AI-assisted estimate), not a label. */
+  estimated: z.boolean().optional(),
 });
 
 app.post('/foods', async (c) => {
-  const input = await body(c, customFood);
+  const { estimated, ...input } = await body(c, customFood);
   const food: Food = {
-    ...input, id: 'c_' + randomId(10), brand: input.brand ?? null, grams: input.grams ?? null, fiber: input.fiber ?? null,
-    diet: [], portion: { min: 0.5, max: 3, step: 0.5 }, source: 'user', barcode: input.barcode ?? null, quality: 'user', allergens: null,
+    ...input, category: input.category ?? (input.role === 'meal' ? 'meal' : 'snack'), id: 'c_' + randomId(10), brand: input.brand ?? null, grams: input.grams ?? null, fiber: input.fiber ?? null,
+    diet: [], portion: { min: 0.5, max: 2, step: 0.25 }, source: estimated ? 'ai' : 'user', barcode: input.barcode ?? null, quality: estimated ? 'ai_estimate' : 'user', allergens: null,
   };
   await saveFood(c.env, food, c.var.userId);
   await setFoodStatus(c.env, c.var.userId, food.id, 'keep');
@@ -443,6 +447,13 @@ app.get('/push/message', async (c) => {
 });
 
 // ---------- logging ----------
+app.post('/dishes/estimate', async (c) => {
+  const { text } = await body(c, z.object({ text: z.string().trim().min(2).max(300) }));
+  const est = await estimateDish(c.env, text);
+  await recordEvent(c.env, c.var.userId, 'dish_estimated', { parts: est.parts.length, grounded: est.grounded });
+  return c.json(est);
+});
+
 app.post('/log/parse', async (c) => {
   const { text } = await body(c, z.object({ text: z.string().trim().min(1).max(500) }));
   return c.json({ items: await parseLog(c.env, c.var.userId, text) });

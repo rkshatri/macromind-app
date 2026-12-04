@@ -1,0 +1,4310 @@
+[
+  {
+    "id": "m-greek-yogurt-berry-granola-bowl",
+    "name": "Greek yogurt bowl with berries and granola",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 0,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "greek-yogurt-nonfat",
+        "portion": 1.5
+      },
+      {
+        "foodId": "mixed-berries",
+        "portion": 1
+      },
+      {
+        "foodId": "granola",
+        "portion": 1
+      },
+      {
+        "foodId": "honey",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-pb-banana-overnight-oats",
+    "name": "Overnight oats with peanut butter and banana",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "oats",
+        "portion": 1
+      },
+      {
+        "foodId": "milk-2pct",
+        "portion": 0.5
+      },
+      {
+        "foodId": "greek-yogurt-nonfat",
+        "portion": 0.5
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "banana",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-vegan-protein-overnight-oats",
+    "name": "Vegan protein overnight oats with peanut butter and banana",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "oats",
+        "portion": 1
+      },
+      {
+        "foodId": "soy-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "pea-protein-shake",
+        "portion": 0.5
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "banana",
+        "portion": 0.5
+      },
+      {
+        "foodId": "chia-seeds",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-protein-oatmeal-berries",
+    "name": "Protein oatmeal with berries",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "oats",
+        "portion": 1
+      },
+      {
+        "foodId": "whey-shake",
+        "portion": 1
+      },
+      {
+        "foodId": "milk-2pct",
+        "portion": 0.5
+      },
+      {
+        "foodId": "mixed-berries",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-pb-protein-oatmeal-vegan",
+    "name": "Peanut butter protein oatmeal with banana",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "oats",
+        "portion": 1
+      },
+      {
+        "foodId": "pea-protein-shake",
+        "portion": 1
+      },
+      {
+        "foodId": "almond-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "banana",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-oatmeal-almond-butter-berries",
+    "name": "Oatmeal with almond butter and berries",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "oats",
+        "portion": 1.5
+      },
+      {
+        "foodId": "almond-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "almond-butter",
+        "portion": 1
+      },
+      {
+        "foodId": "mixed-berries",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-scrambled-eggs-toast",
+    "name": "Scrambled eggs with toast",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 10,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "milk-2pct",
+        "portion": 0.25
+      },
+      {
+        "foodId": "butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 2
+      }
+    ]
+  },
+  {
+    "id": "m-veggie-cheese-omelet-toast",
+    "name": "Veggie and cheese omelet with toast",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      },
+      {
+        "foodId": "spinach-raw",
+        "portion": 0.5
+      },
+      {
+        "foodId": "mushrooms",
+        "portion": 0.5
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-spinach-feta-omelet",
+    "name": "Spinach and feta omelet with sourdough toast",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "feta",
+        "portion": 1
+      },
+      {
+        "foodId": "spinach-raw",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.25
+      },
+      {
+        "foodId": "sourdough-bread",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-ham-cheese-omelet-fruit",
+    "name": "Ham and cheese omelet with strawberries",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "deli-ham",
+        "portion": 1
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      },
+      {
+        "foodId": "strawberries",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-egg-white-turkey-scramble",
+    "name": "Egg white and turkey scramble with breakfast potatoes",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "egg-whites",
+        "portion": 2
+      },
+      {
+        "foodId": "deli-turkey",
+        "portion": 1
+      },
+      {
+        "foodId": "spinach-raw",
+        "portion": 1
+      },
+      {
+        "foodId": "roasted-potatoes",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-avocado-toast-eggs",
+    "name": "Avocado toast with eggs",
+    "mealTypes": [
+      "breakfast",
+      "lunch"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 10,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "sourdough-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "cherry-tomatoes",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-avocado-toast-smoked-salmon",
+    "name": "Avocado toast with smoked salmon and egg",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "sourdough-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "smoked-salmon",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-egg-cheese-breakfast-burrito",
+    "name": "Egg and cheese breakfast burrito",
+    "mealTypes": [
+      "breakfast",
+      "lunch"
+    ],
+    "cuisine": "mexican",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-scramble-burrito",
+    "name": "Tofu scramble breakfast burrito",
+    "mealTypes": [
+      "breakfast",
+      "lunch"
+    ],
+    "cuisine": "mexican",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "tofu-firm",
+        "portion": 1.5
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-bacon-eggs-toast",
+    "name": "Bacon and eggs with toast",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "bacon",
+        "portion": 1
+      },
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 2
+      }
+    ]
+  },
+  {
+    "id": "m-sausage-eggs-hash-browns",
+    "name": "Sausage, eggs and hash browns",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "breakfast-sausage",
+        "portion": 1
+      },
+      {
+        "foodId": "hash-browns",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-sausage-eggs-toast",
+    "name": "Chicken sausage, eggs and toast",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chicken-sausage",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "sourdough-bread",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-steak-and-eggs",
+    "name": "Steak and eggs with breakfast potatoes",
+    "mealTypes": [
+      "breakfast",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "sirloin-steak",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "roasted-potatoes",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-ham-egg-cheese-muffin",
+    "name": "Ham, egg and cheese English muffin",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 10,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "english-muffin",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "deli-ham",
+        "portion": 1
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-smoked-salmon-bagel",
+    "name": "Smoked salmon bagel with cream cheese",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "bagel",
+        "portion": 1
+      },
+      {
+        "foodId": "cream-cheese",
+        "portion": 2
+      },
+      {
+        "foodId": "smoked-salmon",
+        "portion": 1
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-smoked-salmon-scramble-potatoes",
+    "name": "Scrambled eggs with smoked salmon and potatoes",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "smoked-salmon",
+        "portion": 1
+      },
+      {
+        "foodId": "roasted-potatoes",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-scramble-toast",
+    "name": "Tofu scramble with toast",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "tofu-firm",
+        "portion": 1.5
+      },
+      {
+        "foodId": "spinach-raw",
+        "portion": 0.5
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 2
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-scramble-potatoes",
+    "name": "Tofu scramble with breakfast potatoes",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "tofu-firm",
+        "portion": 1.5
+      },
+      {
+        "foodId": "roasted-potatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "spinach-raw",
+        "portion": 0.5
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-pb-banana-toast",
+    "name": "Peanut butter banana toast",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 1
+      },
+      {
+        "foodId": "banana",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-bagel-pb-banana",
+    "name": "Bagel with peanut butter and banana",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "bagel",
+        "portion": 1
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 1
+      },
+      {
+        "foodId": "banana",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-pancakes-eggs-berries",
+    "name": "Pancakes with eggs and strawberries",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "pancakes",
+        "portion": 1.5
+      },
+      {
+        "foodId": "maple-syrup",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "strawberries",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-french-toast-berries",
+    "name": "French toast with berries",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "sourdough-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "milk-2pct",
+        "portion": 0.25
+      },
+      {
+        "foodId": "butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "maple-syrup",
+        "portion": 1
+      },
+      {
+        "foodId": "strawberries",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-banana-oat-protein-pancakes",
+    "name": "Banana oat protein pancakes",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "oats",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "banana",
+        "portion": 1
+      },
+      {
+        "foodId": "whey-shake",
+        "portion": 0.5
+      },
+      {
+        "foodId": "maple-syrup",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-cottage-cheese-pineapple-bowl",
+    "name": "Cottage cheese bowl with pineapple and walnuts",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 0,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "cottage-cheese",
+        "portion": 2
+      },
+      {
+        "foodId": "pineapple",
+        "portion": 1
+      },
+      {
+        "foodId": "walnuts",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-greek-yogurt-honey-walnuts",
+    "name": "Greek yogurt with blueberries, honey and walnuts",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 0,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "greek-yogurt-2pct",
+        "portion": 1.5
+      },
+      {
+        "foodId": "blueberries",
+        "portion": 1
+      },
+      {
+        "foodId": "honey",
+        "portion": 1
+      },
+      {
+        "foodId": "walnuts",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-skyr-berry-almond-bowl",
+    "name": "Skyr bowl with berries, almonds and chia",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 0,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "skyr",
+        "portion": 1.5
+      },
+      {
+        "foodId": "mixed-berries",
+        "portion": 1
+      },
+      {
+        "foodId": "almonds",
+        "portion": 0.5
+      },
+      {
+        "foodId": "chia-seeds",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-pb-banana-protein-smoothie",
+    "name": "Peanut butter banana protein smoothie",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "whey-shake",
+        "portion": 1
+      },
+      {
+        "foodId": "banana",
+        "portion": 1
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "milk-2pct",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-vegan-berry-protein-smoothie",
+    "name": "Vegan berry protein smoothie",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "pea-protein-shake",
+        "portion": 1
+      },
+      {
+        "foodId": "mixed-berries",
+        "portion": 1
+      },
+      {
+        "foodId": "banana",
+        "portion": 1
+      },
+      {
+        "foodId": "soy-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "flaxseed",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-protein-chia-pudding-mango",
+    "name": "Protein chia pudding with mango",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chia-seeds",
+        "portion": 3
+      },
+      {
+        "foodId": "soy-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "pea-protein-shake",
+        "portion": 0.5
+      },
+      {
+        "foodId": "mango",
+        "portion": 1
+      },
+      {
+        "foodId": "maple-syrup",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-egg-potato-breakfast-tacos",
+    "name": "Egg and potato breakfast tacos",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "mexican",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 3
+      },
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "roasted-potatoes",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-black-bean-breakfast-tacos",
+    "name": "Tofu and black bean breakfast tacos",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "mexican",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 3
+      },
+      {
+        "foodId": "tofu-firm",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-huevos-rancheros",
+    "name": "Huevos rancheros",
+    "mealTypes": [
+      "breakfast",
+      "lunch"
+    ],
+    "cuisine": "mexican",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 2
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "feta",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-sweet-potato-sausage-hash",
+    "name": "Sweet potato hash with sausage and eggs",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "sweet-potato",
+        "portion": 1.5
+      },
+      {
+        "foodId": "breakfast-sausage",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.25
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-sweet-potato-hash",
+    "name": "Tofu, sweet potato and black bean hash",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "tofu-firm",
+        "portion": 1
+      },
+      {
+        "foodId": "sweet-potato",
+        "portion": 1.5
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-shakshuka-pita",
+    "name": "Shakshuka with pita",
+    "mealTypes": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "middle-eastern",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 3
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "pita",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-cereal-milk-banana",
+    "name": "Oat cereal with milk and banana",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 0,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "oat-cereal",
+        "portion": 1.5
+      },
+      {
+        "foodId": "milk-2pct",
+        "portion": 1
+      },
+      {
+        "foodId": "banana",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-cereal-soy-milk-blueberries",
+    "name": "Oat cereal with soy milk and blueberries",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 0,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "oat-cereal",
+        "portion": 1.5
+      },
+      {
+        "foodId": "soy-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "blueberries",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-quinoa-breakfast-bowl",
+    "name": "Quinoa breakfast bowl with berries and hemp seeds",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 5,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "quinoa",
+        "portion": 1
+      },
+      {
+        "foodId": "almond-milk",
+        "portion": 0.5
+      },
+      {
+        "foodId": "almond-butter",
+        "portion": 1
+      },
+      {
+        "foodId": "blueberries",
+        "portion": 1
+      },
+      {
+        "foodId": "hemp-seeds",
+        "portion": 1
+      },
+      {
+        "foodId": "maple-syrup",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-greek-yogurt-protein-parfait",
+    "name": "Protein yogurt parfait with banana and peanut butter",
+    "mealTypes": [
+      "breakfast"
+    ],
+    "cuisine": "breakfast-classic",
+    "prep": 0,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "high-protein-yogurt-cup",
+        "portion": 1.5
+      },
+      {
+        "foodId": "banana",
+        "portion": 1
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "granola",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-burrito-bowl",
+    "name": "Chicken burrito bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-burrito-bowl",
+    "name": "Tofu burrito bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "tofu-firm",
+        "portion": 1.5
+      },
+      {
+        "foodId": "brown-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "corn",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "guacamole",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-turkey-taco-bowl",
+    "name": "Turkey taco bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "ground-turkey-93",
+        "portion": 1.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-steak-fajita-bowl",
+    "name": "Steak fajita bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "sirloin-steak",
+        "portion": 1
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "guacamole",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-pork-carnitas-bowl",
+    "name": "Pork carnitas bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "pork-loin",
+        "portion": 1.5
+      },
+      {
+        "foodId": "mexican-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "pinto-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "cabbage",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-fajitas",
+    "name": "Chicken fajitas",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "flour-tortilla",
+        "portion": 2
+      },
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-tacos",
+    "name": "Chicken tacos",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 3
+      },
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "cabbage",
+        "portion": 0.5
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-beef-tacos",
+    "name": "Ground beef tacos",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 3
+      },
+      {
+        "foodId": "ground-beef-90",
+        "portion": 1.25
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.25
+      },
+      {
+        "foodId": "sour-cream",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-fish-tacos",
+    "name": "Fish tacos with cabbage slaw",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 4
+      },
+      {
+        "foodId": "cod",
+        "portion": 1
+      },
+      {
+        "foodId": "cabbage",
+        "portion": 0.5
+      },
+      {
+        "foodId": "guacamole",
+        "portion": 1
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-shrimp-tacos",
+    "name": "Shrimp tacos with black beans",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 3
+      },
+      {
+        "foodId": "shrimp",
+        "portion": 1.5
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cabbage",
+        "portion": 0.5
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-sweet-potato-black-bean-tacos",
+    "name": "Sweet potato and black bean tacos",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "corn-tortilla",
+        "portion": 3
+      },
+      {
+        "foodId": "sweet-potato",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "cabbage",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-quesadilla",
+    "name": "Chicken quesadilla",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 1
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      },
+      {
+        "foodId": "sour-cream",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-bean-cheese-burrito",
+    "name": "Bean and cheese burrito",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "pinto-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 1
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-black-bean-burrito",
+    "name": "Black bean and rice burrito with guacamole",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mexican",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 0.5
+      },
+      {
+        "foodId": "corn",
+        "portion": 0.5
+      },
+      {
+        "foodId": "guacamole",
+        "portion": 1
+      },
+      {
+        "foodId": "salsa",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-turkey-chili",
+    "name": "Turkey chili",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 35,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "ground-turkey-93",
+        "portion": 1.5
+      },
+      {
+        "foodId": "kidney-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-beef-bean-chili",
+    "name": "Beef and bean chili",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 40,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "ground-beef-90",
+        "portion": 1.5
+      },
+      {
+        "foodId": "kidney-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "pinto-beans",
+        "portion": 0.5
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      },
+      {
+        "foodId": "sour-cream",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-three-bean-veggie-chili",
+    "name": "Three-bean veggie chili",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 35,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "kidney-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "black-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "pinto-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "corn",
+        "portion": 0.5
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-rice-broccoli",
+    "name": "Chicken, rice and broccoli",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "broccoli",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-salmon-rice-broccoli",
+    "name": "Salmon, rice and broccoli",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "salmon",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "broccoli",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-quinoa-roasted-veg",
+    "name": "Chicken with quinoa and roasted vegetables",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.5
+      },
+      {
+        "foodId": "quinoa",
+        "portion": 1
+      },
+      {
+        "foodId": "roasted-vegetables",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-bbq-chicken-sweet-potato",
+    "name": "BBQ chicken with sweet potato and green beans",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 35,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.5
+      },
+      {
+        "foodId": "bbq-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "sweet-potato",
+        "portion": 1.5
+      },
+      {
+        "foodId": "green-beans",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-steak-potato-asparagus",
+    "name": "Steak with baked potato and asparagus",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 30,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "sirloin-steak",
+        "portion": 1.25
+      },
+      {
+        "foodId": "potato",
+        "portion": 1
+      },
+      {
+        "foodId": "asparagus",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-roast-chicken-mash-green-beans",
+    "name": "Roast chicken with mashed potatoes and green beans",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "rotisserie-chicken",
+        "portion": 1.5
+      },
+      {
+        "foodId": "mashed-potatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "green-beans",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-pork-tenderloin-potatoes",
+    "name": "Pork tenderloin with roasted potatoes and green beans",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 35,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "pork-tenderloin",
+        "portion": 2
+      },
+      {
+        "foodId": "roasted-potatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "green-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-cod-rice-asparagus",
+    "name": "Lemon garlic cod with rice and asparagus",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "cod",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "asparagus",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-salmon-sweet-potato-asparagus",
+    "name": "Salmon with sweet potato and asparagus",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 30,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "salmon",
+        "portion": 1
+      },
+      {
+        "foodId": "sweet-potato",
+        "portion": 1.5
+      },
+      {
+        "foodId": "asparagus",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.25
+      }
+    ]
+  },
+  {
+    "id": "m-tilapia-rice-green-beans",
+    "name": "Baked tilapia with rice and green beans",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "tilapia",
+        "portion": 1.25
+      },
+      {
+        "foodId": "brown-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "green-beans",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-turkey-burger-sweet-potato",
+    "name": "Turkey burger with sweet potato fries",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "hamburger-bun",
+        "portion": 1
+      },
+      {
+        "foodId": "ground-turkey-93",
+        "portion": 1.5
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.25
+      },
+      {
+        "foodId": "sweet-potato",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-cheeseburger-side-salad",
+    "name": "Cheeseburger with side salad",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "hamburger-bun",
+        "portion": 1
+      },
+      {
+        "foodId": "ground-beef-90",
+        "portion": 1.5
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 1
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.25
+      },
+      {
+        "foodId": "side-salad",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-veggie-burger-fries",
+    "name": "Veggie burger with fries",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "hamburger-bun",
+        "portion": 1
+      },
+      {
+        "foodId": "veggie-burger-patty",
+        "portion": 1
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 0.5
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.25
+      },
+      {
+        "foodId": "french-fries",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-plant-burger-sweet-potato",
+    "name": "Plant-based burger with sweet potato wedges",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "hamburger-bun",
+        "portion": 1
+      },
+      {
+        "foodId": "plant-burger-patty",
+        "portion": 1
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.25
+      },
+      {
+        "foodId": "sweet-potato",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.25
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-caesar-salad",
+    "name": "Chicken Caesar salad",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.5
+      },
+      {
+        "foodId": "romaine",
+        "portion": 1.5
+      },
+      {
+        "foodId": "caesar-dressing",
+        "portion": 1
+      },
+      {
+        "foodId": "parmesan",
+        "portion": 1
+      },
+      {
+        "foodId": "sourdough-bread",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-caesar-wrap",
+    "name": "Chicken Caesar wrap",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "american",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.5
+      },
+      {
+        "foodId": "caesar-dressing",
+        "portion": 1
+      },
+      {
+        "foodId": "parmesan",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-cobb-salad",
+    "name": "Cobb salad with chicken",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "american",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "romaine",
+        "portion": 1.5
+      },
+      {
+        "foodId": "egg",
+        "portion": 1
+      },
+      {
+        "foodId": "bacon",
+        "portion": 1
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cherry-tomatoes",
+        "portion": 0.5
+      },
+      {
+        "foodId": "vinaigrette",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-salmon-quinoa-salad",
+    "name": "Salmon quinoa salad",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "salmon",
+        "portion": 1
+      },
+      {
+        "foodId": "romaine",
+        "portion": 1.5
+      },
+      {
+        "foodId": "quinoa",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      },
+      {
+        "foodId": "vinaigrette",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-turkey-cheese-sandwich",
+    "name": "Turkey and cheese sandwich",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "american",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "deli-turkey",
+        "portion": 2.5
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 1
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.25
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      },
+      {
+        "foodId": "mayonnaise",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-tuna-salad-sandwich",
+    "name": "Tuna salad sandwich",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "american",
+    "prep": 5,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "sourdough-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "tuna-canned",
+        "portion": 1
+      },
+      {
+        "foodId": "mayonnaise",
+        "portion": 1
+      },
+      {
+        "foodId": "celery",
+        "portion": 0.5
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.25
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-salad-sandwich",
+    "name": "Chicken salad sandwich",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "american",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "sourdough-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "rotisserie-chicken",
+        "portion": 1
+      },
+      {
+        "foodId": "mayonnaise",
+        "portion": 1
+      },
+      {
+        "foodId": "celery",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-blt-sandwich",
+    "name": "BLT sandwich",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "american",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "bacon",
+        "portion": 2
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.5
+      },
+      {
+        "foodId": "tomato",
+        "portion": 1
+      },
+      {
+        "foodId": "mayonnaise",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-pbj-sandwich",
+    "name": "Peanut butter and jelly sandwich",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "american",
+    "prep": 0,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "whole-wheat-bread",
+        "portion": 2
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 1.25
+      },
+      {
+        "foodId": "jam",
+        "portion": 1.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-hummus-wrap",
+    "name": "Grilled chicken and hummus wrap",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "hummus",
+        "portion": 1
+      },
+      {
+        "foodId": "romaine",
+        "portion": 0.5
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-hummus-veggie-wrap",
+    "name": "Hummus and veggie wrap",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "large-flour-tortilla",
+        "portion": 1
+      },
+      {
+        "foodId": "hummus",
+        "portion": 1.5
+      },
+      {
+        "foodId": "chickpeas",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      },
+      {
+        "foodId": "bell-pepper",
+        "portion": 0.5
+      },
+      {
+        "foodId": "spinach-raw",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-noodle-soup",
+    "name": "Chicken noodle soup",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "chicken-broth",
+        "portion": 2
+      },
+      {
+        "foodId": "pasta",
+        "portion": 1
+      },
+      {
+        "foodId": "baby-carrots",
+        "portion": 0.5
+      },
+      {
+        "foodId": "celery",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-lentil-soup-bread",
+    "name": "Lentil soup with crusty bread",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 35,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "lentils",
+        "portion": 1
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 0.5
+      },
+      {
+        "foodId": "baby-carrots",
+        "portion": 0.5
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "sourdough-bread",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-mac-cheese-broccoli",
+    "name": "Mac and cheese with broccoli",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "american",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "pasta",
+        "portion": 1.5
+      },
+      {
+        "foodId": "cheddar",
+        "portion": 1.5
+      },
+      {
+        "foodId": "milk-2pct",
+        "portion": 0.5
+      },
+      {
+        "foodId": "butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "broccoli",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-margherita-pita-pizza",
+    "name": "Margherita pita pizza",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "pita",
+        "portion": 2
+      },
+      {
+        "foodId": "marinara",
+        "portion": 0.5
+      },
+      {
+        "foodId": "mozzarella",
+        "portion": 2
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-spaghetti-bolognese",
+    "name": "Spaghetti bolognese",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 30,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "pasta",
+        "portion": 1.5
+      },
+      {
+        "foodId": "ground-beef-90",
+        "portion": 1
+      },
+      {
+        "foodId": "marinara",
+        "portion": 1
+      },
+      {
+        "foodId": "parmesan",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-spaghetti-turkey-meatballs",
+    "name": "Spaghetti with turkey meatballs",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 35,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "pasta",
+        "portion": 1.5
+      },
+      {
+        "foodId": "ground-turkey-93",
+        "portion": 1.25
+      },
+      {
+        "foodId": "marinara",
+        "portion": 1
+      },
+      {
+        "foodId": "parmesan",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-pesto-chicken-pasta",
+    "name": "Pesto chicken pasta",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "pasta",
+        "portion": 1.5
+      },
+      {
+        "foodId": "chicken-breast",
+        "portion": 1
+      },
+      {
+        "foodId": "pesto",
+        "portion": 1
+      },
+      {
+        "foodId": "cherry-tomatoes",
+        "portion": 0.5
+      },
+      {
+        "foodId": "parmesan",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-garlic-shrimp-pasta",
+    "name": "Garlic shrimp pasta",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "pasta",
+        "portion": 1.5
+      },
+      {
+        "foodId": "shrimp",
+        "portion": 1.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 1
+      },
+      {
+        "foodId": "spinach-raw",
+        "portion": 0.5
+      },
+      {
+        "foodId": "parmesan",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-beef-lasagna",
+    "name": "Beef lasagna",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 60,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "pasta",
+        "portion": 1
+      },
+      {
+        "foodId": "ground-beef-90",
+        "portion": 1
+      },
+      {
+        "foodId": "marinara",
+        "portion": 1
+      },
+      {
+        "foodId": "ricotta",
+        "portion": 1
+      },
+      {
+        "foodId": "mozzarella",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-spinach-ricotta-lasagna",
+    "name": "Spinach and ricotta veggie lasagna",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 60,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "pasta",
+        "portion": 1
+      },
+      {
+        "foodId": "ricotta",
+        "portion": 1.5
+      },
+      {
+        "foodId": "spinach-cooked",
+        "portion": 0.5
+      },
+      {
+        "foodId": "zucchini",
+        "portion": 0.5
+      },
+      {
+        "foodId": "marinara",
+        "portion": 1
+      },
+      {
+        "foodId": "mozzarella",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chickpea-pasta-marinara",
+    "name": "Chickpea pasta marinara with spinach",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chickpea-pasta",
+        "portion": 2
+      },
+      {
+        "foodId": "marinara",
+        "portion": 1
+      },
+      {
+        "foodId": "spinach-cooked",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-lentil-pasta-mushroom-bolognese",
+    "name": "Red lentil pasta with mushroom lentil bolognese",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "italian",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "red-lentil-pasta",
+        "portion": 1.5
+      },
+      {
+        "foodId": "lentils",
+        "portion": 0.5
+      },
+      {
+        "foodId": "marinara",
+        "portion": 1
+      },
+      {
+        "foodId": "mushrooms",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-stir-fry-rice",
+    "name": "Chicken veggie stir-fry with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.5
+      },
+      {
+        "foodId": "mixed-vegetables",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-stir-fry-rice",
+    "name": "Tofu veggie stir-fry with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "tofu-firm",
+        "portion": 1.5
+      },
+      {
+        "foodId": "mixed-vegetables",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-seitan-teriyaki-stir-fry",
+    "name": "Teriyaki seitan stir-fry with brown rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "seitan",
+        "portion": 1.5
+      },
+      {
+        "foodId": "mixed-vegetables",
+        "portion": 1
+      },
+      {
+        "foodId": "brown-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "teriyaki-sauce",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-beef-broccoli-rice",
+    "name": "Beef and broccoli with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "sirloin-steak",
+        "portion": 1
+      },
+      {
+        "foodId": "broccoli",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-shrimp-broccoli-stir-fry",
+    "name": "Shrimp and broccoli stir-fry with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "shrimp",
+        "portion": 1.5
+      },
+      {
+        "foodId": "broccoli",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-teriyaki-chicken-bowl",
+    "name": "Teriyaki chicken rice bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-thigh",
+        "portion": 1.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "broccoli",
+        "portion": 1
+      },
+      {
+        "foodId": "teriyaki-sauce",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-teriyaki-salmon-bowl",
+    "name": "Teriyaki salmon bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "salmon",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "edamame",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      },
+      {
+        "foodId": "teriyaki-sauce",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-ahi-tuna-poke-bowl",
+    "name": "Ahi tuna poke bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "ahi-tuna",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "edamame",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-poke-bowl",
+    "name": "Tofu poke bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "tofu-firm",
+        "portion": 1.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "edamame",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      },
+      {
+        "foodId": "avocado",
+        "portion": 0.5
+      },
+      {
+        "foodId": "tamari",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-fried-rice",
+    "name": "Chicken fried rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1.25
+      },
+      {
+        "foodId": "egg",
+        "portion": 1
+      },
+      {
+        "foodId": "peas",
+        "portion": 0.5
+      },
+      {
+        "foodId": "baby-carrots",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-shrimp-fried-rice",
+    "name": "Shrimp fried rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "shrimp",
+        "portion": 1.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1.25
+      },
+      {
+        "foodId": "egg",
+        "portion": 1
+      },
+      {
+        "foodId": "peas",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-egg-fried-rice",
+    "name": "Vegetable egg fried rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 15,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "white-rice",
+        "portion": 1.25
+      },
+      {
+        "foodId": "egg",
+        "portion": 2
+      },
+      {
+        "foodId": "peas",
+        "portion": 0.5
+      },
+      {
+        "foodId": "baby-carrots",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-fried-rice",
+    "name": "Tofu fried rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "tofu-firm",
+        "portion": 1
+      },
+      {
+        "foodId": "brown-rice",
+        "portion": 1.25
+      },
+      {
+        "foodId": "peas",
+        "portion": 0.5
+      },
+      {
+        "foodId": "baby-carrots",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-shrimp-pad-thai",
+    "name": "Shrimp pad thai",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "rice-noodles",
+        "portion": 1.5
+      },
+      {
+        "foodId": "shrimp",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 1
+      },
+      {
+        "foodId": "peanuts",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-tofu-pad-thai",
+    "name": "Tofu pad thai",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "rice-noodles",
+        "portion": 1.5
+      },
+      {
+        "foodId": "tofu-firm",
+        "portion": 1
+      },
+      {
+        "foodId": "peanuts",
+        "portion": 0.5
+      },
+      {
+        "foodId": "snap-peas",
+        "portion": 0.5
+      },
+      {
+        "foodId": "tamari",
+        "portion": 1
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-peanut-tofu-noodles",
+    "name": "Peanut tofu noodle bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 20,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "rice-noodles",
+        "portion": 1
+      },
+      {
+        "foodId": "tofu-firm",
+        "portion": 1.5
+      },
+      {
+        "foodId": "peanut-butter",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "snap-peas",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-pho",
+    "name": "Chicken pho",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "rice-noodles",
+        "portion": 1.5
+      },
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "chicken-broth",
+        "portion": 2
+      },
+      {
+        "foodId": "bok-choy",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-beef-bibimbap",
+    "name": "Beef bibimbap",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "ground-beef-90",
+        "portion": 1
+      },
+      {
+        "foodId": "egg",
+        "portion": 1
+      },
+      {
+        "foodId": "spinach-cooked",
+        "portion": 0.5
+      },
+      {
+        "foodId": "baby-carrots",
+        "portion": 0.5
+      },
+      {
+        "foodId": "kimchi",
+        "portion": 0.5
+      },
+      {
+        "foodId": "soy-sauce",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-thai-coconut-chicken-curry",
+    "name": "Thai coconut chicken curry with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "asian",
+    "prep": 30,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "coconut-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "mixed-vegetables",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chickpea-coconut-curry",
+    "name": "Chickpea and spinach coconut curry with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 30,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chickpeas",
+        "portion": 1
+      },
+      {
+        "foodId": "coconut-milk",
+        "portion": 1
+      },
+      {
+        "foodId": "spinach-cooked",
+        "portion": 0.5
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 0.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-tikka-masala",
+    "name": "Chicken tikka masala with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 30,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "tikka-masala-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-paneer-tikka-masala",
+    "name": "Paneer tikka masala with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "paneer",
+        "portion": 1.25
+      },
+      {
+        "foodId": "tikka-masala-sauce",
+        "portion": 1
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-dal-rice",
+    "name": "Dal with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 35,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "lentils",
+        "portion": 1.5
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 0.5
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chana-masala-rice",
+    "name": "Chana masala with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chickpeas",
+        "portion": 1.5
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-rajma-rice",
+    "name": "Rajma (kidney bean curry) with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 35,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "kidney-beans",
+        "portion": 1.5
+      },
+      {
+        "foodId": "canned-tomatoes",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-palak-paneer-rice",
+    "name": "Palak paneer with rice",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "paneer",
+        "portion": 1.5
+      },
+      {
+        "foodId": "spinach-cooked",
+        "portion": 1
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-biryani",
+    "name": "Chicken biryani",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "indian",
+    "prep": 45,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chicken-thigh",
+        "portion": 1.25
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1.25
+      },
+      {
+        "foodId": "onion",
+        "portion": 0.5
+      },
+      {
+        "foodId": "greek-yogurt-2pct",
+        "portion": 0.25
+      },
+      {
+        "foodId": "olive-oil",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-mediterranean-chicken-bowl",
+    "name": "Mediterranean chicken quinoa bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.5
+      },
+      {
+        "foodId": "quinoa",
+        "portion": 1
+      },
+      {
+        "foodId": "hummus",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cherry-tomatoes",
+        "portion": 0.5
+      },
+      {
+        "foodId": "feta",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-greek-salad-chicken",
+    "name": "Greek salad with grilled chicken and pita",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 15,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chicken-breast",
+        "portion": 1.25
+      },
+      {
+        "foodId": "romaine",
+        "portion": 1
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 1
+      },
+      {
+        "foodId": "tomato",
+        "portion": 1
+      },
+      {
+        "foodId": "feta",
+        "portion": 1
+      },
+      {
+        "foodId": "olives",
+        "portion": 1
+      },
+      {
+        "foodId": "vinaigrette",
+        "portion": 1
+      },
+      {
+        "foodId": "pita",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-greek-salad-chickpeas",
+    "name": "Greek salad with chickpeas",
+    "mealTypes": [
+      "lunch"
+    ],
+    "cuisine": "mediterranean",
+    "prep": 10,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chickpeas",
+        "portion": 1
+      },
+      {
+        "foodId": "romaine",
+        "portion": 1
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 1
+      },
+      {
+        "foodId": "tomato",
+        "portion": 1
+      },
+      {
+        "foodId": "feta",
+        "portion": 1
+      },
+      {
+        "foodId": "olives",
+        "portion": 1
+      },
+      {
+        "foodId": "vinaigrette",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-falafel-pita",
+    "name": "Falafel pita with hummus and tahini",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "middle-eastern",
+    "prep": 20,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "pita",
+        "portion": 1
+      },
+      {
+        "foodId": "falafel",
+        "portion": 1.5
+      },
+      {
+        "foodId": "hummus",
+        "portion": 0.5
+      },
+      {
+        "foodId": "tahini",
+        "portion": 1
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-shawarma-pita",
+    "name": "Chicken shawarma pita",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "middle-eastern",
+    "prep": 25,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "pita",
+        "portion": 1
+      },
+      {
+        "foodId": "chicken-thigh",
+        "portion": 1.25
+      },
+      {
+        "foodId": "tzatziki",
+        "portion": 1
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-chicken-shawarma-rice-plate",
+    "name": "Chicken shawarma rice plate",
+    "mealTypes": [
+      "dinner"
+    ],
+    "cuisine": "middle-eastern",
+    "prep": 30,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "chicken-thigh",
+        "portion": 1.5
+      },
+      {
+        "foodId": "white-rice",
+        "portion": 1
+      },
+      {
+        "foodId": "hummus",
+        "portion": 0.5
+      },
+      {
+        "foodId": "cucumber",
+        "portion": 0.5
+      },
+      {
+        "foodId": "tomato",
+        "portion": 0.5
+      }
+    ]
+  },
+  {
+    "id": "m-buddha-bowl",
+    "name": "Roasted chickpea and sweet potato Buddha bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "other",
+    "prep": 30,
+    "starter": true,
+    "ingredients": [
+      {
+        "foodId": "chickpeas",
+        "portion": 0.5
+      },
+      {
+        "foodId": "edamame",
+        "portion": 0.5
+      },
+      {
+        "foodId": "quinoa",
+        "portion": 1
+      },
+      {
+        "foodId": "sweet-potato",
+        "portion": 1
+      },
+      {
+        "foodId": "kale",
+        "portion": 1
+      },
+      {
+        "foodId": "tahini",
+        "portion": 1
+      }
+    ]
+  },
+  {
+    "id": "m-tempeh-quinoa-bowl",
+    "name": "Tempeh, quinoa and broccoli bowl",
+    "mealTypes": [
+      "lunch",
+      "dinner"
+    ],
+    "cuisine": "other",
+    "prep": 25,
+    "starter": false,
+    "ingredients": [
+      {
+        "foodId": "tempeh",
+        "portion": 1.5
+      },
+      {
+        "foodId": "quinoa",
+        "portion": 1
+      },
+      {
+        "foodId": "broccoli",
+        "portion": 1
+      },
+      {
+        "foodId": "tamari",
+        "portion": 1
+      }
+    ]
+  }
+]

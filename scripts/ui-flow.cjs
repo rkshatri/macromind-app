@@ -26,10 +26,14 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(400);
   await step('schedule step', () => p.getByRole('button', { name: /continue|next/i }).click());
   await p.waitForTimeout(800);
-  await step('foods step: pick 10', async () => {
-    await p.waitForTimeout(800); const chips = p.locator('[aria-pressed="false"]');
-    const n = await chips.count(); console.log('   chips:', n);
-    for (let i = 0; i < 10; i++) await p.locator('[aria-pressed="false"]').first().click();
+  await step('meals step: pick ~4 per section', async () => {
+    await p.waitForTimeout(800);
+    const secs = p.locator('section.meal-section');
+    console.log('   sections:', await secs.count(), '· cards:', await p.locator('.meal-pick:not(.meal-pick-add)').count());
+    await p.screenshot({ path: 'test-results/ui/taps-meals.png', fullPage: true });
+    for (let s = 0; s < await secs.count(); s++) {
+      for (let i = 0; i < (s === 1 ? 6 : 4); i++) await secs.nth(s).locator('[aria-pressed="false"]').first().click();
+    }
     await p.getByRole('button', { name: /continue|next/i }).click();
   });
   await p.waitForTimeout(800);

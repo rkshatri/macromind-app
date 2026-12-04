@@ -18,7 +18,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
       await j('POST', '/consent', { version: '2026-12-03' });
       await j('PUT', '/profile', { allergies: [], health: { pregnant: false, kidney: false, diabetes: false, eatingDisorder: false }, sex: 'male', birthYear: 1995, heightCm: 180, weightKg: 82, activity: 'moderate', goal: 'lose', rate: 0.005, diet: [], units: 'metric', mealsPerDay: 4 });
       await j('PUT', '/schedule', { default: { wake: '07:00', sleep: '23:00', blocks: [{ start: '09:00', end: '17:00', kind: 'work' }] }, weekdays: {} });
-      const s = await j('GET', '/foods/starter'); await j('PUT', '/my-foods', { keep: s.foods.slice(0, 24).map((f) => f.id) });
+      const s = await j('GET', '/foods/starter'); await j('PUT', '/my-foods', { keep: s.foods.map((f) => f.id) });
       const d = new Date(); const date = d.toISOString().slice(0, 10);
       const plan = await j('GET', `/plan?date=${date}&today=${date}`);
       if (plan.meals[0]) await j('POST', `/meals/${plan.meals[0].id}/eat`, {});

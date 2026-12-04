@@ -1,4 +1,5 @@
-import type { Food, ParsedItem } from '../shared/types';
+import type { DishEstimate, DishPart, Food, ParsedItem } from '../shared/types';
+import { itemMacros } from '../core/planner';
 import { bestMatches, parseQuantity, ruleParse, toPortion } from '../core/parser';
 import type { Env } from './env';
 import { randomId } from './auth';
@@ -15,12 +16,13 @@ const MODEL = '@cf/meta/llama-3.1-8b-instruct';
  * macros for foods we don't know. Everything it returns is grounded against our DB first; its
  * estimates are only used when nothing matches. Returns null if AI is unavailable.
  */
-async function aiExtract(env: Env, text: string): Promise<AiItem[] | null> {
+async function aiExtract(env: Env, text: string, dish = false): Promise<AiItem[] | null> {
   if (!env.AI) return null;
   try {
     const res = (await env.AI.run(MODEL as Parameters<Ai['run']>[0], {
       messages: [
         { role: 'system', content: 'You extract foods from a meal description. Reply with ONLY a JSON array, no prose. Each element: {"name": short generic food name, "quantity": number, "unit": string (e.g. "serving","slice","cup","g"), "grams": estimated total grams, "kcal": total kcal, "protein": g, "carbs": g, "fat": g}. Use USDA-typical values.' },
+        ...(dish ? [{ role: 'system', content: 'The text describes ONE home-cooked plate for one person. List its ingredients with typical home-cooking amounts for a single plate (include cooking oil if it would be used).' }] : []),
         { role: 'user', content: text.slice(0, 500) },
       ],
       max_tokens: 600,
@@ -75,6 +77,61 @@ export async function parseLog(env: Env, userId: string, text: string): Promise<
     const q = parseQuantity(p.text);
     return { text: p.text, food: top.food, portion: toPortion(top.food, q), confidence: top.score, alternatives: p.matches.slice(1).map((m) => m.food) };
   });
+}
+
+/**
+ * "Describe your dish": estimate one plate of a home-cooked meal. The AI only splits the dish into
+ * ingredients and amounts; numbers come from our (mostly USDA-verified) catalog wherever an ingredient
+ * matches, and the AI's own estimate is used only for parts we can't match. Nothing is saved here.
+ */
+export async function estimateDish(env: Env, text: string): Promise<DishEstimate> {
+  const ingredients = CATALOG.filter((f) => f.role !== 'meal');
+  const meals = CATALOG.filter((f) => f.role === 'meal');
+  const sim = bestMatches(text, meals, undefined, 1)[0];
+  const parts: DishPart[] = [];
+  const ai = await aiExtract(env, text, true);
+  const push = (t: string, food: Food, portion: number) => {
+    const p = Math.max(0.1, Math.round(portion * 4) / 4);
+    parts.push({ text: t, foodId: food.id, name: food.name, portion: p, ...itemMacros(food, p) });
+  };
+  if (ai?.length) {
+    for (const item of ai) {
+      const top = bestMatches(item.name, ingredients, undefined, 1)[0];
+      if (top && top.score >= 0.55) push(item.name, top.food, toPortion(top.food, { qty: item.grams ? null : item.quantity ?? 1, grams: item.grams ?? null }));
+      else if (item.kcal && item.kcal > 0) parts.push({ text: item.name, foodId: null, name: capitalize(item.name), portion: 1, kcal: Math.round(item.kcal), protein: r1(item.protein), carbs: r1(item.carbs), fat: r1(item.fat) });
+    }
+  } else {
+    for (const p of ruleParse(text, ingredients)) {
+      const top = p.matches[0];
+      if (top && top.score >= 0.55) push(p.text, top.food, toPortion(top.food, { qty: p.qty, grams: p.grams }));
+    }
+  }
+  const totals = parts.reduce((a, p) => ({ kcal: a.kcal + p.kcal, protein: a.protein + p.protein, carbs: a.carbs + p.carbs, fat: a.fat + p.fat }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+  return {
+    name: dishName(text),
+    parts,
+    totals: { kcal: Math.round(totals.kcal), protein: r1(totals.protein), carbs: r1(totals.carbs), fat: r1(totals.fat) },
+    grounded: parts.length > 0 && parts.every((p) => p.foodId),
+    similar: sim && sim.score >= 0.6 ? sim.food : null,
+  };
+}
+
+/** "chicken stir fry: 1 chicken breast, a cup of rice" → "Chicken stir fry"; "2 eggs, 1 slice toast" → "Eggs and toast". */
+export function dishName(text: string): string {
+  const t = text.trim().replace(/\s+/g, ' ');
+  const head = t.split(/[:\-–—]\s/)[0];
+  if (head !== t && head.length >= 3) return capitalize(head).slice(0, 80);
+  const unit = '(?:cups?|c|g|grams?|kg|oz|ounces?|lbs?|tbsp|tablespoons?|tsp|teaspoons?|slices?|pieces?|cans?|scoops?|handfuls?|splash|bit|bowls?|plates?|servings?)';
+  const parts = t
+    .split(/,|\band\b|\+|&/i)
+    .map((p) => p.trim()
+      .replace(new RegExp(`^(?:a|an|one|two|three|half(?: a)?|some|\\d+(?:[./]\\d+)?)\\b\\s*(?:${unit}\\b)?\\s*(?:of\\s+)?`, 'i'), '')
+      .replace(new RegExp(`^${unit}\\b\\s+(?:of\\s+)?`, 'i'), '')
+      .trim())
+    .filter(Boolean);
+  if (!parts.length) return capitalize(t).slice(0, 80);
+  const named = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).slice(0, 3).join(', ')} and ${parts[parts.length - 1]}`;
+  return capitalize(named).slice(0, 80);
 }
 
 const r1 = (x?: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x * 10) / 10 : 0);
