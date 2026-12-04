@@ -165,6 +165,7 @@ export const api = {
     req<DayPlan>('GET', `/plan?date=${enc(date)}&now=${enc(now)}${today ? `&today=${enc(today)}` : ''}`),
   confirmPlan: (date: string, now: string, today?: string) => req<DayPlan>('POST', '/plan/confirm', { date, now, today }),
   regenerate: (date: string, now: string) => req<DayPlan>('POST', '/plan/regenerate', { date, now }),
+  topUp: (date: string, now: string, kind: 'bigger' | 'snack') => req<DayPlan>('POST', '/plan/topup', { date, now, kind }),
   eat: (mealId: string, body: { portions?: Record<string, number>; time?: string; now?: string; estimated?: boolean } = {}) =>
     req<DayPlan>('POST', `/meals/${enc(mealId)}/eat`, body),
   skip: (mealId: string, now?: string) => req<DayPlan>('POST', `/meals/${enc(mealId)}/skip`, { now }),

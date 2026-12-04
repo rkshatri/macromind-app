@@ -230,6 +230,21 @@ export interface DayPlan {
   notice?: string | null;
   /** Planned meals whose time has passed and that weren't tapped. UI offers one-tap "Ate the rest as planned". */
   pendingConfirm: number;
+  /** The plan can't reach the targets: one-tap fixes (bigger plate, extra snack). */
+  shortfall?: Shortfall | null;
+  /** Plans have come up short on several recent days: suggest this many meals a day instead. */
+  suggestMeals?: number | null;
+}
+
+export type TopUpOption =
+  | { kind: 'bigger'; mealId: string; mealLabel: string; foodId: string; name: string; serving: string; from: number; to: number; add: Macros }
+  | { kind: 'snack'; foodId: string; name: string; serving: string; portion: number; time: string; add: Macros; protein: boolean };
+
+export interface Shortfall {
+  /** kcal / grams of protein under target (0 = not short on that). */
+  kcal: number;
+  protein: number;
+  options: TopUpOption[];
 }
 
 export interface MealOption {

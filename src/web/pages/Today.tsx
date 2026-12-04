@@ -11,6 +11,7 @@ import { PageHeader } from '../components/PageHeader';
 import { PushAsk, noteEngagement } from '../components/PushAsk';
 import { QuickLog } from '../components/QuickLog';
 import { Sheet } from '../components/Sheet';
+import { MoreMealsCard, ShortfallCard } from '../components/Shortfall';
 import { CardSkeleton, Skel } from '../components/Skeleton';
 import { Stepper } from '../components/Stepper';
 import { prefersReducedMotion, useNow } from '../hooks/misc';
@@ -431,6 +432,16 @@ export default function Today() {
         burn={me?.profile && (me.profile.effectiveGoal ?? me.profile.goal) === 'lose' ? me.profile.adaptiveTdee ?? me.profile.formulaTdee : null}
         goalLine={isToday && goal ? <GoalLine goal={goal} units={me?.profile?.units ?? 'metric'} /> : null}
       />
+
+      {plan.shortfall && date >= today && (
+        <ShortfallCard
+          shortfall={plan.shortfall}
+          hideNumbers={hide}
+          busy={[...busy].find((k) => k.startsWith('topup:'))?.slice(6) ?? null}
+          onApply={(kind) => void act('topup:' + kind, () => api.topUp(date, isToday ? nowStr : '00:00', kind))}
+        />
+      )}
+      {!plan.shortfall && plan.suggestMeals && isToday && me?.profile && <MoreMealsCard me={me} to={plan.suggestMeals} />}
 
       {timeline.length === 0 ? (
         <div className="card stack empty-state">

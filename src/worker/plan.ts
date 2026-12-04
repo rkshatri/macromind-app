@@ -1,4 +1,5 @@
-import type { DayPlan, Food, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal, Profile, SlotKind } from '../shared/types';
+import type { DayPlan, Food, LogEntry, Macros, MealItem, MealOption, MealStatus, PlannedMeal, Profile, Shortfall, SlotKind, TopUpOption } from '../shared/types';
+import { moreMealsSuggestion, shortBy, topUp } from '../core/topup';
 import { buildSlots, dayScheduleFor, DEFAULT_SCHEDULE, type Slot } from '../core/schedule';
 import { alternatives, ALGO_VERSION, fitPortions, itemMacros, planDay, slotTargets, totalsOf, type ItemRef, type PlanFood, type PlannedSlot } from '../core/planner';
 import { sample } from '../core/learner';
@@ -16,7 +17,7 @@ interface MealRow { id: string; plan_id: string; idx: number; kind: SlotKind; ti
 interface LogRow { estimated?: number; id: string; date: string; time: string; food_id: string; portion: number; kcal: number; protein: number; carbs: number; fat: number; name: string; serving: string; source: LogEntry['source']; meal_id: string | null }
 
 type SlotMeta = Pick<Slot, 'mealType' | 'share' | 'proteinBias' | 'isMeal' | 'onTheGo' | 'minutes' | 'afterWorkout' | 'beforeWorkout'>;
-interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string; pinned?: boolean }
+interface MealMeta { slot: SlotMeta; pref?: number; loss?: number; algo?: string; pinned?: boolean; /** Set by a one-tap top-up: re-plans leave it alone. */ locked?: boolean }
 
 interface Ctx {
   constraints: Constraints;
@@ -132,6 +133,11 @@ export async function generatePlan(env: Env, userId: string, date: string): Prom
     ),
   ];
   await env.DB.batch(stmts);
+  // Remember days the plan couldn't reach the targets: after a few, we suggest one more meal a day.
+  const short = shortBy(ctx.profile.targets, sumM(checked.map((p) => p.totals)));
+  if (short.kcal || short.protein)
+    await env.DB.prepare("INSERT INTO events (user_id, type, payload) VALUES (?, 'plan_short', ?)")
+      .bind(userId, JSON.stringify({ date, mealsPerDay: ctx.profile.mealsPerDay, ...short })).run();
 }
 
 type PinnedSlot = PlannedSlot & { pinned?: boolean };
@@ -227,7 +233,69 @@ export async function hydrate(env: Env, userId: string, date: string, rows?: Awa
   const projected = roundM(meals.filter((m) => m.status === 'planned').reduce((a, m) => addM(a, m.totals), eaten));
   if (!notice && now && meals.some((m) => m.status === 'planned' && m.items.length === 0)) notice = 'Some meals are empty. Add a few more meals you like in your pantry.';
   const pendingConfirm = now ? meals.filter((m) => m.status === 'planned' && m.items.length && toMin(m.time) < toMin(now) - 15).length : 0;
-  return { date, targets, meals, logs, eaten, projected, notice: notice ?? null, pendingConfirm };
+  let shortfall: Shortfall | null = null;
+  let suggestMeals: number | null = null;
+  if (now && profile) {
+    const short = shortBy(targets, projected);
+    if (short.kcal || short.protein) shortfall = (await findShortfall(env, userId, date, rows, now, targets, projected))?.shortfall ?? null;
+    suggestMeals = await mealsSuggestion(env, userId, profile.mealsPerDay);
+  }
+  return { date, targets, meals, logs, eaten, projected, notice: notice ?? null, pendingConfirm, shortfall, suggestMeals };
+}
+
+/** Plans came up short on 3+ of the last 7 days at the current meals-a-day setting. */
+async function mealsSuggestion(env: Env, userId: string, mealsPerDay: number): Promise<number | null> {
+  if (mealsPerDay >= 5) return null;
+  const r = await env.DB.prepare(
+    `SELECT COUNT(DISTINCT json_extract(payload, '$.date')) AS n FROM events
+     WHERE user_id = ? AND type = 'plan_short' AND ts >= datetime('now', '-7 days') AND json_extract(payload, '$.mealsPerDay') = ?`,
+  ).bind(userId, mealsPerDay).first<{ n: number }>();
+  return moreMealsSuggestion(r?.n ?? 0, mealsPerDay);
+}
+
+async function findShortfall(
+  env: Env, userId: string, date: string, rows: Awaited<ReturnType<typeof loadRows>>, now: string, targets: Macros, projected: Macros,
+): Promise<{ shortfall: Shortfall; ctx: Ctx } | null> {
+  const excluded = rows.plan ? (JSON.parse(rows.plan.excluded) as string[]) : [];
+  const ctx = await buildCtx(env, userId, excluded);
+  const schedule = (await getSchedule(env, userId)) ?? DEFAULT_SCHEDULE;
+  const sleep = toMin(dayScheduleFor(schedule, date).sleep);
+  const mealItems = rows.meals.map((m) => ({ id: m.id, kind: m.kind, label: m.label, time: m.time, status: m.status, items: JSON.parse(m.items) as ItemRef[] }));
+  const foods = new Map<string, Food>(ctx.pool.map((f) => [f.id, f]));
+  const missing = mealItems.flatMap((m) => m.items.map((i) => i.foodId)).filter((id) => !foods.has(id));
+  if (missing.length) for (const [id, f] of await getFoods(env, missing)) foods.set(id, f);
+  const shortfall = topUp({
+    targets, projected, meals: mealItems, foods, snacks: ctx.pool.filter((f) => f.role === 'snack'),
+    nowMin: toMin(now), latestMin: Math.min(21 * 60 + 30, (sleep < 4 * 60 ? sleep + 1440 : sleep) - 60),
+  });
+  return shortfall ? { shortfall, ctx } : null;
+}
+
+/** Apply one of today's top-up options. Recomputed server-side so the client can only pick, not invent. */
+export async function applyTopUp(env: Env, userId: string, date: string, now: string, kind: TopUpOption['kind']): Promise<void> {
+  const rows = await loadRows(env, userId, date);
+  if (!rows.plan) throw new HttpError(404, 'No plan for that day');
+  const day = await hydrate(env, userId, date, rows);
+  const found = await findShortfall(env, userId, date, rows, now, day.targets, day.projected);
+  const opt = found?.shortfall.options.find((o) => o.kind === kind);
+  if (!found || !opt) throw new HttpError(409, 'Your plan already reaches your targets.');
+  if (opt.kind === 'bigger') {
+    const row = rows.meals.find((m) => m.id === opt.mealId)!;
+    const meta: MealMeta = row.meta ? JSON.parse(row.meta) : { slot: slotFromRow(row) };
+    await env.DB.prepare("UPDATE plan_meals SET items = ?, meta = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(JSON.stringify([{ foodId: opt.foodId, portion: opt.to }]), JSON.stringify({ ...meta, locked: true }), row.id).run();
+  } else {
+    const t = found.ctx.profile.targets;
+    const slot: SlotMeta = { mealType: 'snack', share: Math.max(0.03, opt.add.kcal / Math.max(1, t.kcal)), proteinBias: opt.protein ? 1.5 : 1, isMeal: false, onTheGo: false, minutes: 10 };
+    const meta: MealMeta = { slot, locked: true, algo: ALGO_VERSION };
+    const why = opt.protein ? 'Extra protein so your day reaches its target.' : 'An extra snack so your day reaches its target.';
+    await env.DB.prepare('INSERT INTO plan_meals (id, plan_id, user_id, idx, kind, time, label, items, why, meta) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .bind('m_' + randomId(10), rows.plan.id, userId, rows.meals.length, 'snack', opt.time, 'Extra snack', JSON.stringify([{ foodId: opt.foodId, portion: opt.portion }]), why, JSON.stringify(meta)).run();
+    // Keep meals in time order.
+    const all = await env.DB.prepare('SELECT id, time FROM plan_meals WHERE plan_id = ?').bind(rows.plan.id).all<{ id: string; time: string }>();
+    const sorted = all.results.sort((a, b) => toMin(a.time) - toMin(b.time));
+    await env.DB.batch(sorted.map((m, i) => env.DB.prepare('UPDATE plan_meals SET idx = ? WHERE id = ?').bind(i, m.id)));
+  }
 }
 
 interface ReplanOpts {
@@ -237,6 +305,8 @@ interface ReplanOpts {
   seedSuffix?: string;
   /** Re-plan these meals even if pinned (e.g. "not today" on a meal-prep food). */
   force?: Set<string>;
+  /** Also re-plan meals a top-up changed (a fresh plan for the day). */
+  unlock?: boolean;
 }
 
 /**
@@ -260,7 +330,8 @@ export async function replan(env: Env, userId: string, date: string, opts: Repla
   rows.meals.forEach((m, i) => {
     if (m.status !== 'planned') return;
     const isPast = nowMin >= 0 && toMin(m.time) < nowMin - 15;
-    const pinned = !opts.force?.has(m.id) && !!(m.meta && (JSON.parse(m.meta) as MealMeta).pinned);
+    const mm = m.meta ? (JSON.parse(m.meta) as MealMeta) : null;
+    const pinned = !opts.force?.has(m.id) && !!(mm?.pinned || (mm?.locked && !opts.unlock));
     if (isPast || pinned || opts.fixed?.has(m.id)) assumed = addM(assumed, mealTotals(m));
     else future.push({ row: m, slot: allSlots[i] });
   });

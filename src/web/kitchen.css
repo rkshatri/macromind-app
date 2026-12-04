@@ -803,3 +803,15 @@ input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin
 .goal-bar { height: 10px; border-radius: 99px; background: var(--sage-100, #e4ebdf); overflow: hidden; }
 .goal-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--sage-700); }
 .goal-eta { margin: 0; }
+
+/* Today: plan comes up short */
+.shortfall { border-left: 4px solid var(--sage-700); }
+.shortfall-head { margin: 0; font-weight: 700; }
+.shortfall-options { display: grid; gap: 8px; }
+.shortfall-option {
+  display: grid; gap: 2px; text-align: left; width: 100%; min-width: 0;
+  padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--sage-300, #c9d6c0);
+  background: var(--cream-50, #fffdf7); color: inherit; font: inherit; cursor: pointer;
+}
+.shortfall-option:hover:not(:disabled) { border-color: var(--sage-700); }
+.shortfall-option:disabled { opacity: 0.6; cursor: default; }

@@ -2,6 +2,7 @@ import type React from 'react';
 import type { Macros, Targets } from '../../shared/types';
 import { useHideNumbers } from '../hooks/useMe';
 import { fmt0 } from '../lib/format';
+import { shortBy } from '../../core/topup';
 
 const MACROS = [
   { key: 'protein', label: 'Protein', kcalPerG: 4 },
@@ -95,6 +96,7 @@ function PlateNote({ targets, projected, burn }: { targets: Targets; projected: 
   const stillDeficit = burn && gap >= 25 && projected.kcal < burn - 50 ? Math.round((burn - projected.kcal) / 10) * 10 : null;
   if (Math.abs(gap) <= targets.kcal * 0.05)
     return <p className="plate-note">the plan lands right on target{stillDeficit ? `, still a ${fmt0(stillDeficit)} kcal deficit` : ''}</p>;
+  if (shortBy(targets, projected).kcal) return <p className="plate-note">plan comes up {fmt0(-gap)} short</p>;
   if (gap < 0) return <p className="plate-note">plan is {fmt0(-gap)} under: room for a little extra</p>;
   if (stillDeficit) return <p className="plate-note">{fmt0(gap)} over target, still a {fmt0(stillDeficit)} kcal deficit</p>;
   return <p className="plate-note">plan runs {fmt0(gap)} over</p>;

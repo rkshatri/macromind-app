@@ -12,7 +12,8 @@ import { buildSlots } from '../src/core/schedule';
 import { planDay, type PlanFood } from '../src/core/planner';
 import { priorBeliefs, sample } from '../src/core/learner';
 import { foodAllowed, validatePlan, type Constraints } from '../src/core/validate';
-import { rngFrom, sumM } from '../src/core/util';
+import { rngFrom, sumM, toMin } from '../src/core/util';
+import { shortBy, topUp } from '../src/core/topup';
 
 const NOW = new Date('2026-12-01');
 
@@ -31,7 +32,7 @@ const BODIES: Pick<ProfileInput, 'sex' | 'birthYear' | 'heightCm' | 'weightKg' |
   { sex: 'unspecified', birthYear: 1975, heightCm: 170, weightKg: 95, activity: 'sedentary', goal: 'lose', rate: 0.0075 },
 ];
 
-interface Result { key: string; hard: number; kcalOk: boolean; proteinOk: boolean; empty: number; dups: number }
+interface Result { short?: boolean; fixes?: number; fixedKcal?: number; key: string; hard: number; kcalOk: boolean; proteinOk: boolean; empty: number; dups: number }
 
 function runPersona(diet: DietTag[], allergies: Allergen[], body: (typeof BODIES)[number], sched: string, meals: 3 | 4 | 5, i: number): Result {
   const profile: ProfileInput = {
@@ -55,7 +56,16 @@ function runPersona(diet: DietTag[], allergies: Allergen[], body: (typeof BODIES
   const byId = new Map(CATALOG.map((f) => [f.id, f]));
   const v = validatePlan(plan, byId, targets, c);
   const tot = sumM(plan.map((p) => p.totals));
+  const short = shortBy(targets, tot);
+  let fixes = 0, fixedKcal = 0;
+  if (short.kcal || short.protein) {
+    const ms = plan.map((p, k) => ({ id: 'm' + k, kind: p.slot.kind, label: p.slot.label, time: p.slot.time, status: 'planned', items: p.items }));
+    const t = topUp({ targets, projected: tot, meals: ms, foods: byId, snacks: pool.filter((f) => f.role === 'snack'), nowMin: toMin(SCHEDULES[sched].wake), latestMin: Math.min(21.5 * 60, toMin(SCHEDULES[sched].sleep) - 60) });
+    fixes = t?.options.length ?? 0;
+    fixedKcal = Math.max(0, ...(t?.options.map((o) => o.add.kcal) ?? [0]));
+  }
   return {
+    short: !!(short.kcal || short.protein), fixes, fixedKcal,
     key: `${diet.join('+') || 'any'}|${allergies.join('+') || 'none'}|${body.sex}-${body.goal}|${sched}|${meals}`,
     hard: v.filter((x) => x.severity === 'hard').length,
     kcalOk: Math.abs(tot.kcal - targets.kcal) / targets.kcal <= 0.1,
@@ -92,6 +102,9 @@ describe('planner benchmark', () => {
     const misses = results.filter((r) => !(r.kcalOk && r.proteinOk)).map((r) => `${r.key}${r.kcalOk ? '' : ' kcal'}${r.proteinOk ? '' : ' protein'}`);
     console.log(`\nPlanner scorecard (${n} personas): kcal ±10% ${(kcal * 100).toFixed(0)}% · protein ≥85% ${(protein * 100).toFixed(0)}% · both ${(both * 100).toFixed(0)}% · plans with an empty meal: ${empty}`);
     if (misses.length) console.log('  misses:\n   ' + misses.join('\n   '));
+    const shortOnes = results.filter((r) => r.short);
+    console.log(`  short plans: ${shortOnes.length} · with a one-tap fix: ${shortOnes.filter((r) => r.fixes! > 0).length}`);
+    for (const r of shortOnes) console.log(`   ${r.key}: ${r.fixes} fix(es), up to +${Math.round(r.fixedKcal!)} kcal`);
     expect(kcal).toBeGreaterThanOrEqual(0.95);
     expect(both).toBeGreaterThanOrEqual(0.85);
   });

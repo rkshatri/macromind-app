@@ -8,7 +8,7 @@ import { type AppEnv, HttpError } from './env';
 import { createSession, createUser, endSession, normalizeCode, randomId, recoveryCode, requireUser, sha256, userFromCookie } from './auth';
 import { barcodeLookup, CATALOG, getFoods, saveFood, searchFoods } from './foods';
 import { getProfile, getSchedule, myFoods, myFoodStatuses, recordEvent, recordSignals, recordTiming, saveProfile, saveSchedule, setFoodStatus, type SignalInput } from './userdata';
-import { getOrCreatePlan, hydrate, loadRows, mealAlternatives, mealRow, replan, slotForTime } from './plan';
+import { applyTopUp, getOrCreatePlan, hydrate, loadRows, mealAlternatives, mealRow, replan, slotForTime } from './plan';
 import { estimateDish, parseLog } from './parse';
 import { getGoal, getProgress, refreshAdaptive } from './progress';
 import { adminMetrics, eventsCsv } from './admin';
@@ -241,6 +241,8 @@ app.get('/plan', async (c) => {
   // Viewing a past day: every planned meal is in the past.
   const past = !!today && isDate(today) && d < today;
   if (past) now = '23:59';
+  // A day still to come: the whole day is ahead.
+  if (today && isDate(today) && d > today) now = '00:00';
   // Never invent a plan for a day that's already over: there'd be nothing real to confirm.
   return c.json(await getOrCreatePlan(c.env, c.var.userId, d, now && isHHMM(now) ? now : undefined, { generate: !past }));
 });
@@ -250,9 +252,17 @@ app.post('/plan/regenerate', async (c) => {
   const rows = await loadRows(c.env, c.var.userId, d);
   if (!rows.plan) return c.json(await getOrCreatePlan(c.env, c.var.userId, d, now));
   await c.env.DB.prepare('UPDATE plans SET seed = seed + 1 WHERE id = ?').bind(rows.plan.id).run();
-  const notice = await replan(c.env, c.var.userId, d, { now, sticky: false, seedSuffix: String(rows.plan.seed + 1) });
+  const notice = await replan(c.env, c.var.userId, d, { now, sticky: false, unlock: true, seedSuffix: String(rows.plan.seed + 1) });
   await recordEvent(c.env, c.var.userId, 'regenerate', { date: d });
   return c.json(await hydrate(c.env, c.var.userId, d, undefined, now, notice));
+});
+
+// One-tap fix for a plan that can't reach the targets: a bigger plate, or an extra snack.
+app.post('/plan/topup', async (c) => {
+  const input = await body(c, z.object({ date, now: hhmm, kind: z.enum(['bigger', 'snack']) }));
+  await applyTopUp(c.env, c.var.userId, input.date, input.now, input.kind);
+  await recordEvent(c.env, c.var.userId, 'topup', { date: input.date, kind: input.kind });
+  return c.json(await hydrate(c.env, c.var.userId, input.date, undefined, input.now));
 });
 
 // One tap at the end of the day: everything still planned in the past was eaten as planned.
