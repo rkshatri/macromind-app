@@ -233,7 +233,14 @@ export default function Onboarding() {
         {step === 3 && (
           <p className={`pick-count ${!stillNeed ? 'is-ok' : ''}`} aria-live="polite">
             <strong>{picks.length}</strong> picked
-            {stillNeed ? ` · still need ${stillNeed}` : ' · nice'}
+            {stillNeed ? (
+              <>
+                <br />
+                still need {stillNeed}
+              </>
+            ) : (
+              ' · nice'
+            )}
           </p>
         )}
         {step < 4 ? (

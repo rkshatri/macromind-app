@@ -760,3 +760,34 @@ select.input {
 @media (forced-colors: active) { .meal-pick.is-on { border-width: 3px; } }
 
 .workout-extra { border-top: 1px dashed var(--sage-200); padding-top: 12px; }
+
+/* ---------- small-phone layout fixes ---------- */
+/* Grid columns may shrink below their content's natural width (long words, native inputs). */
+.grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.grid-2 > * { min-width: 0; }
+/* iOS gives date/time inputs an intrinsic min-width, so two side by side overflow their card. */
+input.input[type='time'],
+input.input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+input.input[type='time']::-webkit-date-and-time-value,
+input.input[type='date']::-webkit-date-and-time-value { text-align: left; margin: 0; }
+/* Onboarding footer: the "still need…" counter wraps instead of pushing Continue off-screen. */
+.wizard { overflow-x: clip; }
+.wizard-foot .pick-count { flex: 1 1 0; min-width: 0; line-height: 1.3; }
+.wizard-foot .btn { flex: none; }
+.wizard-foot .pick-count + .btn.grow { flex: 0 0 auto; padding-inline: 28px; }
+/* Ate it / Swap / Skip: shrink instead of spilling out of the card on narrow phones. */
+.meal-actions { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
+.meal-actions .btn { min-width: 0; }
+@media (max-width: 360px) {
+  .meal-actions .btn { padding: 0 8px; gap: 4px; font-size: 0.9375rem; }
+  .hand-greet { font-size: 1.05rem; }
+}
+.hand-greet { text-wrap: balance; }
