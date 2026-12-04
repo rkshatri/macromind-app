@@ -2,6 +2,14 @@
 
 Everything below is **$0** to launch. Signups are listed in the order you'll need them, and none are needed to develop locally.
 
+## Live deployment
+
+- URL: https://macromind.rkshatri.workers.dev (D1 database `macromind`, region ENAM)
+- Deploys run from GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`, after tests pass.
+  The repository secret `CLOUDFLARE_API_TOKEN` must be set (Settings → Secrets and variables → Actions).
+- Worker secrets set: `ADMIN_TOKEN`, `VAPID_PRIVATE_JWK`. Public VAPID key and subject are in `wrangler.jsonc`.
+- Workers AI is enabled (free daily allowance; the rule-based parser takes over if it runs out).
+
 ## Required to go live (one signup)
 
 1. **Cloudflare account** (free): https://dash.cloudflare.com/sign-up

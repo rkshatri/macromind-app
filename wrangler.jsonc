@@ -10,11 +10,12 @@
     "run_worker_first": ["/api/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "macromind", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "macromind", "database_id": "0c3309ea-8082-46df-b172-09f41fc69330", "migrations_dir": "migrations" }
   ],
   "observability": { "enabled": true },
   // Reminder scheduler (free on all plans). Sends due morning/evening web pushes.
   "triggers": { "crons": ["*/15 * * * *"] },
-  "vars": { "VAPID_PUBLIC_KEY": "" }
-  // Workers AI ("ai": { "binding": "AI" }) is enabled at deploy time; see docs/LAUNCH.md
+  "vars": { "VAPID_PUBLIC_KEY": "BHem_nBxdvp_5efbTcjiTIHnGEgLkdONhweFugZBYp8GFW4TkqPTs--l6uDhwhUX50kiHeHAqmphXTLDquArEDs", "VAPID_SUBJECT": "https://macromind.rkshatri.workers.dev" },
+  // Workers AI: optional smarter food parsing (free daily allowance; falls back to the rule parser if unavailable).
+  "ai": { "binding": "AI" }
 }
