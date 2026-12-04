@@ -69,6 +69,24 @@ describe('schedule → slots', () => {
     for (let i = 1; i < slots.length; i++) expect(slots[i].minutes - slots[i - 1].minutes).toBeGreaterThanOrEqual(60);
   });
 
+  it('handles two workouts in a day (yoga 7am, CrossFit 9am)', () => {
+    for (const wake of ['06:00', '06:45']) {
+      const slots = buildSlots({ wake, sleep: '22:00', blocks: [
+        { start: '07:00', end: '08:00', kind: 'workout', intensity: 'light' },
+        { start: '09:00', end: '10:00', kind: 'workout', intensity: 'hard' },
+      ] }, 4);
+      const workouts = [[7 * 60, 8 * 60], [9 * 60, 10 * 60]];
+      for (const s of slots) {
+        for (const [a, b] of workouts) {
+          expect(s.minutes <= a - 30 || s.minutes >= b).toBe(true); // nothing during or just before a session
+          if (s.isMeal) expect(s.minutes <= a - 60 || s.minutes >= b).toBe(true); // full meals an hour clear
+        }
+      }
+      expect(slots.some((s) => s.label === 'Between workouts')).toBe(true);
+      expect(slots.find((s) => s.minutes >= 10 * 60 && s.isMeal)?.label).toMatch(/post-workout/);
+    }
+  });
+
   it('handles night shifts (sleep after midnight)', () => {
     const slots = buildSlots({ wake: '14:00', sleep: '06:00', blocks: [] }, 3);
     expect(slots).toHaveLength(3);

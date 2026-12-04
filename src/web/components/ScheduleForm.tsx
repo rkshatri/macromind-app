@@ -6,10 +6,16 @@ export interface DayDraft {
   wake: string;
   sleep: string;
   work: { on: boolean; start: string; end: string };
-  workout: { on: boolean; time: string; duration: number; intensity: 'light' | 'moderate' | 'hard' };
+  workout: { on: boolean; time: string; duration: number; intensity: Intensity };
+  /** Second and third workouts on the same day (two-a-days). */
+  moreWorkouts?: Workout[];
   /** Blocks we don't edit here (e.g. "busy"), preserved as-is. */
   extra: ScheduleBlock[];
 }
+
+type Intensity = 'light' | 'moderate' | 'hard';
+interface Workout { time: string; duration: number; intensity: Intensity }
+const MAX_WORKOUTS = 3;
 
 export interface ScheduleDraft {
   same: boolean;
@@ -41,14 +47,18 @@ function dayFrom(s: DaySchedule): DayDraft {
   d.wake = s.wake;
   d.sleep = s.sleep;
   const work = s.blocks.find((b) => b.kind === 'work');
-  const wo = s.blocks.find((b) => b.kind === 'workout');
-  d.work = work ? { on: true, start: work.start, end: work.end } : { ...d.work, on: false };
-  if (wo) {
-    let dur = hmToMinutes(wo.end) - hmToMinutes(wo.start);
+  const wos = s.blocks.filter((b) => b.kind === 'workout').sort((a, b) => hmToMinutes(a.start) - hmToMinutes(b.start));
+  const wo = wos[0];
+  const toWorkout = (b: ScheduleBlock): Workout => {
+    let dur = hmToMinutes(b.end) - hmToMinutes(b.start);
     if (dur <= 0) dur += 1440;
-    d.workout = { on: true, time: wo.start, duration: dur, intensity: wo.intensity ?? 'moderate' };
-  } else d.workout.on = false;
-  d.extra = s.blocks.filter((b) => b !== work && b !== wo);
+    return { time: b.start, duration: dur, intensity: b.intensity ?? 'moderate' };
+  };
+  d.work = work ? { on: true, start: work.start, end: work.end } : { ...d.work, on: false };
+  if (wo) d.workout = { on: true, ...toWorkout(wo) };
+  else d.workout.on = false;
+  d.moreWorkouts = wos.slice(1).map(toWorkout);
+  d.extra = s.blocks.filter((b) => b !== work && b.kind !== 'workout');
   return d;
 }
 
@@ -63,6 +73,9 @@ function dayTo(d: DayDraft): DaySchedule {
       intensity: d.workout.intensity,
       label: 'Workout',
     });
+  if (d.workout.on)
+    for (const w of d.moreWorkouts ?? [])
+      blocks.push({ kind: 'workout', start: w.time, end: minutesToHM(hmToMinutes(w.time) + w.duration), intensity: w.intensity, label: 'Workout' });
   blocks.sort((a, b) => hmToMinutes(a.start) - hmToMinutes(b.start));
   return { wake: d.wake, sleep: d.sleep, blocks };
 }
@@ -91,6 +104,10 @@ export function validateSchedule(d: ScheduleDraft): string | null {
     if (!day.wake || !day.sleep) return `Set wake and sleep times${name}.`;
     if (day.work.on && hmToMinutes(day.work.end) <= hmToMinutes(day.work.start) && hmToMinutes(day.work.start) < hmToMinutes(day.sleep))
       return `Work should end after it starts${name}.`;
+    if (day.workout.on) {
+      const all = [day.workout, ...(day.moreWorkouts ?? [])].map((w) => ({ s: hmToMinutes(w.time), e: hmToMinutes(w.time) + w.duration })).sort((a, b) => a.s - b.s);
+      for (let i = 1; i < all.length; i++) if (all[i].s < all[i - 1].e) return `Two workouts overlap${name}. Change one of the start times.`;
+    }
   }
   return null;
 }
@@ -131,37 +148,72 @@ function DayFields({ day, onChange }: { day: DayDraft; onChange: (d: DayDraft) =
         />
         {day.workout.on && (
           <div className="stack">
-            <div className="grid-2">
-              <TimeField label="Starts at" value={day.workout.time} onChange={(time) => onChange({ ...day, workout: { ...day.workout, time } })} />
-              <label className="field">
-                <span className="field-label">Duration</span>
-                <select
-                  className="input select"
-                  value={day.workout.duration}
-                  onChange={(e) => onChange({ ...day, workout: { ...day.workout, duration: Number(e.target.value) } })}
-                >
-                  {[30, 45, 60, 75, 90, 120].map((m) => (
-                    <option key={m} value={m}>
-                      {m} min
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <Segmented
-              label="Intensity"
-              value={day.workout.intensity}
-              options={[
-                { value: 'light', label: 'Light' },
-                { value: 'moderate', label: 'Moderate' },
-                { value: 'hard', label: 'Hard' },
-              ]}
-              onChange={(intensity) => onChange({ ...day, workout: { ...day.workout, intensity } })}
-            />
+            <WorkoutFields w={day.workout} onChange={(w) => onChange({ ...day, workout: { ...day.workout, ...w } })} />
+            {(day.moreWorkouts ?? []).map((w, i) => (
+              <div key={i} className="stack workout-extra">
+                <div className="row between">
+                  <span className="field-label">{i === 0 ? 'Second workout' : 'Third workout'}</span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => onChange({ ...day, moreWorkouts: (day.moreWorkouts ?? []).filter((_, j) => j !== i) })}
+                  >
+                    Remove
+                  </button>
+                </div>
+                <WorkoutFields
+                  w={w}
+                  onChange={(nw) => onChange({ ...day, moreWorkouts: (day.moreWorkouts ?? []).map((x, j) => (j === i ? nw : x)) })}
+                />
+              </div>
+            ))}
+            {1 + (day.moreWorkouts?.length ?? 0) < MAX_WORKOUTS && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  const last = [day.workout, ...(day.moreWorkouts ?? [])].at(-1)!;
+                  const time = minutesToHM(Math.min(hmToMinutes(last.time) + last.duration + 120, 21 * 60));
+                  onChange({ ...day, moreWorkouts: [...(day.moreWorkouts ?? []), { time, duration: 60, intensity: 'moderate' }] });
+                }}
+              >
+                + Add another workout
+              </button>
+            )}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+function WorkoutFields({ w, onChange }: { w: Workout; onChange: (w: Workout) => void }) {
+  return (
+    <>
+      <div className="grid-2">
+        <TimeField label="Starts at" value={w.time} onChange={(time) => onChange({ ...w, time })} />
+        <label className="field">
+          <span className="field-label">Duration</span>
+          <select className="input select" value={w.duration} onChange={(e) => onChange({ ...w, duration: Number(e.target.value) })}>
+            {[30, 45, 60, 75, 90, 120].map((m) => (
+              <option key={m} value={m}>
+                {m} min
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <Segmented
+        label="Intensity"
+        value={w.intensity}
+        options={[
+          { value: 'light', label: 'Light' },
+          { value: 'moderate', label: 'Moderate' },
+          { value: 'hard', label: 'Hard' },
+        ]}
+        onChange={(intensity) => onChange({ ...w, intensity })}
+      />
+    </>
   );
 }
 

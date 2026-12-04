@@ -758,3 +758,5 @@ select.input {
 .meal-pick-add .meal-pick-name { padding-right: 0; }
 .meal-section > summary { cursor: pointer; list-style: revert; margin-bottom: 8px; }
 @media (forced-colors: active) { .meal-pick.is-on { border-width: 3px; } }
+
+.workout-extra { border-top: 1px dashed var(--sage-200); padding-top: 12px; }

@@ -52,9 +52,12 @@ function normalize(ds: DaySchedule) {
   return { wake, sleep, blocks };
 }
 
-/** Move t out of hard conflicts (workouts, busy blocks) to the nearest free minute within [lo, hi]. */
-function avoid(t: number, hard: Interval[], lo: number, hi: number): number {
-  const conflict = (x: number) => hard.find((b) => x > b.start - 30 && x < b.end + 15);
+/**
+ * Move t out of hard conflicts (workouts, busy blocks) to the nearest free minute within [lo, hi].
+ * `before`: how long before a workout this slot must be (a full meal needs longer to settle than a snack).
+ */
+function avoid(t: number, hard: Interval[], lo: number, hi: number, before = 30): number {
+  const conflict = (x: number) => hard.find((b) => x > b.start - (b.kind === 'workout' ? before : 30) && x < b.end + 15);
   if (!conflict(t)) return t;
   for (let d = 15; d <= 240; d += 15) {
     for (const c of [t - d, t + d]) if (c >= lo && c <= hi && !conflict(c)) return c;
@@ -90,9 +93,10 @@ export function buildSlots(
   let breakfast = pull('breakfast', wake + 45);
   let dinner = pull('dinner', Math.max(Math.min(sleep - 180, wake + 13 * 60), wake + 9 * 60));
   let lunch = pull('lunch', Math.round(((breakfast + dinner) / 2) / 15) * 15);
-  breakfast = avoid(Math.max(lo, breakfast), hard, lo, hi);
-  lunch = avoid(lunch, hard, breakfast + 150, dinner - 150);
-  dinner = avoid(Math.min(hi, dinner), hard, lunch + 180, hi);
+  // Full meals stay at least an hour clear of a workout's start.
+  breakfast = avoid(Math.max(lo, breakfast), hard, lo, hi, 60);
+  lunch = avoid(Math.max(lunch, breakfast + 150), hard, breakfast + 150, dinner - 150, 60);
+  dinner = avoid(Math.min(hi, dinner), hard, lunch + 180, hi, 60);
 
   const shares = SHARES[mealsPerDay];
   const slots: Slot[] = [
@@ -118,20 +122,30 @@ export function buildSlots(
     const before = slots.filter((s) => s.minutes <= w.start - 30).sort((a, b) => b.minutes - a.minutes)[0];
     if (!before || w.start - before.minutes > 150) {
       const t = Math.max(lo, w.start - 60);
-      const s = mk('pre_workout', 'snack', t, 0.08, false);
-      s.proteinBias = 0.8;
-      slots.push(s);
+      // Only if there's time to eat it: no snack the moment you walk into class.
+      if (t <= w.start - 30) {
+        const s = mk('pre_workout', 'snack', t, 0.08, false);
+        s.proteinBias = 0.8;
+        slots.push(s);
+      }
     }
     const after = slots.filter((s) => s.minutes >= w.end).sort((a, b) => a.minutes - b.minutes)[0];
     if (after && after.minutes - w.end <= 120) {
       after.proteinBias = 1.35;
       if (!after.isMeal) after.kind = 'post_workout';
       after.label = after.isMeal ? `${LABEL[after.kind]} · post-workout` : LABEL.post_workout;
-    } else if (w.end + 30 <= hi + 60) {
+    } else if (w.end + 30 <= hi + 60 && !workouts.some((o) => o !== w && w.end + 30 > o.start - 20 && w.end + 30 < o.end)) {
+      // (Skipped when the next workout starts right away: its own post-workout slot covers both.)
       const s = mk('post_workout', 'snack', w.end + 30, 0.1, false);
       s.proteinBias = 1.5;
       slots.push(s);
     }
+  }
+
+  // A snack sandwiched between two workouts is recovery from one and fuel for the next.
+  for (const s of slots) {
+    if (s.isMeal || s.kind !== 'post_workout') continue;
+    if (workouts.some((w) => w.start > s.minutes && w.start - s.minutes <= 90)) { s.label = 'Between workouts'; s.proteinBias = 1.1; }
   }
 
   // Normalize shares to 1 and finalize times / on-the-go flags.
