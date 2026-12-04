@@ -196,7 +196,7 @@ export default function Today() {
     },
     dislike: async (m: PlannedMeal, it: MealItem, never: boolean) => {
       const ok = await act(m.id, () => api.dislike(m.id, it.foodId, never, nowHM()));
-      if (ok) toast.show(never ? `${it.name} won’t be suggested again. Manage this in Foods.` : `Swapped out ${it.name} for today.`);
+      if (ok) toast.show(never ? `${it.name} won’t be suggested again. You can undo this in your pantry.` : `Swapped out ${it.name} for today.`);
     },
   };
 
@@ -411,10 +411,10 @@ export default function Today() {
           <p className="muted">
             {me && me.myFoodCount < 8 ? (
               <>
-                You keep {me.myFoodCount} foods. <Link to="/foods">Add a few more</Link> so we have enough to plan with.
+                You have {me.myFoodCount} meals and snacks. <Link to="/foods">Add a few more</Link> so we have enough to plan with.
               </>
             ) : (
-              'Build a plan from the foods you keep.'
+              'Build a plan from the meals you picked.'
             )}
           </p>
           <button type="button" className="btn btn-primary" onClick={regenerate} disabled={busy.has('regen')}>
@@ -522,7 +522,7 @@ export default function Today() {
         )}
         {swap && swap.options && swap.options.length === 0 && (
           <p className="empty-inline">
-            {swap.failed ? 'Couldn’t load options. Try again in a moment.' : 'No other options fit right now. Add more foods you keep for more variety.'}
+            {swap.failed ? 'Couldn’t load options. Try again in a moment.' : 'Nothing else fits right now. Add more meals in your pantry for more variety.'}
           </p>
         )}
         {swap && swap.options && swap.options.length > 0 && (

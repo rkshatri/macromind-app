@@ -16,7 +16,7 @@ const PREVIEW = {
 
 const STEPS = [
   { n: 1, title: 'Tell us your day', body: 'When you wake, work, train and sleep.' },
-  { n: 2, title: 'Pick foods you keep', body: 'Tap the staples you already buy and prep. No recipes, no shopping list.' },
+  { n: 2, title: 'Pick meals you like', body: 'Tap the breakfasts, lunches, dinners and snacks you’d actually eat. Add your own dishes too.' },
   { n: 3, title: 'Get a plan that learns', body: 'Tap Ate, Swap or Skip. It learns your tastes, timing, portions and real burn.' },
 ];
 
@@ -39,8 +39,8 @@ export function Landing() {
           <div className="hero-copy">
             <h1 className="sr-only">MacroMind</h1>
             <p className="hero-sub">
-              MacroMind plans your day from the foods you already meal-prep and keep, timed around your training, and learns what you actually eat. One
-              tap at night and your day’s logged.
+              MacroMind plans your breakfast, lunch, dinner and snacks from meals you like, timed around your day. Tap what you ate and it adjusts
+              the rest.
             </p>
             <div className="hero-cta">
               <Link to="/start" className="btn btn-primary btn-lg">
@@ -152,7 +152,7 @@ export function Landing() {
             <Icon name="check" />
             <div>
               <h3 className="h3">Protein first</h3>
-              <p className="muted">Every plan is built to land your protein target from foods you keep, then fills in carbs and fat.</p>
+              <p className="muted">Every plan is built to hit your protein target with meals you picked, then fills in carbs and fat.</p>
             </div>
           </div>
           <div className="feature">
